@@ -17,7 +17,7 @@ my personal resume and portfolio website hosted at **https://kerwinmok.github.io
 
 1. **section navigation & momentum scroll (`public/app.js`):** overrides native css transitions when a fine pointer is available and drives a frame-rate-independent easing loop (`requestAnimationFrame` + `performance.now()`) with trailing velocity decay, keyboard scroll keys, and click-to-section nav highlighting (`history.replaceState` keeps the url hash synced without polluting browser history).
 2. **overlap experience timeline (`public/index.html`, `public/app.js`):** renders a horizontal color-coded timeline spanning from august 2021 to present with month duration tooltips on each bar and live age tooltips calculated from birth date on the start and present endpoints.
-3. **project cards & photo lightbox (`public/index.html`, `public/app.js`):** displays featured projects at the top (`fridgemates`, `calendar organizer`, `workslacker`, and earlier apps) and loads photos from `public/assets/photos/` into a clickable lightbox with click-to-zoom and `Esc` close support.
+3. **project cards & photo lightbox (`public/index.html`, `public/app.js`):** displays featured projects at the top (`fridgemates`, `calendar organizer`, `workslacker`, `roblox multi-launch`, `raymond discord bot`, and earlier apps) and loads photos from `public/assets/photos/` into a clickable lightbox with click-to-zoom and `Esc` close support.
 4. **static java server (`server/ResumeServer.java`):** optional lightweight `HttpServer` serving `public/` on port `8080` with path-traversal protection outside `public/`.
 
 ## run locally
