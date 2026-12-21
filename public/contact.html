@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kerwin Mok | Contact</title>
-    <meta name="description" content="Get in touch with Kerwin Mok — email, GitHub, Devpost, and quick message composer." />
+    <meta name="description" content="Contact Kerwin Mok — email, GitHub, LinkedIn, and Devpost." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
@@ -132,9 +132,9 @@
 
         .contact-main {
             flex: 1;
-            width: min(1040px, 92vw);
+            width: min(680px, 92vw);
             margin-inline: auto;
-            padding: clamp(5.8rem, 10vw, 7.6rem) 0 clamp(3.2rem, 6vw, 4.5rem);
+            padding: clamp(6.4rem, 12vw, 8.8rem) 0 clamp(3.2rem, 6vw, 4.5rem);
             animation: pageEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
@@ -144,19 +144,10 @@
             animation-delay: var(--d, 0ms);
         }
 
-        .contact-kicker {
-            margin: 0 0 0.65rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            font-size: 0.74rem;
-            font-weight: 700;
-            color: var(--muted);
-        }
-
         .contact-main h1 {
             font-family: "Instrument Serif", serif;
             font-weight: 400;
-            font-size: clamp(2.6rem, 6.2vw, 4.6rem);
+            font-size: clamp(2.8rem, 6.6vw, 4.8rem);
             line-height: 1.08;
             letter-spacing: 0.012em;
             margin: 0 0 0.85rem;
@@ -164,8 +155,8 @@
         }
 
         .contact-intro {
-            max-width: 610px;
-            margin: 0 0 clamp(2rem, 4vw, 2.8rem);
+            max-width: 580px;
+            margin: 0 0 clamp(1.8rem, 3.6vw, 2.5rem);
             font-size: clamp(0.98rem, 1.3vw, 1.12rem);
             line-height: 1.66;
             color: var(--muted);
@@ -173,26 +164,15 @@
 
         .contact-grid {
             display: grid;
-            grid-template-columns: 1fr 1.15fr;
-            gap: 1.25rem;
-            align-items: start;
+            grid-template-columns: 1fr;
         }
 
         .contact-card {
-            padding: clamp(1.35rem, 2.8vw, 1.8rem);
+            padding: clamp(1.35rem, 2.8vw, 1.9rem);
             border-radius: 1rem;
             border: 1px solid var(--line);
             background: var(--card);
             box-shadow: 0 6px 18px rgba(18, 20, 22, 0.06), 0 1px 3px rgba(18, 20, 22, 0.04);
-        }
-
-        .contact-card h2 {
-            font-family: "Instrument Serif", serif;
-            font-weight: 400;
-            font-size: 1.7rem;
-            line-height: 1.15;
-            margin: 0 0 1rem;
-            text-transform: lowercase;
         }
 
         .detail-list {
@@ -206,18 +186,18 @@
             align-items: center;
             justify-content: space-between;
             gap: 0.9rem;
-            padding: 0.9rem 0;
+            padding: 1rem 0;
             border-top: 1px solid var(--line);
             flex-wrap: wrap;
         }
 
         .detail-row:first-child {
             border-top: none;
-            padding-top: 0.25rem;
+            padding-top: 0.15rem;
         }
 
         .detail-row:last-child {
-            padding-bottom: 0.1rem;
+            padding-bottom: 0.15rem;
         }
 
         .detail-label {
@@ -235,7 +215,7 @@
             flex-wrap: wrap;
             justify-content: flex-end;
             text-align: right;
-            font-size: 0.94rem;
+            font-size: 0.95rem;
             color: var(--ink);
         }
 
@@ -277,86 +257,8 @@
             color: #f7f7f5;
         }
 
-        .composer-form {
-            display: grid;
-            gap: 0.9rem;
-        }
-
-        .field {
-            display: grid;
-            gap: 0.38rem;
-        }
-
-        .field label {
-            font-size: 0.76rem;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            color: var(--muted);
-            font-weight: 700;
-        }
-
-        .field input,
-        .field textarea {
-            width: 100%;
-            font: inherit;
-            font-size: 0.94rem;
-            color: var(--ink);
-            background: var(--bg);
-            border: 1px solid var(--line);
-            border-radius: 0.65rem;
-            padding: 0.65rem 0.8rem;
-            transition: border-color 180ms ease, background-color 180ms ease;
-        }
-
-        .field input:focus,
-        .field textarea:focus {
-            outline: none;
-            border-color: rgba(18, 20, 22, 0.48);
-            background: #ffffff;
-        }
-
-        .field textarea {
-            min-height: 120px;
-            resize: vertical;
-            line-height: 1.55;
-        }
-
-        .composer-actions {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 0.8rem;
-            margin-top: 0.2rem;
-        }
-
-        .submit-btn {
-            border: 1px solid var(--ink);
-            border-radius: 999px;
-            background: var(--ink);
-            color: #f7f7f5;
-            font: inherit;
-            font-size: 0.9rem;
-            font-weight: 500;
-            text-transform: lowercase;
-            padding: 0.62rem 1.25rem;
-            cursor: pointer;
-            transition: opacity 180ms ease, transform 180ms ease;
-        }
-
-        .submit-btn:hover {
-            opacity: 0.88;
-            transform: translateY(-1px);
-        }
-
-        .composer-status {
-            margin: 0;
-            font-size: 0.84rem;
-            color: var(--muted);
-            line-height: 1.45;
-        }
-
         .site-footer {
-            width: min(1040px, 92vw);
+            width: min(680px, 92vw);
             margin-inline: auto;
             padding: 1.35rem 0 2rem;
             border-top: 1px solid var(--line);
@@ -406,11 +308,12 @@
             }
 
             .contact-main {
-                padding-top: 4.8rem;
+                padding-top: 5.2rem;
             }
 
-            .contact-grid {
-                grid-template-columns: 1fr;
+            .detail-value {
+                justify-content: flex-start;
+                text-align: left;
             }
 
             .site-footer {
@@ -429,16 +332,14 @@
     </nav>
 
     <main class="contact-main">
-        <p class="contact-kicker stagger" style="--d: 0ms;">contact</p>
-        <h1 class="stagger" style="--d: 60ms;">get in touch.</h1>
-        <p class="contact-intro stagger" style="--d: 120ms;">
+        <h1 class="stagger" style="--d: 0ms;">contact me.</h1>
+        <p class="contact-intro stagger" style="--d: 60ms;">
             3rd-year Computer Science student at SFU in Vancouver. Always down to talk about
             software projects, internships, photography, or motorcycles.
         </p>
 
-        <section class="contact-grid stagger" style="--d: 180ms;" aria-label="Contact options">
+        <section class="contact-grid stagger" style="--d: 120ms;" aria-label="Contact links">
             <div class="contact-card">
-                <h2>direct links</h2>
                 <ul class="detail-list">
                     <li class="detail-row">
                         <span class="detail-label">email</span>
@@ -454,38 +355,18 @@
                         </span>
                     </li>
                     <li class="detail-row">
-                        <span class="detail-label">devpost</span>
+                        <span class="detail-label">linkedin</span>
                         <span class="detail-value">
-                            <a class="detail-link" href="https://devpost.com/software/fridgemates" target="_blank" rel="noopener noreferrer">devpost.com/software/fridgemates</a>
+                            <a class="detail-link" href="https://www.linkedin.com/in/kerwin-mok-51095b324/" target="_blank" rel="noopener noreferrer">linkedin.com/in/kerwin-mok-51095b324</a>
                         </span>
                     </li>
                     <li class="detail-row">
-                        <span class="detail-label">location</span>
-                        <span class="detail-value">Vancouver, BC</span>
+                        <span class="detail-label">devpost</span>
+                        <span class="detail-value">
+                            <a class="detail-link" href="https://devpost.com/kerwinmok?ref_content=user-portfolio&amp;ref_feature=portfolio&amp;ref_medium=global-nav" target="_blank" rel="noopener noreferrer">devpost.com/kerwinmok</a>
+                        </span>
                     </li>
                 </ul>
-            </div>
-
-            <div class="contact-card">
-                <h2>quick message</h2>
-                <form class="composer-form" id="contact-form">
-                    <div class="field">
-                        <label for="contact-name">your name</label>
-                        <input id="contact-name" name="name" type="text" placeholder="Jane Doe" autocomplete="name" />
-                    </div>
-                    <div class="field">
-                        <label for="contact-subject">subject</label>
-                        <input id="contact-subject" name="subject" type="text" placeholder="Project / internship / hello" />
-                    </div>
-                    <div class="field">
-                        <label for="contact-message">message</label>
-                        <textarea id="contact-message" name="message" placeholder="Write a quick note..."></textarea>
-                    </div>
-                    <div class="composer-actions">
-                        <button type="submit" class="submit-btn">open in email app</button>
-                        <p class="composer-status" id="composer-status" aria-live="polite"></p>
-                    </div>
-                </form>
             </div>
         </section>
     </main>
@@ -502,8 +383,6 @@
 
         const topNav = document.getElementById('top-nav');
         const copyEmailBtn = document.getElementById('copy-email-btn');
-        const contactForm = document.getElementById('contact-form');
-        const composerStatus = document.getElementById('composer-status');
         const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         window.addEventListener('scroll', () => {
@@ -570,33 +449,6 @@
                     copyEmailBtn.textContent = 'copy email';
                     copyEmailBtn.classList.remove('is-copied');
                 }, 1800);
-            });
-        }
-
-        if (contactForm) {
-            contactForm.addEventListener('submit', (event) => {
-                event.preventDefault();
-                const name = (document.getElementById('contact-name').value || '').trim();
-                const subjectInput = (document.getElementById('contact-subject').value || '').trim();
-                const message = (document.getElementById('contact-message').value || '').trim();
-
-                const subject = subjectInput || (name ? `hello from ${name}` : 'hello from your website');
-                const bodyLines = [];
-                if (message) {
-                    bodyLines.push(message);
-                }
-                if (name) {
-                    if (bodyLines.length) {
-                        bodyLines.push('');
-                    }
-                    bodyLines.push(`— ${name}`);
-                }
-
-                const mailtoUrl = `mailto:kerwinmok@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
-                if (composerStatus) {
-                    composerStatus.textContent = 'opening your mail client — or copy kerwinmok@gmail.com on the left.';
-                }
-                window.location.href = mailtoUrl;
             });
         }
     </script>
