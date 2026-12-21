@@ -103,6 +103,104 @@
             transform: scaleX(1);
         }
 
+        .page-intro {
+            position: fixed;
+            inset: 0;
+            z-index: 95;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.25rem;
+            background: radial-gradient(circle at 18% 0%, rgba(235, 227, 213, 0.65), transparent 44%), var(--bg);
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 500ms;
+        }
+
+        .page-intro.is-done {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .intro-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.25rem;
+            transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .page-intro.is-fading-content .intro-inner {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+
+        .intro-wordmark {
+            font-family: "Instrument Serif", serif;
+            font-weight: 400;
+            font-size: clamp(2.8rem, 9.5vw, 6.2rem);
+            line-height: 1.05;
+            letter-spacing: 0.01em;
+            color: var(--ink);
+            text-transform: lowercase;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .intro-char {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(14px);
+            animation: introCharIn 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: calc(var(--i) * 48ms);
+        }
+
+        .intro-char.is-space {
+            width: 0.28em;
+        }
+
+        .intro-bar {
+            width: min(240px, 60vw);
+            height: 2.5px;
+            background: rgba(18, 20, 22, 0.12);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .intro-bar-fill {
+            width: 100%;
+            height: 100%;
+            background: var(--ink);
+            border-radius: 999px;
+            transform: scaleX(0);
+            transform-origin: left center;
+            animation: introBarFill 1400ms linear forwards;
+        }
+
+        @keyframes introCharIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes introBarFill {
+            to {
+                transform: scaleX(1);
+            }
+        }
+
+        .page-intro[hidden] {
+            display: none;
+        }
+
+        html.no-js .page-intro,
+        html.skip-intro .page-intro {
+            display: none;
+        }
+
         .page-veil {
             position: fixed;
             inset: 0;
@@ -118,7 +216,7 @@
             display: none;
         }
 
-        html.is-entering .page-veil {
+        html.skip-intro.is-entering .page-veil {
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
@@ -175,16 +273,8 @@
             font-size: clamp(2.8rem, 6.6vw, 4.8rem);
             line-height: 1.08;
             letter-spacing: 0.012em;
-            margin: 0 0 0.85rem;
+            margin: 0 0 clamp(1.6rem, 3.2vw, 2.2rem);
             text-transform: lowercase;
-        }
-
-        .contact-intro {
-            max-width: 580px;
-            margin: 0 0 clamp(1.8rem, 3.6vw, 2.5rem);
-            font-size: clamp(0.98rem, 1.3vw, 1.12rem);
-            line-height: 1.66;
-            color: var(--muted);
         }
 
         .contact-grid {
@@ -236,12 +326,13 @@
         .detail-value {
             display: inline-flex;
             align-items: center;
-            gap: 0.65rem;
-            flex-wrap: wrap;
+            gap: 0.45rem;
+            flex-wrap: nowrap;
             justify-content: flex-end;
             text-align: right;
             font-size: 0.95rem;
             color: var(--ink);
+            max-width: 100%;
         }
 
         .detail-link {
@@ -250,6 +341,7 @@
             font-weight: 600;
             border-bottom: 1px solid rgba(28, 54, 90, 0.3);
             transition: color 180ms ease, border-color 180ms ease;
+            overflow-wrap: anywhere;
         }
 
         .detail-link:hover {
@@ -257,29 +349,50 @@
             border-bottom-color: rgba(16, 35, 63, 0.7);
         }
 
-        .copy-email-btn {
-            border: 1px solid var(--line);
-            border-radius: 999px;
-            background: var(--bg);
-            color: var(--ink);
-            font: inherit;
-            font-size: 0.76rem;
-            font-weight: 600;
-            text-transform: lowercase;
-            padding: 0.28rem 0.7rem;
+        .copy-icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            flex-shrink: 0;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--muted);
             cursor: pointer;
-            transition: background-color 180ms ease, border-color 180ms ease;
+            transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
         }
 
-        .copy-email-btn:hover {
-            background: #e9e9e0;
-            border-color: rgba(18, 20, 22, 0.24);
+        .copy-icon-btn:hover {
+            background: rgba(18, 20, 22, 0.06);
+            border-color: rgba(18, 20, 22, 0.14);
+            color: var(--ink);
         }
 
-        .copy-email-btn.is-copied {
+        .copy-icon-btn.is-copied {
             background: var(--ink);
             border-color: var(--ink);
             color: #f7f7f5;
+        }
+
+        .copy-icon-btn svg {
+            width: 15px;
+            height: 15px;
+            display: block;
+        }
+
+        .copy-icon-btn .icon-check {
+            display: none;
+        }
+
+        .copy-icon-btn.is-copied .icon-copy {
+            display: none;
+        }
+
+        .copy-icon-btn.is-copied .icon-check {
+            display: block;
         }
 
         .site-footer {
@@ -294,7 +407,7 @@
             font-size: 0.85rem;
             color: var(--muted);
             text-transform: lowercase;
-            transition: opacity 580ms cubic-bezier(0.22, 1, 0.36, 1) 220ms, transform 620ms cubic-bezier(0.22, 1, 0.36, 1) 220ms;
+            transition: opacity 580ms cubic-bezier(0.22, 1, 0.36, 1) 180ms, transform 620ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
         }
 
         html.is-entering .site-footer {
@@ -315,6 +428,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+            .page-intro,
             .page-veil {
                 display: none !important;
             }
@@ -346,6 +460,7 @@
             .detail-value {
                 justify-content: flex-start;
                 text-align: left;
+                font-size: 0.88rem;
             }
 
             .site-footer {
@@ -363,14 +478,34 @@
 
             var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduced) {
+                root.classList.add('skip-intro');
                 return;
             }
 
+            var skipIntro = false;
+            try {
+                if (sessionStorage.getItem('kerwin_nav_transition') === '1') {
+                    skipIntro = true;
+                    sessionStorage.removeItem('kerwin_nav_transition');
+                }
+            } catch (_err) {}
+
             root.classList.add('is-entering');
+            if (skipIntro) {
+                root.classList.add('skip-intro');
+            }
         })();
     </script>
 </head>
 <body>
+    <div class="page-intro" id="page-intro" aria-hidden="true">
+        <div class="intro-inner">
+            <div class="intro-wordmark">
+                <span class="intro-char" style="--i: 0;">k</span><span class="intro-char" style="--i: 1;">e</span><span class="intro-char" style="--i: 2;">r</span><span class="intro-char" style="--i: 3;">w</span><span class="intro-char" style="--i: 4;">i</span><span class="intro-char" style="--i: 5;">n</span><span class="intro-char is-space" style="--i: 6;">&nbsp;</span><span class="intro-char" style="--i: 7;">m</span><span class="intro-char" style="--i: 8;">o</span><span class="intro-char" style="--i: 9;">k</span>
+            </div>
+            <div class="intro-bar"><div class="intro-bar-fill"></div></div>
+        </div>
+    </div>
     <div class="page-veil" id="page-veil" aria-hidden="true"></div>
     <nav class="top-nav" id="top-nav" aria-label="Primary navigation">
         <a href="index.html#about" data-nav="about">about me</a>
@@ -380,37 +515,68 @@
 
     <main class="contact-main">
         <h1 class="stagger" style="--d: 40ms;">contact me.</h1>
-        <p class="contact-intro stagger" style="--d: 110ms;">
-            3rd-year Computer Science student at SFU in Vancouver. Always down to talk about
-            software projects, internships, photography, or motorcycles.
-        </p>
 
-        <section class="contact-grid stagger" style="--d: 180ms;" aria-label="Contact links">
+        <section class="contact-grid stagger" style="--d: 110ms;" aria-label="Contact links">
             <div class="contact-card">
                 <ul class="detail-list">
                     <li class="detail-row">
                         <span class="detail-label">email</span>
                         <span class="detail-value">
                             <a class="detail-link" href="mailto:kerwinmok@gmail.com">kerwinmok@gmail.com</a>
-                            <button type="button" class="copy-email-btn" id="copy-email-btn">copy email</button>
+                            <button type="button" class="copy-icon-btn" data-copy="kerwinmok@gmail.com" aria-label="Copy email" title="copy">
+                                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </button>
                         </span>
                     </li>
                     <li class="detail-row">
                         <span class="detail-label">github</span>
                         <span class="detail-value">
                             <a class="detail-link" href="https://github.com/kerwinmok" target="_blank" rel="noopener noreferrer">github.com/kerwinmok</a>
+                            <button type="button" class="copy-icon-btn" data-copy="https://github.com/kerwinmok" aria-label="Copy GitHub link" title="copy">
+                                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </button>
                         </span>
                     </li>
                     <li class="detail-row">
                         <span class="detail-label">linkedin</span>
                         <span class="detail-value">
                             <a class="detail-link" href="https://www.linkedin.com/in/kerwin-mok-51095b324/" target="_blank" rel="noopener noreferrer">linkedin.com/in/kerwin-mok-51095b324</a>
+                            <button type="button" class="copy-icon-btn" data-copy="https://www.linkedin.com/in/kerwin-mok-51095b324/" aria-label="Copy LinkedIn link" title="copy">
+                                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </button>
                         </span>
                     </li>
                     <li class="detail-row">
                         <span class="detail-label">devpost</span>
                         <span class="detail-value">
                             <a class="detail-link" href="https://devpost.com/kerwinmok?ref_content=user-portfolio&amp;ref_feature=portfolio&amp;ref_medium=global-nav" target="_blank" rel="noopener noreferrer">devpost.com/kerwinmok</a>
+                            <button type="button" class="copy-icon-btn" data-copy="https://devpost.com/kerwinmok?ref_content=user-portfolio&amp;ref_feature=portfolio&amp;ref_medium=global-nav" aria-label="Copy Devpost link" title="copy">
+                                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </button>
                         </span>
                     </li>
                 </ul>
@@ -424,13 +590,8 @@
     </footer>
 
     <script>
-        try {
-            sessionStorage.removeItem('kerwin_nav_transition');
-        } catch (_err) {}
-
         const root = document.documentElement;
         const topNav = document.getElementById('top-nav');
-        const copyEmailBtn = document.getElementById('copy-email-btn');
         const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let isNavigating = false;
 
@@ -445,24 +606,70 @@
             ]);
         }
 
-        if (prefersReducedMotion) {
-            root.classList.remove('is-entering');
-        } else {
-            const veilFailSafe = setTimeout(() => {
-                root.classList.remove('is-entering');
-            }, 1500);
+        function runOpeningIntro() {
+            const intro = document.getElementById('page-intro');
+            const skipIntro = root.classList.contains('skip-intro');
 
-            waitForFontsReady(450).then(() => {
-                requestAnimationFrame(() => {
+            if (prefersReducedMotion) {
+                root.classList.remove('is-entering');
+                if (intro) {
+                    intro.hidden = true;
+                }
+                document.body.style.overflow = '';
+                return;
+            }
+
+            if (skipIntro) {
+                if (intro) {
+                    intro.hidden = true;
+                }
+                const veilFailSafe = setTimeout(() => {
+                    root.classList.remove('is-entering');
+                }, 1500);
+
+                waitForFontsReady(450).then(() => {
                     requestAnimationFrame(() => {
-                        setTimeout(() => {
-                            clearTimeout(veilFailSafe);
-                            root.classList.remove('is-entering');
-                        }, 70);
+                        requestAnimationFrame(() => {
+                            setTimeout(() => {
+                                clearTimeout(veilFailSafe);
+                                root.classList.remove('is-entering');
+                            }, 70);
+                        });
                     });
                 });
+                return;
+            }
+
+            if (!intro || intro.hidden) {
+                root.classList.remove('is-entering');
+                return;
+            }
+
+            document.body.style.overflow = 'hidden';
+            const introFailSafe = setTimeout(() => {
+                root.classList.remove('is-entering');
+                intro.hidden = true;
+                document.body.style.overflow = '';
+            }, 3200);
+
+            Promise.all([
+                new Promise((resolve) => setTimeout(resolve, 1560)),
+                waitForFontsReady(600)
+            ]).then(() => {
+                intro.classList.add('is-fading-content');
+                setTimeout(() => {
+                    intro.classList.add('is-done');
+                    root.classList.remove('is-entering');
+                }, 140);
+                setTimeout(() => {
+                    clearTimeout(introFailSafe);
+                    intro.hidden = true;
+                    document.body.style.overflow = '';
+                }, 660);
             });
         }
+
+        runOpeningIntro();
 
         window.addEventListener('scroll', () => {
             if (topNav) {
@@ -475,6 +682,11 @@
             document.body.classList.remove('is-leaving');
             if (event.persisted) {
                 root.classList.remove('is-entering');
+                const intro = document.getElementById('page-intro');
+                if (intro) {
+                    intro.hidden = true;
+                }
+                document.body.style.overflow = '';
             }
         });
 
@@ -503,8 +715,6 @@
             });
         });
 
-        let copyResetTimer = 0;
-
         async function copyText(text) {
             if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
                 await navigator.clipboard.writeText(text);
@@ -522,22 +732,28 @@
             return ok;
         }
 
-        if (copyEmailBtn) {
-            copyEmailBtn.addEventListener('click', async () => {
-                try {
-                    await copyText('kerwinmok@gmail.com');
-                    copyEmailBtn.textContent = 'copied';
-                    copyEmailBtn.classList.add('is-copied');
-                } catch (_err) {
-                    copyEmailBtn.textContent = 'copy failed';
+        const copyTimers = new WeakMap();
+        document.querySelectorAll('.copy-icon-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const value = btn.getAttribute('data-copy') || '';
+                if (!value) {
+                    return;
                 }
-                clearTimeout(copyResetTimer);
-                copyResetTimer = setTimeout(() => {
-                    copyEmailBtn.textContent = 'copy email';
-                    copyEmailBtn.classList.remove('is-copied');
-                }, 1800);
+                try {
+                    await copyText(value);
+                    btn.classList.add('is-copied');
+                    btn.setAttribute('title', 'copied');
+                } catch (_err) {
+                    btn.setAttribute('title', 'copy failed');
+                }
+                clearTimeout(copyTimers.get(btn));
+                const timer = setTimeout(() => {
+                    btn.classList.remove('is-copied');
+                    btn.setAttribute('title', 'copy');
+                }, 1600);
+                copyTimers.set(btn, timer);
             });
-        }
+        });
     </script>
 </body>
 </html>
