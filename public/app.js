@@ -1,4 +1,6 @@
 // grab page sections, nav links, and project/photo elements once
+const siteHeader = document.querySelector('.site-header');
+const siteBrand = document.querySelector('.site-brand');
 const sections = Array.from(document.querySelectorAll('.section'));
 const navLinks = Array.from(document.querySelectorAll('.top-nav a'));
 const revealItems = Array.from(document.querySelectorAll('.reveal'));
@@ -26,18 +28,29 @@ const photoFiles = [
     'gsx250r-cat-2.jpg'
 ];
 
-// highlight whichever section i am currently scrolled to
+// highlight whichever top-right nav tab matches the current section
 function setCurrentSection(sectionId) {
+    const activeNavKey = sectionId === 'about' ? 'about' : 'home';
+
     navLinks.forEach((link) => {
-        const isCurrent = link.getAttribute('href') === `#${sectionId}`;
+        const navKey = link.getAttribute('data-nav');
+        const isCurrent = navKey === activeNavKey;
         link.classList.toggle('is-current', isCurrent);
 
         if (isCurrent) {
-            link.setAttribute('aria-current', 'true');
+            link.setAttribute('aria-current', 'page');
         } else {
             link.removeAttribute('aria-current');
         }
     });
+}
+
+function updateHeaderScrollState() {
+    if (!siteHeader) {
+        return;
+    }
+
+    siteHeader.classList.toggle('is-scrolled', window.scrollY > 12);
 }
 
 // update the url hash without polluting browser back history
@@ -455,22 +468,32 @@ function enableFloatyWheelScroll() {
     );
 }
 
-// route top nav anchor clicks through smooth scrolling
-navLinks.forEach((link) => {
+// route top nav and brand anchor clicks through smooth scrolling
+const inPageLinks = navLinks.slice();
+if (siteBrand) {
+    inPageLinks.push(siteBrand);
+}
+
+inPageLinks.forEach((link) => {
     link.addEventListener('click', (event) => {
         const href = link.getAttribute('href') || '';
         if (!href.startsWith('#')) {
             return;
         }
 
-        const targetSection = document.getElementById(href.slice(1));
+        const targetId = href.slice(1);
+        const targetSection = document.getElementById(targetId);
         if (!targetSection) {
             return;
         }
 
         event.preventDefault();
+        if (link.getAttribute('data-nav') === 'home' && typeof minimizeProjectsIfUnfiltered === 'function') {
+            minimizeProjectsIfUnfiltered();
+        }
         scrollToSectionElement(targetSection);
-        syncUrlHash(targetSection.id);
+        setCurrentSection(targetId);
+        syncUrlHash(targetId);
     });
 });
 
@@ -495,7 +518,10 @@ if ('IntersectionObserver' in window) {
     revealItems.forEach((item) => item.classList.add('is-visible'));
 }
 
-window.addEventListener('scroll', requestSectionUpdate, { passive: true });
+window.addEventListener('scroll', () => {
+    updateHeaderScrollState();
+    requestSectionUpdate();
+}, { passive: true });
 window.addEventListener('resize', () => {
     requestSectionUpdate();
     updateProjectList();
@@ -511,6 +537,7 @@ if (hasInitialSection) {
 } else {
     setCurrentSection('about');
 }
+updateHeaderScrollState();
 
 if (lightboxClose) {
     lightboxClose.addEventListener('click', () => {
