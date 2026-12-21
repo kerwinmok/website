@@ -7,6 +7,7 @@ const photoAlbum = document.getElementById('photo-album');
 const photoLightbox = document.getElementById('photo-lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
 const lightboxClose = document.getElementById('lightbox-close');
+const jobSlideshow = document.getElementById('job-slideshow-modal');
 const projectSection = document.getElementById('projects');
 const projectGrid = document.getElementById('project-grid');
 const projectMore = document.getElementById('project-more');
@@ -24,6 +25,15 @@ const photoFiles = [
     'gsx250r-cat-1.jpg',
     'gsx250r-cat-2.jpg'
 ];
+
+// job proof photos for the "view photos" slideshow popup on each experience card
+// example entry: { src: 'assets/photos/jobs/bmw-1.jpg', caption: 'front desk morning shift', meta: 'vancouver · 2026' }
+const jobPhotos = window.jobPhotos = {
+    bmw: [],
+    staples: [],
+    supervalu: [],
+    aw: []
+};
 
 // highlight whichever top-right nav tab matches the current section
 function setCurrentSection(sectionId) {
@@ -594,7 +604,7 @@ function enableFloatyWheelScroll() {
                 return;
             }
 
-            if (photoLightbox && !photoLightbox.hidden) {
+            if ((photoLightbox && !photoLightbox.hidden) || (jobSlideshow && !jobSlideshow.hidden)) {
                 return;
             }
 
@@ -637,7 +647,7 @@ function enableFloatyWheelScroll() {
             return;
         }
 
-        if (photoLightbox && !photoLightbox.hidden) {
+        if ((photoLightbox && !photoLightbox.hidden) || (jobSlideshow && !jobSlideshow.hidden)) {
             return;
         }
 
@@ -830,7 +840,264 @@ if (photoLightbox) {
     });
 }
 
+// VSCO-style slideshow popup for job proof photos
+const vscoTitle = document.getElementById('vsco-title');
+const vscoCounter = document.getElementById('vsco-counter');
+const vscoClose = document.getElementById('vsco-close');
+const vscoStage = document.getElementById('vsco-stage');
+const vscoImg = document.getElementById('vsco-img');
+const vscoPrev = document.getElementById('vsco-prev');
+const vscoNext = document.getElementById('vsco-next');
+const vscoCaptionBar = document.getElementById('vsco-caption-bar');
+const vscoCaption = document.getElementById('vsco-caption');
+const vscoMeta = document.getElementById('vsco-meta');
+const vscoDots = document.getElementById('vsco-dots');
+const jobPhotoButtons = Array.from(document.querySelectorAll('.job-photos-btn'));
+
+let activeJobSlides = [];
+let activeSlideIndex = 0;
+let slideSwapTimer = 0;
+let slideshowCloseTimer = 0;
+let touchStartX = null;
+
+function formatSlideCounter(index, total) {
+    const cur = String(index + 1).padStart(2, '0');
+    const max = String(total).padStart(2, '0');
+    return `${cur} / ${max}`;
+}
+
+function getValidJobSlides(jobKey) {
+    const list = jobPhotos[jobKey];
+    if (!Array.isArray(list)) {
+        return [];
+    }
+    return list.filter((entry) => entry && typeof entry.src === 'string' && entry.src.trim() !== '');
+}
+
+function syncJobPhotoButtons() {
+    jobPhotoButtons.forEach((btn) => {
+        const jobKey = btn.getAttribute('data-job') || '';
+        const slides = getValidJobSlides(jobKey);
+        if (slides.length > 0) {
+            btn.removeAttribute('aria-disabled');
+            btn.setAttribute('data-has-photos', 'true');
+            btn.setAttribute('title', `view ${slides.length} photo${slides.length === 1 ? '' : 's'}`);
+        } else {
+            btn.setAttribute('aria-disabled', 'true');
+            btn.removeAttribute('data-has-photos');
+            btn.setAttribute('title', 'photos coming soon');
+        }
+    });
+}
+window.syncJobPhotoButtons = syncJobPhotoButtons;
+
+function renderSlideshowDots() {
+    if (!vscoDots) {
+        return;
+    }
+
+    vscoDots.innerHTML = '';
+    if (activeJobSlides.length <= 1) {
+        return;
+    }
+
+    activeJobSlides.forEach((_slide, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = idx === activeSlideIndex ? 'vsco-dot is-active' : 'vsco-dot';
+        dot.setAttribute('aria-label', `Go to photo ${idx + 1}`);
+        dot.addEventListener('click', () => {
+            if (idx === activeSlideIndex) {
+                return;
+            }
+            showJobSlide(idx, idx > activeSlideIndex ? 1 : -1);
+        });
+        vscoDots.appendChild(dot);
+    });
+}
+
+function applySlideContent(slide) {
+    if (vscoImg) {
+        vscoImg.src = slide.src;
+        vscoImg.alt = slide.caption || (vscoTitle ? `${vscoTitle.textContent} photo` : 'Job photo');
+    }
+    if (vscoCaption) {
+        vscoCaption.textContent = slide.caption || '';
+    }
+    if (vscoMeta) {
+        vscoMeta.textContent = slide.meta || '';
+    }
+    if (vscoCounter) {
+        vscoCounter.textContent = formatSlideCounter(activeSlideIndex, activeJobSlides.length);
+    }
+    if (vscoDots) {
+        Array.from(vscoDots.children).forEach((dot, idx) => {
+            dot.classList.toggle('is-active', idx === activeSlideIndex);
+        });
+    }
+}
+
+function showJobSlide(nextIndex, direction) {
+    if (!activeJobSlides.length || !vscoImg) {
+        return;
+    }
+
+    const total = activeJobSlides.length;
+    const wrapped = (nextIndex + total) % total;
+    const dir = direction || 1;
+    activeSlideIndex = wrapped;
+
+    clearTimeout(slideSwapTimer);
+    if (prefersReducedMotion) {
+        applySlideContent(activeJobSlides[wrapped]);
+        return;
+    }
+
+    vscoImg.style.setProperty('--slide-shift', `${dir * -14}px`);
+    vscoImg.classList.add('is-transitioning');
+    if (vscoCaptionBar) {
+        vscoCaptionBar.classList.add('is-transitioning');
+    }
+
+    slideSwapTimer = setTimeout(() => {
+        applySlideContent(activeJobSlides[wrapped]);
+        vscoImg.style.setProperty('--slide-shift', `${dir * 14}px`);
+        void vscoImg.offsetWidth;
+        vscoImg.classList.remove('is-transitioning');
+        if (vscoCaptionBar) {
+            vscoCaptionBar.classList.remove('is-transitioning');
+        }
+    }, 150);
+}
+
+function openJobSlideshow(jobKey, jobLabel) {
+    const slides = getValidJobSlides(jobKey);
+    if (!jobSlideshow || !slides.length) {
+        return;
+    }
+
+    clearTimeout(slideshowCloseTimer);
+    clearTimeout(slideSwapTimer);
+    activeJobSlides = slides;
+    activeSlideIndex = 0;
+
+    if (vscoTitle) {
+        vscoTitle.textContent = jobLabel || jobKey;
+    }
+    const single = slides.length <= 1;
+    if (vscoPrev) {
+        vscoPrev.hidden = single;
+    }
+    if (vscoNext) {
+        vscoNext.hidden = single;
+    }
+
+    renderSlideshowDots();
+    if (vscoImg) {
+        vscoImg.classList.remove('is-transitioning');
+    }
+    if (vscoCaptionBar) {
+        vscoCaptionBar.classList.remove('is-transitioning');
+    }
+    applySlideContent(slides[0]);
+
+    jobSlideshow.hidden = false;
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => {
+        jobSlideshow.classList.add('is-open');
+    });
+}
+
+function closeJobSlideshow() {
+    if (!jobSlideshow || jobSlideshow.hidden) {
+        return;
+    }
+
+    clearTimeout(slideSwapTimer);
+    clearTimeout(slideshowCloseTimer);
+    jobSlideshow.classList.remove('is-open');
+    document.body.style.overflow = '';
+
+    const delay = prefersReducedMotion ? 0 : 250;
+    slideshowCloseTimer = setTimeout(() => {
+        jobSlideshow.hidden = true;
+        if (vscoImg) {
+            vscoImg.src = '';
+        }
+        activeJobSlides = [];
+    }, delay);
+}
+
+jobPhotoButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        const jobKey = btn.getAttribute('data-job') || '';
+        const slides = getValidJobSlides(jobKey);
+        if (!slides.length) {
+            return;
+        }
+        const label = btn.getAttribute('data-job-label') || jobKey;
+        openJobSlideshow(jobKey, label);
+    });
+});
+
+if (vscoClose) {
+    vscoClose.addEventListener('click', () => {
+        closeJobSlideshow();
+    });
+}
+
+if (vscoPrev) {
+    vscoPrev.addEventListener('click', () => {
+        showJobSlide(activeSlideIndex - 1, -1);
+    });
+}
+
+if (vscoNext) {
+    vscoNext.addEventListener('click', () => {
+        showJobSlide(activeSlideIndex + 1, 1);
+    });
+}
+
+if (jobSlideshow) {
+    jobSlideshow.addEventListener('click', (event) => {
+        if (event.target === jobSlideshow) {
+            closeJobSlideshow();
+        }
+    });
+}
+
+if (vscoStage) {
+    vscoStage.addEventListener('touchstart', (event) => {
+        if (event.touches && event.touches.length === 1) {
+            touchStartX = event.touches[0].clientX;
+        }
+    }, { passive: true });
+
+    vscoStage.addEventListener('touchend', (event) => {
+        if (touchStartX === null || !event.changedTouches || !event.changedTouches.length || activeJobSlides.length <= 1) {
+            touchStartX = null;
+            return;
+        }
+        const deltaX = event.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(deltaX) > 40) {
+            showJobSlide(activeSlideIndex + (deltaX < 0 ? 1 : -1), deltaX < 0 ? 1 : -1);
+        }
+    }, { passive: true });
+}
+
 window.addEventListener('keydown', (event) => {
+    if (jobSlideshow && !jobSlideshow.hidden) {
+        if (event.key === 'Escape') {
+            closeJobSlideshow();
+        } else if (event.key === 'ArrowRight' && activeJobSlides.length > 1) {
+            showJobSlide(activeSlideIndex + 1, 1);
+        } else if (event.key === 'ArrowLeft' && activeJobSlides.length > 1) {
+            showJobSlide(activeSlideIndex - 1, -1);
+        }
+        return;
+    }
+
     if (event.key === 'Escape') {
         if (projectFilterMenu && !projectFilterMenu.hidden) {
             setFilterMenuOpen(false);
@@ -884,4 +1151,5 @@ renderPhotoAlbum();
 applyHeroFallbackIfMissing();
 updateProjectList();
 updateTimelineAgeTooltips();
+syncJobPhotoButtons();
 runOpeningIntro();
