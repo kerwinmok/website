@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kerwin Mok | Contact</title>
+    <meta name="theme-color" content="#f5f5ef" />
     <meta name="description" content="Contact Kerwin Mok — email, GitHub, LinkedIn, and Devpost." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,6 +24,11 @@
             box-sizing: border-box;
         }
 
+        html {
+            background-color: #f5f5ef;
+            color-scheme: light;
+        }
+
         html,
         body {
             margin: 0;
@@ -33,7 +39,7 @@
         body {
             font-family: "Space Grotesk", sans-serif;
             color: var(--ink);
-            background: radial-gradient(circle at 18% 0%, rgba(235, 227, 213, 0.72), transparent 44%), var(--bg);
+            background: radial-gradient(circle at 18% 0%, rgba(235, 227, 213, 0.65), transparent 44%), var(--bg);
             display: flex;
             flex-direction: column;
             min-height: 100svh;
@@ -53,7 +59,7 @@
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             border: 1px solid transparent;
-            transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+            transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, opacity 540ms cubic-bezier(0.22, 1, 0.36, 1), transform 580ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .top-nav.is-scrolled {
@@ -97,37 +103,39 @@
             transform: scaleX(1);
         }
 
-        @keyframes pageEnter {
-            from {
-                opacity: 0;
-                transform: translateY(12px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes staggerIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .contact-main,
-        .site-footer {
-            transition: opacity 210ms ease, transform 210ms ease;
-        }
-
-        body.is-leaving .contact-main,
-        body.is-leaving .site-footer {
+        .page-veil {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: radial-gradient(circle at 18% 0%, rgba(235, 227, 213, 0.65), transparent 44%), var(--bg);
             opacity: 0;
-            transform: translateY(-8px);
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 560ms;
+        }
+
+        html.no-js .page-veil {
+            display: none;
+        }
+
+        html.is-entering .page-veil {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transition: none;
+        }
+
+        body.is-leaving .page-veil {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 0ms;
+        }
+
+        html.is-entering .top-nav {
+            opacity: 0;
+            transform: translateY(-6px);
+            transition: none;
         }
 
         .contact-main {
@@ -135,13 +143,30 @@
             width: min(680px, 92vw);
             margin-inline: auto;
             padding: clamp(6.4rem, 12vw, 8.8rem) 0 clamp(3.2rem, 6vw, 4.5rem);
-            animation: pageEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .stagger {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms), transform 680ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms);
+        }
+
+        html.is-entering .stagger {
             opacity: 0;
-            animation: staggerIn 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            animation-delay: var(--d, 0ms);
+            transform: translateY(16px);
+            transition: none;
+        }
+
+        body.is-leaving .contact-main,
+        body.is-leaving .site-footer {
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body.is-leaving .top-nav {
+            opacity: 0;
+            transition: opacity 320ms ease;
         }
 
         .contact-main h1 {
@@ -269,6 +294,13 @@
             font-size: 0.85rem;
             color: var(--muted);
             text-transform: lowercase;
+            transition: opacity 580ms cubic-bezier(0.22, 1, 0.36, 1) 220ms, transform 620ms cubic-bezier(0.22, 1, 0.36, 1) 220ms;
+        }
+
+        html.is-entering .site-footer {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: none;
         }
 
         .site-footer a {
@@ -283,15 +315,15 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .contact-main,
-            .stagger {
-                animation: none !important;
-                opacity: 1 !important;
-                transform: none !important;
+            .page-veil {
+                display: none !important;
             }
-            .contact-main,
+            .top-nav,
+            .stagger,
             .site-footer {
                 transition: none !important;
+                opacity: 1 !important;
+                transform: none !important;
             }
         }
 
@@ -323,8 +355,23 @@
             }
         }
     </style>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            root.classList.remove('no-js');
+            root.classList.add('js');
+
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduced) {
+                return;
+            }
+
+            root.classList.add('is-entering');
+        })();
+    </script>
 </head>
 <body>
+    <div class="page-veil" id="page-veil" aria-hidden="true"></div>
     <nav class="top-nav" id="top-nav" aria-label="Primary navigation">
         <a href="index.html#about" data-nav="about">about me</a>
         <a href="index.html#projects" data-nav="home">home</a>
@@ -332,13 +379,13 @@
     </nav>
 
     <main class="contact-main">
-        <h1 class="stagger" style="--d: 0ms;">contact me.</h1>
-        <p class="contact-intro stagger" style="--d: 60ms;">
+        <h1 class="stagger" style="--d: 40ms;">contact me.</h1>
+        <p class="contact-intro stagger" style="--d: 110ms;">
             3rd-year Computer Science student at SFU in Vancouver. Always down to talk about
             software projects, internships, photography, or motorcycles.
         </p>
 
-        <section class="contact-grid stagger" style="--d: 120ms;" aria-label="Contact links">
+        <section class="contact-grid stagger" style="--d: 180ms;" aria-label="Contact links">
             <div class="contact-card">
                 <ul class="detail-list">
                     <li class="detail-row">
@@ -381,9 +428,41 @@
             sessionStorage.removeItem('kerwin_nav_transition');
         } catch (_err) {}
 
+        const root = document.documentElement;
         const topNav = document.getElementById('top-nav');
         const copyEmailBtn = document.getElementById('copy-email-btn');
         const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let isNavigating = false;
+
+        function waitForFontsReady(maxMs) {
+            const timeout = new Promise((resolve) => setTimeout(resolve, maxMs));
+            if (!document.fonts || !document.fonts.ready) {
+                return timeout;
+            }
+            return Promise.race([
+                document.fonts.ready.catch(() => {}),
+                timeout
+            ]);
+        }
+
+        if (prefersReducedMotion) {
+            root.classList.remove('is-entering');
+        } else {
+            const veilFailSafe = setTimeout(() => {
+                root.classList.remove('is-entering');
+            }, 1500);
+
+            waitForFontsReady(450).then(() => {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        setTimeout(() => {
+                            clearTimeout(veilFailSafe);
+                            root.classList.remove('is-entering');
+                        }, 70);
+                    });
+                });
+            });
+        }
 
         window.addEventListener('scroll', () => {
             if (topNav) {
@@ -391,8 +470,12 @@
             }
         }, { passive: true });
 
-        window.addEventListener('pageshow', () => {
+        window.addEventListener('pageshow', (event) => {
+            isNavigating = false;
             document.body.classList.remove('is-leaving');
+            if (event.persisted) {
+                root.classList.remove('is-entering');
+            }
         });
 
         // smooth cross-page exit transition back to the main page
@@ -406,13 +489,17 @@
                     return;
                 }
                 event.preventDefault();
+                if (isNavigating) {
+                    return;
+                }
+                isNavigating = true;
                 try {
                     sessionStorage.setItem('kerwin_nav_transition', '1');
                 } catch (_err) {}
                 document.body.classList.add('is-leaving');
                 setTimeout(() => {
                     window.location.href = href;
-                }, 210);
+                }, 430);
             });
         });
 
