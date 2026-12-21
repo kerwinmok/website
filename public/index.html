@@ -781,14 +781,7 @@
             transition: color 180ms ease, border-color 180ms ease, opacity 180ms ease;
         }
 
-        .job-photos-btn[aria-disabled="true"] {
-            color: var(--muted);
-            border-bottom: 1px dashed rgba(93, 98, 105, 0.4);
-            cursor: default;
-            opacity: 0.82;
-        }
-
-        .job-photos-btn[data-has-photos="true"]:hover {
+        .job-photos-btn:hover {
             color: #10233f;
             border-bottom-color: rgba(16, 35, 63, 0.75);
         }
@@ -864,6 +857,13 @@
             font-variant-numeric: tabular-nums;
         }
 
+        .vsco-counter[hidden],
+        .vsco-empty[hidden],
+        #vsco-img[hidden],
+        .vsco-caption-bar[hidden] {
+            display: none;
+        }
+
         .vsco-close {
             width: 34px;
             height: 34px;
@@ -896,6 +896,14 @@
             border-radius: 0.45rem;
             padding: clamp(0.65rem, 2vw, 1.25rem);
             overflow: hidden;
+        }
+
+        .vsco-empty {
+            font-family: "Instrument Serif", serif;
+            font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+            color: rgba(245, 245, 239, 0.58);
+            letter-spacing: 0.02em;
+            text-transform: lowercase;
         }
 
         #vsco-img {
@@ -1929,7 +1937,7 @@
                 <li>
                     <div class="timeline-meta">
                         <span class="timeline-date">aug 2026 - present</span>
-                        <button type="button" class="job-photos-btn" data-job="bmw" data-job-label="the bmw store" aria-disabled="true" title="photos coming soon">view photos</button>
+                        <button type="button" class="job-photos-btn" data-job="bmw" data-job-label="the bmw store" title="view photos">view photos</button>
                     </div>
                     <div class="timeline-head">
                         <strong><i class="job-dot is-bmw"></i> Service Coordinator</strong>
@@ -1943,7 +1951,7 @@
                 <li>
                     <div class="timeline-meta">
                         <span class="timeline-date">feb 2023 - aug 2024 | aug 2025 - present</span>
-                        <button type="button" class="job-photos-btn" data-job="staples" data-job-label="staples canada" aria-disabled="true" title="photos coming soon">view photos</button>
+                        <button type="button" class="job-photos-btn" data-job="staples" data-job-label="staples canada" title="view photos">view photos</button>
                     </div>
                     <div class="timeline-head">
                         <strong><i class="job-dot is-staples"></i> Copy Centre Representative</strong>
@@ -1958,7 +1966,7 @@
                 <li>
                     <div class="timeline-meta">
                         <span class="timeline-date">aug 2022 - feb 2023</span>
-                        <button type="button" class="job-photos-btn" data-job="supervalu" data-job-label="supervalu (freshmart)" aria-disabled="true" title="photos coming soon">view photos</button>
+                        <button type="button" class="job-photos-btn" data-job="supervalu" data-job-label="supervalu (freshmart)" title="view photos">view photos</button>
                     </div>
                     <div class="timeline-head">
                         <strong><i class="job-dot is-supervalu"></i> Deli &amp; Food Prep Associate</strong>
@@ -1972,7 +1980,7 @@
                 <li>
                     <div class="timeline-meta">
                         <span class="timeline-date">aug 2021 - apr 2022 | may 2025 - aug 2025 | may 2026 - sep 2026</span>
-                        <button type="button" class="job-photos-btn" data-job="aw" data-job-label="a&amp;w canada" aria-disabled="true" title="photos coming soon">view photos</button>
+                        <button type="button" class="job-photos-btn" data-job="aw" data-job-label="a&amp;w canada" title="view photos">view photos</button>
                     </div>
                     <div class="timeline-head">
                         <strong><i class="job-dot is-aw"></i> Crew Member</strong>
@@ -2009,6 +2017,7 @@
             <div class="vsco-stage" id="vsco-stage">
                 <button type="button" class="vsco-nav vsco-prev" id="vsco-prev" aria-label="Previous photo">&#8249;</button>
                 <img id="vsco-img" src="" alt="" />
+                <div class="vsco-empty" id="vsco-empty" hidden>no photos</div>
                 <button type="button" class="vsco-nav vsco-next" id="vsco-next" aria-label="Next photo">&#8250;</button>
             </div>
             <div class="vsco-caption-bar" id="vsco-caption-bar">
@@ -2019,6 +2028,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=11"></script>
+    <script src="app.js?v=12"></script>
 </body>
 </html>

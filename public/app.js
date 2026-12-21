@@ -852,6 +852,7 @@ const vscoCaptionBar = document.getElementById('vsco-caption-bar');
 const vscoCaption = document.getElementById('vsco-caption');
 const vscoMeta = document.getElementById('vsco-meta');
 const vscoDots = document.getElementById('vsco-dots');
+const vscoEmpty = document.getElementById('vsco-empty');
 const jobPhotoButtons = Array.from(document.querySelectorAll('.job-photos-btn'));
 
 let activeJobSlides = [];
@@ -878,14 +879,13 @@ function syncJobPhotoButtons() {
     jobPhotoButtons.forEach((btn) => {
         const jobKey = btn.getAttribute('data-job') || '';
         const slides = getValidJobSlides(jobKey);
+        btn.removeAttribute('aria-disabled');
         if (slides.length > 0) {
-            btn.removeAttribute('aria-disabled');
             btn.setAttribute('data-has-photos', 'true');
             btn.setAttribute('title', `view ${slides.length} photo${slides.length === 1 ? '' : 's'}`);
         } else {
-            btn.setAttribute('aria-disabled', 'true');
             btn.removeAttribute('data-has-photos');
-            btn.setAttribute('title', 'photos coming soon');
+            btn.setAttribute('title', 'view photos');
         }
     });
 }
@@ -971,11 +971,11 @@ function showJobSlide(nextIndex, direction) {
 }
 
 function openJobSlideshow(jobKey, jobLabel) {
-    const slides = getValidJobSlides(jobKey);
-    if (!jobSlideshow || !slides.length) {
+    if (!jobSlideshow) {
         return;
     }
 
+    const slides = getValidJobSlides(jobKey);
     clearTimeout(slideshowCloseTimer);
     clearTimeout(slideSwapTimer);
     activeJobSlides = slides;
@@ -984,22 +984,58 @@ function openJobSlideshow(jobKey, jobLabel) {
     if (vscoTitle) {
         vscoTitle.textContent = jobLabel || jobKey;
     }
-    const single = slides.length <= 1;
-    if (vscoPrev) {
-        vscoPrev.hidden = single;
-    }
-    if (vscoNext) {
-        vscoNext.hidden = single;
-    }
 
-    renderSlideshowDots();
-    if (vscoImg) {
-        vscoImg.classList.remove('is-transitioning');
+    if (slides.length === 0) {
+        if (vscoCounter) {
+            vscoCounter.hidden = true;
+        }
+        if (vscoPrev) {
+            vscoPrev.hidden = true;
+        }
+        if (vscoNext) {
+            vscoNext.hidden = true;
+        }
+        if (vscoImg) {
+            vscoImg.hidden = true;
+            vscoImg.src = '';
+            vscoImg.alt = '';
+            vscoImg.classList.remove('is-transitioning');
+        }
+        if (vscoCaptionBar) {
+            vscoCaptionBar.hidden = true;
+            vscoCaptionBar.classList.remove('is-transitioning');
+        }
+        if (vscoDots) {
+            vscoDots.innerHTML = '';
+        }
+        if (vscoEmpty) {
+            vscoEmpty.hidden = false;
+        }
+    } else {
+        if (vscoEmpty) {
+            vscoEmpty.hidden = true;
+        }
+        if (vscoCounter) {
+            vscoCounter.hidden = false;
+        }
+        const single = slides.length <= 1;
+        if (vscoPrev) {
+            vscoPrev.hidden = single;
+        }
+        if (vscoNext) {
+            vscoNext.hidden = single;
+        }
+        if (vscoImg) {
+            vscoImg.hidden = false;
+            vscoImg.classList.remove('is-transitioning');
+        }
+        if (vscoCaptionBar) {
+            vscoCaptionBar.hidden = false;
+            vscoCaptionBar.classList.remove('is-transitioning');
+        }
+        renderSlideshowDots();
+        applySlideContent(slides[0]);
     }
-    if (vscoCaptionBar) {
-        vscoCaptionBar.classList.remove('is-transitioning');
-    }
-    applySlideContent(slides[0]);
 
     jobSlideshow.hidden = false;
     document.body.style.overflow = 'hidden';
@@ -1031,10 +1067,6 @@ function closeJobSlideshow() {
 jobPhotoButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
         const jobKey = btn.getAttribute('data-job') || '';
-        const slides = getValidJobSlides(jobKey);
-        if (!slides.length) {
-            return;
-        }
         const label = btn.getAttribute('data-job-label') || jobKey;
         openJobSlideshow(jobKey, label);
     });
