@@ -577,8 +577,19 @@ function updateTimelineAgeTooltips() {
     });
 }
 
+// let project screenshots open in the same zoomable lightbox as gallery photos
+function wireProjectPreviewLightbox() {
+    const previewImages = Array.from(document.querySelectorAll('.project-preview img'));
+    previewImages.forEach((image) => {
+        image.addEventListener('click', () => {
+            openLightbox(image.currentSrc || image.src, image.alt || 'Project screenshot');
+        });
+    });
+}
+
 updateCurrentSectionByScroll();
 renderPhotoAlbum();
+wireProjectPreviewLightbox();
 applyHeroFallbackIfMissing();
 updateProjectList();
 updateTimelineAgeTooltips();

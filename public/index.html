@@ -212,6 +212,8 @@
         }
 
         .card {
+            display: flex;
+            flex-direction: column;
             padding: 1.15rem;
             border-radius: 1rem;
             border: 1px solid var(--line);
@@ -223,6 +225,58 @@
         .card:hover {
             transform: translateY(-2px);
             box-shadow: 0 10px 24px rgba(18, 20, 22, 0.09), 0 2px 6px rgba(18, 20, 22, 0.05);
+        }
+
+        .project-preview {
+            margin: 0 0 0.85rem;
+            border-radius: 0.65rem;
+            overflow: hidden;
+            aspect-ratio: 16 / 10;
+            border: 1px solid var(--line);
+            background: #171719;
+            cursor: zoom-in;
+        }
+
+        .project-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top;
+            display: block;
+            transition: transform 240ms ease;
+        }
+
+        .project-preview:hover img {
+            transform: scale(1.02);
+        }
+
+        .project-preview-placeholder {
+            margin: 0 0 0.85rem;
+            border-radius: 0.65rem;
+            aspect-ratio: 16 / 10;
+            border: 1px dashed rgba(18, 20, 22, 0.22);
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.28rem;
+            padding: 1rem;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .project-preview-placeholder strong {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: lowercase;
+            color: var(--ink);
+        }
+
+        .project-preview-placeholder span {
+            font-size: 0.78rem;
+            text-transform: lowercase;
+            letter-spacing: 0.02em;
         }
 
         .card h3 {
@@ -238,14 +292,28 @@
             line-height: 1.62;
         }
 
+        .project-links {
+            margin-top: auto;
+            padding-top: 0.85rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem 1rem;
+        }
+
         .project-link {
             display: inline-block;
+            align-self: flex-start;
             margin-top: 0.8rem;
             text-decoration: none;
             font-weight: 700;
             text-transform: lowercase;
             color: #1c365a;
             border-bottom: 1px solid rgba(28, 54, 90, 0.35);
+        }
+
+        .project-links .project-link {
+            margin-top: 0;
+            margin-left: 0;
         }
 
         .project-link:hover {
@@ -255,6 +323,10 @@
 
         .project-link + .project-link {
             margin-left: 1rem;
+        }
+
+        .project-links .project-link + .project-link {
+            margin-left: 0;
         }
 
         .timeline {
@@ -823,43 +895,73 @@
                     <a class="project-link" href="https://github.com/Rainier-Ordinario/FridgeMates" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
                 <article class="card">
+                    <figure class="project-preview">
+                        <img src="assets/projects/calendar-organizer.png" alt="Calendar Organizer weekly grid and built-in focus timer" loading="lazy" />
+                    </figure>
                     <h3>calendar organizer</h3>
                     <p>
                         Local-first Windows desktop app with a natural-language and drag-to-edit weekly calendar
-                        (12h/24h toggle, color swatches, .ics import/export, optional Gemini/Ollama parsing),
-                        a course organizer with side-by-side PDF/PPTX/DOCX/markdown render previews and zip export,
-                        and SQLite caching with pooled week-grid rendering in JavaFX.
+                        (12h/24h toggle, color swatches, .ics import/export, optional Gemini/Ollama parsing), a new
+                        built-in focus timer (presets, custom durations, one-click start from any event, visual +
+                        chime alerts, cross-tab status pill), and a course organizer with PDF/PPTX/DOCX previews and
+                        zip export.
                     </p>
-                    <a class="project-link" href="https://github.com/kerwinmok/calendar-organizer" target="_blank" rel="noopener noreferrer">view repository</a>
-                    <a class="project-link" href="https://github.com/kerwinmok/calendar-organizer/releases/latest" target="_blank" rel="noopener noreferrer">windows download</a>
+                    <div class="project-links">
+                        <a class="project-link" href="https://github.com/kerwinmok/calendar-organizer" target="_blank" rel="noopener noreferrer">view repository</a>
+                        <a class="project-link" href="https://github.com/kerwinmok/calendar-organizer/releases/latest" target="_blank" rel="noopener noreferrer">windows download</a>
+                    </div>
                 </article>
                 <article class="card">
+                    <figure class="project-preview">
+                        <img src="assets/projects/workslacker.png" alt="Work Slacker service desk dashboard and email builder" loading="lazy" />
+                    </figure>
                     <h3>workslacker</h3>
                     <p>
-                        Portable USB service desk app for The BMW Store, MINI, and Rolls-Royce that uses clipboard
-                        screenshot OCR and VIN/AWP parsing with reusable email templates, customizable concern
-                        quick picks, and zero-admin auto-sync back to USB.
+                        Portable USB service desk app for BMW, MINI, and Rolls-Royce desks that turns clipboard
+                        screenshots or pasted text into ready-to-send Outlook emails — upgraded OCR and VIN/AWP last-7
+                        parsing, reusable templates with live variables, customizable quick picks (including Extended
+                        Warranty Inquiry), and zero-admin USB auto-sync.
                     </p>
-                    <a class="project-link" href="https://github.com/kerwinmok/workslacker" target="_blank" rel="noopener noreferrer">view repository</a>
+                    <div class="project-links">
+                        <a class="project-link" href="https://github.com/kerwinmok/workslacker" target="_blank" rel="noopener noreferrer">view repository</a>
+                        <a class="project-link" href="https://github.com/kerwinmok/workslacker/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">download zip</a>
+                    </div>
                 </article>
                 <article class="card">
+                    <!-- Add assets/projects/roblox-multi-launch.png and replace the placeholder below with:
+                    <figure class="project-preview">
+                        <img src="assets/projects/roblox-multi-launch.png" alt="Roblox Multi-Launch active status card" loading="lazy" />
+                    </figure>
+                    -->
+                    <div class="project-preview-placeholder" aria-label="Windows desktop app preview pending screenshot">
+                        <strong>windows 10/11 desktop app</strong>
+                        <span>~1.1 mb single .exe · ~0% idle cpu</span>
+                    </div>
                     <h3>roblox multi-launch</h3>
                     <p>
-                        Lightweight (~1.3 MB) one-step Windows Go app that holds Roblox's singleton mutexes on a
-                        single locked OS thread to run multiple accounts side by side (Microsoft Store + browser or
-                        separate browser profiles) with a minimal frameless status card and ~0% idle CPU.
+                        Tiny (~1.1 MB) one-step Windows Go app that lets you run multiple Roblox accounts at once
+                        with zero install, a minimal frameless status card, and ~0% idle CPU on a single locked OS
+                        thread. Strictly scoped to OS singleton mutex management.
                     </p>
-                    <a class="project-link" href="https://github.com/kerwinmok/roblox-multi-launch" target="_blank" rel="noopener noreferrer">view repository</a>
-                    <a class="project-link" href="https://github.com/kerwinmok/roblox-multi-launch/releases/latest" target="_blank" rel="noopener noreferrer">download exe</a>
+                    <div class="project-links">
+                        <a class="project-link" href="https://github.com/kerwinmok/roblox-multi-launch" target="_blank" rel="noopener noreferrer">view repository</a>
+                        <a class="project-link" href="https://github.com/kerwinmok/roblox-multi-launch/releases/latest/download/RobloxMultiInstance.exe" target="_blank" rel="noopener noreferrer">download exe</a>
+                    </div>
                 </article>
                 <article class="card">
+                    <figure class="project-preview">
+                        <img src="assets/projects/raymond-discord-bot.png" alt="Raymond Discord Bot dark local web control panel" loading="lazy" />
+                    </figure>
                     <h3>raymond discord bot</h3>
                     <p>
-                        Java Discord music bot using JDA 6 with libdave-jvm DAVE E2EE voice encryption, native Rust
-                        udpqueue low-latency audio pacing, LavaPlayer search/playlist/queue controls, and a dark
-                        local web audio console with a live JSON API.
+                        Self-hosted Java Discord music bot with fixed !play playback, DAVE E2EE voice encryption
+                        (JDA 6 + libdave-jvm), bounded voice reconnects, native Rust udpqueue audio pacing, and a
+                        redesigned dark local web audio console with live queue, volume, and message controls.
                     </p>
-                    <a class="project-link" href="https://github.com/kerwinmok/raymond-discord-bot" target="_blank" rel="noopener noreferrer">view repository</a>
+                    <div class="project-links">
+                        <a class="project-link" href="https://github.com/kerwinmok/raymond-discord-bot" target="_blank" rel="noopener noreferrer">view repository</a>
+                        <a class="project-link" href="https://github.com/kerwinmok/raymond-discord-bot/releases" target="_blank" rel="noopener noreferrer">releases</a>
+                    </div>
                 </article>
                 <article class="card">
                     <h3>manager alerter</h3>
@@ -1107,6 +1209,6 @@
         <img id="lightbox-img" src="" alt="Expanded photo" />
     </div>
 
-    <script src="app.js?v=7"></script>
+    <script src="app.js?v=8"></script>
 </body>
 </html>
