@@ -39,54 +39,27 @@
             min-height: 100svh;
         }
 
-        .site-header {
+        .top-nav {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 20;
-            background: rgba(245, 245, 239, 0.86);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(18, 20, 22, 0.08);
+            top: 1.15rem;
+            right: clamp(1.2rem, 5vw, 3.2rem);
+            z-index: 25;
+            display: flex;
+            align-items: center;
+            gap: 1.45rem;
+            padding: 0.42rem 0.95rem;
+            border-radius: 999px;
+            background: rgba(245, 245, 239, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid transparent;
             transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
         }
 
-        .site-header.is-scrolled {
-            background: rgba(245, 245, 239, 0.94);
-            border-bottom-color: rgba(18, 20, 22, 0.14);
-            box-shadow: 0 6px 20px rgba(18, 20, 22, 0.05);
-        }
-
-        .site-header-inner {
-            width: min(1240px, 92vw);
-            height: 60px;
-            margin-inline: auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-        }
-
-        .site-brand {
-            font-family: "Instrument Serif", serif;
-            font-size: 1.42rem;
-            line-height: 1;
-            letter-spacing: 0.01em;
-            color: var(--ink);
-            text-decoration: none;
-            text-transform: lowercase;
-            white-space: nowrap;
-        }
-
-        .site-brand:hover {
-            opacity: 0.76;
-        }
-
-        .top-nav {
-            display: flex;
-            align-items: center;
-            gap: 1.65rem;
+        .top-nav.is-scrolled {
+            background: rgba(245, 245, 239, 0.92);
+            border-color: rgba(18, 20, 22, 0.1);
+            box-shadow: 0 6px 18px rgba(18, 20, 22, 0.06);
         }
 
         .top-nav a {
@@ -94,7 +67,7 @@
             color: var(--muted);
             text-decoration: none;
             text-transform: lowercase;
-            padding: 0.25rem 0;
+            padding: 0.22rem 0;
             font-size: 0.92rem;
             font-weight: 500;
             letter-spacing: 0.01em;
@@ -124,11 +97,51 @@
             transform: scaleX(1);
         }
 
+        @keyframes pageEnter {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes staggerIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .contact-main,
+        .site-footer {
+            transition: opacity 210ms ease, transform 210ms ease;
+        }
+
+        body.is-leaving .contact-main,
+        body.is-leaving .site-footer {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+
         .contact-main {
             flex: 1;
             width: min(1040px, 92vw);
             margin-inline: auto;
-            padding: clamp(6.6rem, 11vw, 8.6rem) 0 clamp(3.2rem, 6vw, 4.5rem);
+            padding: clamp(5.8rem, 10vw, 7.6rem) 0 clamp(3.2rem, 6vw, 4.5rem);
+            animation: pageEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .stagger {
+            opacity: 0;
+            animation: staggerIn 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: var(--d, 0ms);
         }
 
         .contact-kicker {
@@ -367,20 +380,25 @@
             border-bottom-color: var(--ink);
         }
 
+        @media (prefers-reduced-motion: reduce) {
+            .contact-main,
+            .stagger {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+            .contact-main,
+            .site-footer {
+                transition: none !important;
+            }
+        }
+
         @media (max-width: 768px) {
-            .site-header-inner {
-                width: 100%;
-                height: 54px;
-                padding-inline: 1.1rem;
-                gap: 0.75rem;
-            }
-
-            .site-brand {
-                font-size: 1.24rem;
-            }
-
             .top-nav {
-                gap: 1.05rem;
+                top: 0.85rem;
+                right: 0.9rem;
+                gap: 1rem;
+                padding: 0.36rem 0.78rem;
             }
 
             .top-nav a {
@@ -388,7 +406,7 @@
             }
 
             .contact-main {
-                padding-top: 5.2rem;
+                padding-top: 4.8rem;
             }
 
             .contact-grid {
@@ -401,36 +419,24 @@
                 gap: 0.45rem;
             }
         }
-
-        @media (min-width: 1920px), (min-aspect-ratio: 21 / 9) {
-            .site-header-inner {
-                width: min(1800px, 86vw);
-                height: 66px;
-            }
-        }
     </style>
 </head>
 <body>
-    <header class="site-header" id="site-header">
-        <div class="site-header-inner">
-            <a class="site-brand" href="index.html#about">kerwin mok</a>
-            <nav class="top-nav" aria-label="Primary navigation">
-                <a href="index.html#about" data-nav="about">about me</a>
-                <a href="index.html#projects" data-nav="home">home</a>
-                <a href="contact.html" class="is-current" aria-current="page" data-nav="contact">contact</a>
-            </nav>
-        </div>
-    </header>
+    <nav class="top-nav" id="top-nav" aria-label="Primary navigation">
+        <a href="index.html#about" data-nav="about">about me</a>
+        <a href="index.html#projects" data-nav="home">home</a>
+        <a href="contact.html" class="is-current" aria-current="page" data-nav="contact">contact</a>
+    </nav>
 
     <main class="contact-main">
-        <p class="contact-kicker">contact</p>
-        <h1>get in touch.</h1>
-        <p class="contact-intro">
+        <p class="contact-kicker stagger" style="--d: 0ms;">contact</p>
+        <h1 class="stagger" style="--d: 60ms;">get in touch.</h1>
+        <p class="contact-intro stagger" style="--d: 120ms;">
             3rd-year Computer Science student at SFU in Vancouver. Always down to talk about
             software projects, internships, photography, or motorcycles.
         </p>
 
-        <section class="contact-grid" aria-label="Contact options">
+        <section class="contact-grid stagger" style="--d: 180ms;" aria-label="Contact options">
             <div class="contact-card">
                 <h2>direct links</h2>
                 <ul class="detail-list">
@@ -486,20 +492,50 @@
 
     <footer class="site-footer">
         <span>&copy; 2026 kerwin mok</span>
-        <a href="index.html#about">back to portfolio</a>
+        <a href="index.html#about" data-page-transition>back to portfolio</a>
     </footer>
 
     <script>
-        const header = document.getElementById('site-header');
+        try {
+            sessionStorage.removeItem('kerwin_nav_transition');
+        } catch (_err) {}
+
+        const topNav = document.getElementById('top-nav');
         const copyEmailBtn = document.getElementById('copy-email-btn');
         const contactForm = document.getElementById('contact-form');
         const composerStatus = document.getElementById('composer-status');
+        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         window.addEventListener('scroll', () => {
-            if (header) {
-                header.classList.toggle('is-scrolled', window.scrollY > 12);
+            if (topNav) {
+                topNav.classList.toggle('is-scrolled', window.scrollY > 12);
             }
         }, { passive: true });
+
+        window.addEventListener('pageshow', () => {
+            document.body.classList.remove('is-leaving');
+        });
+
+        // smooth cross-page exit transition back to the main page
+        document.querySelectorAll('.top-nav a[href^="index.html"], a[data-page-transition]').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                if (prefersReducedMotion || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+                    return;
+                }
+                const href = link.getAttribute('href');
+                if (!href) {
+                    return;
+                }
+                event.preventDefault();
+                try {
+                    sessionStorage.setItem('kerwin_nav_transition', '1');
+                } catch (_err) {}
+                document.body.classList.add('is-leaving');
+                setTimeout(() => {
+                    window.location.href = href;
+                }, 210);
+            });
+        });
 
         let copyResetTimer = 0;
 

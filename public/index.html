@@ -58,54 +58,27 @@
             letter-spacing: 0.015em;
         }
 
-        .site-header {
+        .top-nav {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 20;
-            background: rgba(245, 245, 239, 0.84);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(18, 20, 22, 0.08);
+            top: 1.15rem;
+            right: clamp(1.2rem, 5vw, 3.2rem);
+            z-index: 25;
+            display: flex;
+            align-items: center;
+            gap: 1.45rem;
+            padding: 0.42rem 0.95rem;
+            border-radius: 999px;
+            background: rgba(245, 245, 239, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid transparent;
             transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
         }
 
-        .site-header.is-scrolled {
-            background: rgba(245, 245, 239, 0.94);
-            border-bottom-color: rgba(18, 20, 22, 0.14);
-            box-shadow: 0 6px 20px rgba(18, 20, 22, 0.05);
-        }
-
-        .site-header-inner {
-            width: min(1240px, 92vw);
-            height: 60px;
-            margin-inline: auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-        }
-
-        .site-brand {
-            font-family: "Instrument Serif", serif;
-            font-size: 1.42rem;
-            line-height: 1;
-            letter-spacing: 0.01em;
-            color: var(--ink);
-            text-decoration: none;
-            text-transform: lowercase;
-            white-space: nowrap;
-        }
-
-        .site-brand:hover {
-            opacity: 0.76;
-        }
-
-        .top-nav {
-            display: flex;
-            align-items: center;
-            gap: 1.65rem;
+        .top-nav.is-scrolled {
+            background: rgba(245, 245, 239, 0.92);
+            border-color: rgba(18, 20, 22, 0.1);
+            box-shadow: 0 6px 18px rgba(18, 20, 22, 0.06);
         }
 
         .top-nav a {
@@ -113,7 +86,7 @@
             color: var(--muted);
             text-decoration: none;
             text-transform: lowercase;
-            padding: 0.25rem 0;
+            padding: 0.22rem 0;
             font-size: 0.92rem;
             font-weight: 500;
             letter-spacing: 0.01em;
@@ -134,16 +107,124 @@
             transition: transform 220ms ease;
         }
 
-        .top-nav a:hover {
-            color: var(--ink);
-        }
-
+        .top-nav a:hover,
         .top-nav a.is-current {
             color: var(--ink);
         }
 
         .top-nav a.is-current::after {
             transform: scaleX(1);
+        }
+
+        .page-intro {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: grid;
+            place-items: center;
+            background: var(--bg);
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), visibility 480ms ease;
+        }
+
+        .page-intro.is-done {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .intro-inner {
+            display: grid;
+            justify-items: center;
+            gap: 0.85rem;
+        }
+
+        .intro-wordmark {
+            font-family: "Instrument Serif", serif;
+            font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+            line-height: 1;
+            letter-spacing: 0.015em;
+            color: var(--ink);
+            text-transform: lowercase;
+            white-space: nowrap;
+        }
+
+        .intro-char {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(6px);
+            animation: introCharIn 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: calc(var(--i) * 42ms);
+        }
+
+        .intro-char.is-space {
+            width: 0.28em;
+        }
+
+        .intro-bar {
+            width: 110px;
+            height: 1.5px;
+            background: rgba(18, 20, 22, 0.14);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .intro-bar-fill {
+            width: 100%;
+            height: 100%;
+            background: var(--ink);
+            transform: scaleX(0);
+            transform-origin: left center;
+            animation: introBarFill 1150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes introCharIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes introBarFill {
+            to {
+                transform: scaleX(1);
+            }
+        }
+
+        @keyframes pageEnter {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-intro[hidden] {
+            display: none;
+        }
+
+        main {
+            animation: pageEnter 420ms cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 210ms ease, transform 210ms ease;
+        }
+
+        body.is-leaving main {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .page-intro {
+                display: none !important;
+            }
+            main {
+                animation: none !important;
+                transition: none !important;
+            }
         }
 
         .section {
@@ -686,19 +767,11 @@
         }
 
         @media (max-width: 768px) {
-            .site-header-inner {
-                width: 100%;
-                height: 54px;
-                padding-inline: 1.1rem;
-                gap: 0.75rem;
-            }
-
-            .site-brand {
-                font-size: 1.24rem;
-            }
-
             .top-nav {
-                gap: 1.05rem;
+                top: 0.85rem;
+                right: 0.9rem;
+                gap: 1rem;
+                padding: 0.36rem 0.78rem;
             }
 
             .top-nav a {
@@ -754,11 +827,6 @@
         }
 
         @media (min-width: 769px) and (max-width: 980px) {
-            .site-header-inner {
-                width: auto;
-                padding-inline: 1.6rem;
-            }
-
             .about-hero {
                 min-height: 90svh;
             }
@@ -811,11 +879,6 @@
         }
 
         @media (min-width: 1920px), (min-aspect-ratio: 21 / 9) {
-            .site-header-inner {
-                width: min(1800px, 86vw);
-                height: 66px;
-            }
-
             .about-hero {
                 min-height: 100vh;
                 padding: 7.2rem clamp(3rem, 8vw, 11rem) 3rem;
@@ -858,16 +921,43 @@
     </style>
 </head>
 <body>
-    <header class="site-header">
-        <div class="site-header-inner">
-            <a class="site-brand" href="#about">kerwin mok</a>
-            <nav class="top-nav" aria-label="Primary navigation">
-                <a href="#about" data-nav="about">about me</a>
-                <a href="#projects" data-nav="home">home</a>
-                <a href="contact.html" data-nav="contact">contact</a>
-            </nav>
+    <div class="page-intro" id="page-intro" aria-hidden="true">
+        <div class="intro-inner">
+            <div class="intro-wordmark">
+                <span class="intro-char" style="--i: 0;">k</span><span class="intro-char" style="--i: 1;">e</span><span class="intro-char" style="--i: 2;">r</span><span class="intro-char" style="--i: 3;">w</span><span class="intro-char" style="--i: 4;">i</span><span class="intro-char" style="--i: 5;">n</span><span class="intro-char is-space" style="--i: 6;">&nbsp;</span><span class="intro-char" style="--i: 7;">m</span><span class="intro-char" style="--i: 8;">o</span><span class="intro-char" style="--i: 9;">k</span>
+            </div>
+            <div class="intro-bar"><div class="intro-bar-fill"></div></div>
         </div>
-    </header>
+    </div>
+    <script>
+        (function () {
+            var skipIntro = false;
+            try {
+                if (sessionStorage.getItem('kerwin_nav_transition') === '1') {
+                    skipIntro = true;
+                    sessionStorage.removeItem('kerwin_nav_transition');
+                }
+            } catch (_err) {}
+            if (window.location.hash === '#projects') {
+                skipIntro = true;
+            }
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                skipIntro = true;
+            }
+            if (skipIntro) {
+                var introEl = document.getElementById('page-intro');
+                if (introEl) {
+                    introEl.hidden = true;
+                }
+            }
+        })();
+    </script>
+
+    <nav class="top-nav" aria-label="Primary navigation">
+        <a href="#about" data-nav="about">about me</a>
+        <a href="#projects" data-nav="home">home</a>
+        <a href="contact.html" data-nav="contact">contact</a>
+    </nav>
 
     <main>
         <section id="about" class="section about-hero reveal">

@@ -1,6 +1,5 @@
 // grab page sections, nav links, and project/photo elements once
-const siteHeader = document.querySelector('.site-header');
-const siteBrand = document.querySelector('.site-brand');
+const topNav = document.querySelector('.top-nav');
 const sections = Array.from(document.querySelectorAll('.section'));
 const navLinks = Array.from(document.querySelectorAll('.top-nav a'));
 const revealItems = Array.from(document.querySelectorAll('.reveal'));
@@ -46,11 +45,11 @@ function setCurrentSection(sectionId) {
 }
 
 function updateHeaderScrollState() {
-    if (!siteHeader) {
+    if (!topNav) {
         return;
     }
 
-    siteHeader.classList.toggle('is-scrolled', window.scrollY > 12);
+    topNav.classList.toggle('is-scrolled', window.scrollY > 12);
 }
 
 // update the url hash without polluting browser back history
@@ -468,16 +467,42 @@ function enableFloatyWheelScroll() {
     );
 }
 
-// route top nav and brand anchor clicks through smooth scrolling
-const inPageLinks = navLinks.slice();
-if (siteBrand) {
-    inPageLinks.push(siteBrand);
+// route top nav anchor clicks through smooth scrolling or smooth cross-page transitions
+const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function runOpeningIntro() {
+    const intro = document.getElementById('page-intro');
+    if (!intro || intro.hidden) {
+        return;
+    }
+
+    setTimeout(() => {
+        intro.classList.add('is-done');
+        setTimeout(() => {
+            intro.hidden = true;
+        }, 520);
+    }, 1350);
 }
 
-inPageLinks.forEach((link) => {
+window.addEventListener('pageshow', () => {
+    document.body.classList.remove('is-leaving');
+});
+
+navLinks.forEach((link) => {
     link.addEventListener('click', (event) => {
         const href = link.getAttribute('href') || '';
         if (!href.startsWith('#')) {
+            if (prefersReducedMotion || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+                return;
+            }
+            event.preventDefault();
+            try {
+                sessionStorage.setItem('kerwin_nav_transition', '1');
+            } catch (_err) {}
+            document.body.classList.add('is-leaving');
+            setTimeout(() => {
+                window.location.href = href;
+            }, 210);
             return;
         }
 
@@ -609,3 +634,4 @@ renderPhotoAlbum();
 applyHeroFallbackIfMissing();
 updateProjectList();
 updateTimelineAgeTooltips();
+runOpeningIntro();
