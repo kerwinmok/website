@@ -15,8 +15,6 @@ if (projectGrid) {
     projectCards = Array.from(projectGrid.querySelectorAll('.card'));
 }
 
-let showAllProjects = false;
-
 document.documentElement.classList.remove('no-js');
 document.documentElement.classList.add('js');
 
@@ -173,37 +171,284 @@ function requestSectionUpdate() {
     });
 }
 
-// collapse extra project cards on mobile until i tap view more
-function updateProjectList() {
-    if (!projectMore) {
+// project search, filter hamburger menu, sorting, and minimize/expand state
+const projectSearchInput = document.getElementById('project-search');
+const projectSearchClear = document.getElementById('project-search-clear');
+const projectFilterWrap = document.getElementById('project-filter-wrap');
+const projectFilterToggle = document.getElementById('project-filter-toggle');
+const projectFilterMenu = document.getElementById('project-filter-menu');
+const projectFilterReset = document.getElementById('project-filter-reset');
+const projectMinimizeToggle = document.getElementById('project-minimize-toggle');
+const projectsCount = document.getElementById('projects-count');
+const projectsEmpty = document.getElementById('projects-empty');
+const projectsEmptyReset = document.getElementById('projects-empty-reset');
+const projectSortButtons = projectFilterMenu ? Array.from(projectFilterMenu.querySelectorAll('[data-sort]')) : [];
+const projectTagButtons = projectFilterMenu ? Array.from(projectFilterMenu.querySelectorAll('[data-tag]')) : [];
+
+let projectsMinimized = true;
+let projectSearchQuery = '';
+let projectSort = 'featured';
+let projectTag = 'all';
+
+function hasActiveProjectFilter() {
+    return projectSearchQuery !== '' || projectTag !== 'all';
+}
+
+function getCardTitle(card) {
+    const heading = card.querySelector('h3');
+    return heading ? heading.textContent.trim().toLowerCase() : '';
+}
+
+function getCardDateMs(card) {
+    const raw = card.getAttribute('data-date') || '';
+    const parsed = Date.parse(raw);
+    return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function getCardOrder(card) {
+    const parsed = parseInt(card.getAttribute('data-order') || '0', 10);
+    return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function cardMatchesFilter(card) {
+    if (projectTag !== 'all') {
+        const tags = (card.getAttribute('data-tags') || '').split(/\s+/).filter(Boolean);
+        if (!tags.includes(projectTag)) {
+            return false;
+        }
+    }
+
+    if (projectSearchQuery !== '') {
+        const descEl = card.querySelector('p');
+        const haystack = [
+            getCardTitle(card),
+            descEl ? descEl.textContent.toLowerCase() : '',
+            (card.getAttribute('data-tags') || '').toLowerCase(),
+            (card.getAttribute('data-date-label') || '').toLowerCase()
+        ].join(' ');
+        if (!haystack.includes(projectSearchQuery)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function sortProjectCards(cards) {
+    return cards.slice().sort((a, b) => {
+        if (projectSort === 'recent') {
+            return getCardDateMs(b) - getCardDateMs(a);
+        }
+        if (projectSort === 'oldest') {
+            return getCardDateMs(a) - getCardDateMs(b);
+        }
+        if (projectSort === 'alpha') {
+            return getCardTitle(a).localeCompare(getCardTitle(b));
+        }
+        return getCardOrder(a) - getCardOrder(b);
+    });
+}
+
+function updateFilterMenuUi() {
+    projectSortButtons.forEach((btn) => {
+        const active = btn.getAttribute('data-sort') === projectSort;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+    });
+
+    projectTagButtons.forEach((btn) => {
+        const active = btn.getAttribute('data-tag') === projectTag;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+    });
+
+    const isNonDefault = projectSort !== 'featured' || projectTag !== 'all';
+    if (projectFilterToggle) {
+        projectFilterToggle.classList.toggle('has-active-filter', isNonDefault);
+    }
+    if (projectFilterReset) {
+        projectFilterReset.disabled = !isNonDefault && projectSearchQuery === '';
+    }
+}
+
+function setFilterMenuOpen(isOpen) {
+    if (!projectFilterMenu || !projectFilterToggle) {
         return;
     }
 
-    const isMobile = window.matchMedia('(max-width: 768px)').matches;
-    const canCollapse = projectCards.length > 3;
+    projectFilterMenu.hidden = !isOpen;
+    projectFilterToggle.classList.toggle('is-open', isOpen);
+    projectFilterToggle.setAttribute('aria-expanded', String(isOpen));
+}
 
-    if (!isMobile) {
-        showAllProjects = false;
+function resetProjectFilters() {
+    projectSearchQuery = '';
+    projectSort = 'featured';
+    projectTag = 'all';
+    if (projectSearchInput) {
+        projectSearchInput.value = '';
+    }
+    updateProjectList();
+}
+
+function minimizeProjectsIfUnfiltered() {
+    if (!hasActiveProjectFilter()) {
+        projectsMinimized = true;
+        updateProjectList();
+    }
+}
+
+function updateProjectList() {
+    if (!projectGrid) {
+        return;
     }
 
-    if (projectGrid) {
-        projectGrid.classList.toggle('is-collapsed', isMobile && canCollapse && !showAllProjects);
+    const totalCount = projectCards.length;
+    const sorted = sortProjectCards(projectCards);
+    const matching = [];
+    const nonMatching = [];
+
+    sorted.forEach((card) => {
+        if (cardMatchesFilter(card)) {
+            matching.push(card);
+        } else {
+            nonMatching.push(card);
+        }
+    });
+
+    const activeFilter = hasActiveProjectFilter();
+    const shouldMinimize = projectsMinimized && !activeFilter && matching.length > 3;
+    const visibleLimit = shouldMinimize ? 3 : matching.length;
+
+    const fragment = document.createDocumentFragment();
+    matching.forEach((card, index) => {
+        card.classList.toggle('is-hidden-card', index >= visibleLimit);
+        fragment.appendChild(card);
+    });
+    nonMatching.forEach((card) => {
+        card.classList.add('is-hidden-card');
+        fragment.appendChild(card);
+    });
+    projectGrid.appendChild(fragment);
+
+    if (projectSearchClear) {
+        projectSearchClear.hidden = projectSearchQuery === '';
     }
-    projectMore.hidden = !isMobile || !canCollapse;
-    projectMore.setAttribute('aria-expanded', String(isMobile && showAllProjects));
-    if (showAllProjects) {
-        projectMore.textContent = 'show less';
-    } else {
-        projectMore.textContent = 'view more';
+
+    if (projectsEmpty) {
+        projectsEmpty.hidden = matching.length > 0;
     }
+
+    if (projectsCount) {
+        if (matching.length === 0) {
+            projectsCount.textContent = '0 matching';
+        } else if (activeFilter) {
+            projectsCount.textContent = `${matching.length} matching`;
+        } else if (shouldMinimize) {
+            projectsCount.textContent = `showing ${visibleLimit} of ${totalCount}`;
+        } else {
+            projectsCount.textContent = `${totalCount} projects`;
+        }
+    }
+
+    if (projectMinimizeToggle) {
+        const canToggleMinimize = !activeFilter && matching.length > 3;
+        projectMinimizeToggle.hidden = !canToggleMinimize;
+        const expanded = !shouldMinimize;
+        projectMinimizeToggle.setAttribute('aria-expanded', String(expanded));
+        const label = projectMinimizeToggle.querySelector('[data-minimize-label]');
+        if (label) {
+            label.textContent = expanded ? 'minimize' : 'expand';
+        }
+        projectMinimizeToggle.classList.toggle('is-expanded', expanded);
+    }
+
+    if (projectMore) {
+        const canShowMore = !activeFilter && matching.length > 3;
+        projectMore.hidden = !canShowMore;
+        projectMore.setAttribute('aria-expanded', String(!shouldMinimize));
+        projectMore.textContent = shouldMinimize
+            ? `show all ${matching.length} projects`
+            : 'minimize projects';
+    }
+
+    updateFilterMenuUi();
+}
+
+if (projectSearchInput) {
+    projectSearchInput.addEventListener('input', () => {
+        projectSearchQuery = projectSearchInput.value.trim().toLowerCase();
+        updateProjectList();
+    });
+}
+
+if (projectSearchClear) {
+    projectSearchClear.addEventListener('click', () => {
+        projectSearchQuery = '';
+        if (projectSearchInput) {
+            projectSearchInput.value = '';
+            projectSearchInput.focus();
+        }
+        updateProjectList();
+    });
+}
+
+if (projectFilterToggle && projectFilterMenu) {
+    projectFilterToggle.addEventListener('click', (event) => {
+        event.stopPropagation();
+        setFilterMenuOpen(projectFilterMenu.hidden);
+    });
+
+    projectFilterMenu.addEventListener('click', (event) => {
+        event.stopPropagation();
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!projectFilterMenu.hidden && projectFilterWrap && !projectFilterWrap.contains(event.target)) {
+            setFilterMenuOpen(false);
+        }
+    });
+}
+
+projectSortButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        projectSort = btn.getAttribute('data-sort') || 'featured';
+        updateProjectList();
+    });
+});
+
+projectTagButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        projectTag = btn.getAttribute('data-tag') || 'all';
+        updateProjectList();
+    });
+});
+
+if (projectFilterReset) {
+    projectFilterReset.addEventListener('click', () => {
+        resetProjectFilters();
+    });
+}
+
+if (projectsEmptyReset) {
+    projectsEmptyReset.addEventListener('click', () => {
+        resetProjectFilters();
+    });
+}
+
+if (projectMinimizeToggle) {
+    projectMinimizeToggle.addEventListener('click', () => {
+        projectsMinimized = !projectsMinimized;
+        updateProjectList();
+    });
 }
 
 if (projectMore) {
     projectMore.addEventListener('click', () => {
-        showAllProjects = !showAllProjects;
+        projectsMinimized = !projectsMinimized;
         updateProjectList();
 
-        if (!showAllProjects && projectSection) {
+        if (projectsMinimized && projectSection) {
             scrollToSectionElement(projectSection);
         }
     });
@@ -586,8 +831,13 @@ if (photoLightbox) {
 }
 
 window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && photoLightbox && !photoLightbox.hidden) {
-        closeLightbox();
+    if (event.key === 'Escape') {
+        if (projectFilterMenu && !projectFilterMenu.hidden) {
+            setFilterMenuOpen(false);
+        }
+        if (photoLightbox && !photoLightbox.hidden) {
+            closeLightbox();
+        }
     }
 });
 

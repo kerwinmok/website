@@ -326,6 +326,274 @@
             color: var(--muted);
         }
 
+        .projects-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem 1.5rem;
+            margin-bottom: 1.35rem;
+        }
+
+        .projects-heading h2 {
+            margin-bottom: 0.35rem;
+        }
+
+        .projects-subtitle {
+            max-width: 680px;
+            margin: 0;
+            line-height: 1.6;
+            color: var(--muted);
+        }
+
+        .projects-count {
+            display: inline-block;
+            margin-top: 0.32rem;
+            font-size: 0.78rem;
+            letter-spacing: 0.04em;
+            text-transform: lowercase;
+            color: var(--muted);
+        }
+
+        .projects-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+        }
+
+        .project-search-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            background: #fafaf7;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 0.42rem 0.8rem;
+            gap: 0.45rem;
+            box-shadow: 0 4px 12px rgba(18, 20, 22, 0.04);
+            transition: border-color 180ms ease, box-shadow 180ms ease;
+        }
+
+        .project-search-wrap:focus-within {
+            border-color: rgba(18, 20, 22, 0.42);
+            box-shadow: 0 6px 16px rgba(18, 20, 22, 0.07);
+        }
+
+        .project-search-wrap svg {
+            width: 15px;
+            height: 15px;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        #project-search {
+            width: clamp(165px, 19vw, 235px);
+            border: none;
+            background: transparent;
+            color: var(--ink);
+            font: inherit;
+            font-size: 0.88rem;
+            outline: none;
+            padding: 0;
+        }
+
+        #project-search::-webkit-search-cancel-button {
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        #project-search::placeholder {
+            color: var(--muted);
+        }
+
+        .project-search-clear {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: 1rem;
+            line-height: 1;
+            padding: 0 0.1rem;
+            cursor: pointer;
+        }
+
+        .project-search-clear:hover {
+            color: var(--ink);
+        }
+
+        .project-search-clear[hidden] {
+            display: none;
+        }
+
+        .project-filter-wrap {
+            position: relative;
+        }
+
+        .projects-tool-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.42rem;
+            padding: 0.45rem 0.88rem;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: #fafaf7;
+            color: var(--ink);
+            font: inherit;
+            font-size: 0.86rem;
+            font-weight: 500;
+            text-transform: lowercase;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(18, 20, 22, 0.04);
+            transition: background-color 180ms ease, border-color 180ms ease;
+        }
+
+        .projects-tool-btn:hover {
+            background: #efefe8;
+            border-color: rgba(18, 20, 22, 0.24);
+        }
+
+        .projects-tool-btn[hidden] {
+            display: none;
+        }
+
+        .projects-tool-btn svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            transition: transform 200ms ease;
+        }
+
+        .projects-tool-btn.is-expanded svg {
+            transform: rotate(180deg);
+        }
+
+        .projects-tool-btn.is-open {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: #f7f7f5;
+        }
+
+        .filter-active-dot {
+            display: none;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #1c365a;
+        }
+
+        .projects-tool-btn.has-active-filter .filter-active-dot {
+            display: inline-block;
+        }
+
+        .projects-tool-btn.is-open .filter-active-dot {
+            background: #f7f7f5;
+        }
+
+        .project-filter-menu {
+            position: absolute;
+            top: calc(100% + 0.5rem);
+            right: 0;
+            z-index: 30;
+            width: min(305px, calc(100vw - 2.2rem));
+            padding: 0.95rem;
+            border-radius: 0.95rem;
+            border: 1px solid var(--line);
+            background: #fafaf7;
+            box-shadow: 0 14px 36px rgba(18, 20, 22, 0.14), 0 2px 6px rgba(18, 20, 22, 0.06);
+            display: grid;
+            gap: 0.85rem;
+        }
+
+        .project-filter-menu[hidden] {
+            display: none;
+        }
+
+        .filter-group {
+            display: grid;
+            gap: 0.45rem;
+        }
+
+        .filter-group-label {
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .filter-chip {
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--bg);
+            color: var(--ink);
+            font: inherit;
+            font-size: 0.8rem;
+            text-transform: lowercase;
+            padding: 0.28rem 0.68rem;
+            cursor: pointer;
+            transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+        }
+
+        .filter-chip:hover {
+            border-color: rgba(18, 20, 22, 0.34);
+        }
+
+        .filter-chip.is-active {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: #f7f7f5;
+        }
+
+        .filter-menu-footer {
+            display: flex;
+            justify-content: flex-end;
+            padding-top: 0.55rem;
+            border-top: 1px solid var(--line);
+        }
+
+        .filter-reset-btn {
+            border: none;
+            background: none;
+            font: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: lowercase;
+            color: #1c365a;
+            cursor: pointer;
+            padding: 0.1rem 0.2rem;
+            border-bottom: 1px solid rgba(28, 54, 90, 0.35);
+        }
+
+        .filter-reset-btn:disabled {
+            color: var(--muted);
+            border-bottom-color: transparent;
+            cursor: default;
+            opacity: 0.65;
+        }
+
+        .projects-empty {
+            margin-top: 1rem;
+            padding: 1.5rem 1.25rem;
+            border-radius: 1rem;
+            border: 1px dashed var(--line);
+            background: rgba(250, 250, 247, 0.72);
+            color: var(--muted);
+            font-size: 0.94rem;
+            text-transform: lowercase;
+        }
+
+        .projects-empty[hidden] {
+            display: none;
+        }
+
         .card-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -333,16 +601,27 @@
         }
 
         .project-more {
-            display: none;
-            margin-top: 1rem;
-            padding: 0.65rem 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 1.15rem;
+            padding: 0.58rem 1.05rem;
             border: 1px solid var(--line);
-            border-radius: 0.5rem;
+            border-radius: 999px;
             background: #fafaf7;
             color: var(--ink);
             font: inherit;
+            font-size: 0.88rem;
+            font-weight: 500;
+            text-transform: lowercase;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(18, 20, 22, 0.06);
+            box-shadow: 0 4px 12px rgba(18, 20, 22, 0.05);
+            transition: background-color 180ms ease, border-color 180ms ease;
+        }
+
+        .project-more:hover {
+            background: #efefe8;
+            border-color: rgba(18, 20, 22, 0.24);
         }
 
         .project-more[hidden] {
@@ -360,13 +639,34 @@
             transition: transform 200ms ease, box-shadow 200ms ease;
         }
 
+        .card.is-hidden-card {
+            display: none;
+        }
+
         .card:hover {
             transform: translateY(-2px);
             box-shadow: 0 10px 24px rgba(18, 20, 22, 0.09), 0 2px 6px rgba(18, 20, 22, 0.05);
         }
 
-        .card h3 {
+        .card-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.65rem;
             margin-bottom: 0.45rem;
+        }
+
+        .card-date {
+            font-size: 0.72rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--muted);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .card h3 {
+            margin-bottom: 0;
             text-transform: lowercase;
             line-height: 1.3;
             letter-spacing: 0.01em;
@@ -801,6 +1101,27 @@
                 padding: 1.7rem 1.1rem 2.2rem;
             }
 
+            .projects-header {
+                align-items: stretch;
+            }
+
+            .projects-controls {
+                width: 100%;
+            }
+
+            .project-search-wrap {
+                flex: 1 1 100%;
+            }
+
+            #project-search {
+                width: 100%;
+            }
+
+            .project-filter-menu {
+                left: 0;
+                right: auto;
+            }
+
             .card-grid,
             .album-grid {
                 grid-template-columns: 1fr;
@@ -973,21 +1294,88 @@
         </section>
 
         <section id="projects" class="section content-section reveal">
-            <h2>projects</h2>
-            <p>
-                Projects, class work, and small experiments.
-            </p>
+            <div class="projects-header">
+                <div class="projects-heading">
+                    <h2>projects</h2>
+                    <p class="projects-subtitle">Projects, class work, and small experiments.</p>
+                    <span class="projects-count" id="projects-count">showing 3 of 20</span>
+                </div>
+                <div class="projects-controls">
+                    <div class="project-search-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                        </svg>
+                        <input type="search" id="project-search" placeholder="search projects..." aria-label="Search projects" autocomplete="off" />
+                        <button type="button" class="project-search-clear" id="project-search-clear" aria-label="Clear search" hidden>&times;</button>
+                    </div>
+
+                    <div class="project-filter-wrap" id="project-filter-wrap">
+                        <button type="button" class="projects-tool-btn" id="project-filter-toggle" aria-expanded="false" aria-controls="project-filter-menu">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                <line x1="4" y1="7" x2="20" y2="7"></line>
+                                <line x1="7" y1="12" x2="17" y2="12"></line>
+                                <line x1="10" y1="17" x2="14" y2="17"></line>
+                            </svg>
+                            <span>filter</span>
+                            <span class="filter-active-dot" aria-hidden="true"></span>
+                        </button>
+
+                        <div class="project-filter-menu" id="project-filter-menu" role="dialog" aria-label="Filter and sort projects" hidden>
+                            <div class="filter-group">
+                                <span class="filter-group-label">sort by</span>
+                                <div class="filter-options">
+                                    <button type="button" class="filter-chip is-active" data-sort="featured" aria-pressed="true">featured</button>
+                                    <button type="button" class="filter-chip" data-sort="recent" aria-pressed="false">most recent</button>
+                                    <button type="button" class="filter-chip" data-sort="oldest" aria-pressed="false">oldest</button>
+                                    <button type="button" class="filter-chip" data-sort="alpha" aria-pressed="false">a &ndash; z</button>
+                                </div>
+                            </div>
+                            <div class="filter-group">
+                                <span class="filter-group-label">filter by stack</span>
+                                <div class="filter-options">
+                                    <button type="button" class="filter-chip is-active" data-tag="all" aria-pressed="true">all</button>
+                                    <button type="button" class="filter-chip" data-tag="java" aria-pressed="false">java</button>
+                                    <button type="button" class="filter-chip" data-tag="python" aria-pressed="false">python</button>
+                                    <button type="button" class="filter-chip" data-tag="web" aria-pressed="false">js / web</button>
+                                    <button type="button" class="filter-chip" data-tag="go" aria-pressed="false">go</button>
+                                    <button type="button" class="filter-chip" data-tag="c" aria-pressed="false">c</button>
+                                    <button type="button" class="filter-chip" data-tag="desktop" aria-pressed="false">desktop</button>
+                                    <button type="button" class="filter-chip" data-tag="mobile" aria-pressed="false">mobile / ai</button>
+                                </div>
+                            </div>
+                            <div class="filter-menu-footer">
+                                <button type="button" class="filter-reset-btn" id="project-filter-reset" disabled>reset filters</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="projects-tool-btn" id="project-minimize-toggle" aria-expanded="false" aria-controls="project-grid">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                        <span data-minimize-label>expand</span>
+                    </button>
+                </div>
+            </div>
+
             <div class="card-grid" id="project-grid">
-                <article class="card">
-                    <h3>fridgemates</h3>
+                <article class="card" data-order="0" data-date="2026-11-15T00:00:00Z" data-date-label="nov 2026" data-tags="web mobile">
+                    <div class="card-head">
+                        <h3>fridgemates</h3>
+                        <span class="card-date">nov 2026</span>
+                    </div>
                     <p>
                         Fall Hacks 2026 mobile app where scanned food becomes characters that beg to be eaten
                         before they expire. Built with Expo, Node, and Gemini. Surge sponsor track winner.
                     </p>
                     <a class="project-link" href="https://github.com/Rainier-Ordinario/FridgeMates" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>calendar organizer</h3>
+                <article class="card" data-order="1" data-date="2026-12-21T15:38:41Z" data-date-label="dec 2026" data-tags="java desktop">
+                    <div class="card-head">
+                        <h3>calendar organizer</h3>
+                        <span class="card-date">dec 2026</span>
+                    </div>
                     <p>
                         Local-first Windows desktop app with a natural-language and drag-to-edit weekly calendar
                         (12h/24h toggle, color swatches, .ics import/export, optional Gemini/Ollama parsing), a new
@@ -1000,8 +1388,11 @@
                         <a class="project-link" href="https://github.com/kerwinmok/calendar-organizer/releases/latest" target="_blank" rel="noopener noreferrer">windows download</a>
                     </div>
                 </article>
-                <article class="card">
-                    <h3>workslacker</h3>
+                <article class="card" data-order="2" data-date="2026-12-21T16:05:19Z" data-date-label="dec 2026" data-tags="web desktop">
+                    <div class="card-head">
+                        <h3>workslacker</h3>
+                        <span class="card-date">dec 2026</span>
+                    </div>
                     <p>
                         Portable USB service desk app for BMW, MINI, and Rolls-Royce desks that turns clipboard
                         screenshots or pasted text into ready-to-send Outlook emails — upgraded OCR and VIN/AWP last-7
@@ -1013,8 +1404,11 @@
                         <a class="project-link" href="https://github.com/kerwinmok/workslacker/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">download zip</a>
                     </div>
                 </article>
-                <article class="card">
-                    <h3>roblox multi-launch</h3>
+                <article class="card" data-order="3" data-date="2026-12-21T15:45:10Z" data-date-label="dec 2026" data-tags="go desktop">
+                    <div class="card-head">
+                        <h3>roblox multi-launch</h3>
+                        <span class="card-date">dec 2026</span>
+                    </div>
                     <p>
                         Tiny (~1.1 MB) one-step Windows Go app that lets you run multiple Roblox accounts at once
                         with zero install, a minimal frameless status card, and ~0% idle CPU on a single locked OS
@@ -1025,8 +1419,11 @@
                         <a class="project-link" href="https://github.com/kerwinmok/roblox-multi-launch/releases/latest/download/RobloxMultiInstance.exe" target="_blank" rel="noopener noreferrer">download exe</a>
                     </div>
                 </article>
-                <article class="card">
-                    <h3>raymond discord bot</h3>
+                <article class="card" data-order="4" data-date="2026-12-21T15:43:49Z" data-date-label="dec 2026" data-tags="java web">
+                    <div class="card-head">
+                        <h3>raymond discord bot</h3>
+                        <span class="card-date">dec 2026</span>
+                    </div>
                     <p>
                         Self-hosted Java Discord music bot with fixed !play playback, DAVE E2EE voice encryption
                         (JDA 6 + libdave-jvm), bounded voice reconnects, native Rust udpqueue audio pacing, and a
@@ -1037,104 +1434,152 @@
                         <a class="project-link" href="https://github.com/kerwinmok/raymond-discord-bot/releases" target="_blank" rel="noopener noreferrer">releases</a>
                     </div>
                 </article>
-                <article class="card">
-                    <h3>manager alerter</h3>
+                <article class="card" data-order="5" data-date="2026-11-04T19:47:32Z" data-date-label="nov 2026" data-tags="java desktop">
+                    <div class="card-head">
+                        <h3>manager alerter</h3>
+                        <span class="card-date">nov 2026</span>
+                    </div>
                     <p>
                         Windows desktop app that detects people from a local camera feed and plays a configurable alert.
                         Video is not saved or uploaded.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/manager-alerter" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>rubik's cube solver</h3>
+                <article class="card" data-order="6" data-date="2026-04-21T04:31:08Z" data-date-label="apr 2026" data-tags="java">
+                    <div class="card-head">
+                        <h3>rubik's cube solver</h3>
+                        <span class="card-date">apr 2026</span>
+                    </div>
                     <p>
                         Java cube solver that reads a cube state from a text file and searches for a valid solution path
                         using IDA* with multiple pruning heuristics.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/rubikscube-solver" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>calculator app test</h3>
+                <article class="card" data-order="7" data-date="2026-11-21T06:24:15Z" data-date-label="nov 2026" data-tags="java desktop">
+                    <div class="card-head">
+                        <h3>calculator app test</h3>
+                        <span class="card-date">nov 2026</span>
+                    </div>
                     <p>
                         Desktop calculator built with Java Swing featuring arithmetic operations, percentage,
                         sign toggle, expression display, and input validation.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/calculator-apptest" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>camera track</h3>
+                <article class="card" data-order="8" data-date="2026-04-25T04:30:24Z" data-date-label="apr 2026" data-tags="python">
+                    <div class="card-head">
+                        <h3>camera track</h3>
+                        <span class="card-date">apr 2026</span>
+                    </div>
                     <p>
                         Camera tracking project focused on movement detection and visual tracking workflows,
                         built as a practical computer vision experiment.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/camera-track" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>website</h3>
+                <article class="card" data-order="9" data-date="2026-12-21T15:56:57Z" data-date-label="dec 2026" data-tags="web">
+                    <div class="card-head">
+                        <h3>website</h3>
+                        <span class="card-date">dec 2026</span>
+                    </div>
                     <p>
                         Personal resume and portfolio website with a custom frontend and Java server setup,
                         designed for fast updates and clean project presentation.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/website" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>c syntax</h3>
+                <article class="card" data-order="10" data-date="2026-04-28T02:06:07Z" data-date-label="apr 2026" data-tags="c">
+                    <div class="card-head">
+                        <h3>c syntax</h3>
+                        <span class="card-date">apr 2026</span>
+                    </div>
                     <p>
                         Syntax practice project in C focused on core language constructs,
                         control flow, and foundational patterns.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/c-syntax" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>java syntax</h3>
+                <article class="card" data-order="11" data-date="2026-11-04T19:54:25Z" data-date-label="nov 2026" data-tags="java">
+                    <div class="card-head">
+                        <h3>java syntax</h3>
+                        <span class="card-date">nov 2026</span>
+                    </div>
                     <p>
                         Java syntax practice repository covering core syntax, OOP structure,
                         and language fundamentals through focused examples.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/java-syntax-" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>ascii cam</h3>
+                <article class="card" data-order="12" data-date="2026-10-20T18:09:16Z" data-date-label="oct 2026" data-tags="web">
+                    <div class="card-head">
+                        <h3>ascii cam</h3>
+                        <span class="card-date">oct 2026</span>
+                    </div>
                     <p>Turns a live camera feed into an adjustable ASCII view.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/ascii-cam" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>cmpt 201 coursework</h3>
+                <article class="card" data-order="13" data-date="2026-05-15T22:16:09Z" data-date-label="may 2026" data-tags="c">
+                    <div class="card-head">
+                        <h3>cmpt 201 coursework</h3>
+                        <span class="card-date">may 2026</span>
+                    </div>
                     <p>Course assignments and practice from SFU's CMPT 201.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/cmpt-201-coursework" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>magazine</h3>
+                <article class="card" data-order="14" data-date="2023-04-25T18:25:01Z" data-date-label="apr 2023" data-tags="web">
+                    <div class="card-head">
+                        <h3>magazine</h3>
+                        <span class="card-date">apr 2023</span>
+                    </div>
                     <p>A magazine layout experiment with visual references.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/magazine" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>monkey website</h3>
+                <article class="card" data-order="15" data-date="2023-04-25T17:55:11Z" data-date-label="apr 2023" data-tags="web">
+                    <div class="card-head">
+                        <h3>monkey website</h3>
+                        <span class="card-date">apr 2023</span>
+                    </div>
                     <p>An early HTML page built as a small monkey chart.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/monkeywebsite" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>monkey website mobile</h3>
+                <article class="card" data-order="16" data-date="2023-04-25T18:30:52Z" data-date-label="apr 2023" data-tags="web mobile">
+                    <div class="card-head">
+                        <h3>monkey website mobile</h3>
+                        <span class="card-date">apr 2023</span>
+                    </div>
                     <p>A mobile version of the monkey chart experiment.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/monkeywebsitemobile" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>nas storage</h3>
+                <article class="card" data-order="17" data-date="2026-06-16T05:46:38Z" data-date-label="jun 2026" data-tags="java web">
+                    <div class="card-head">
+                        <h3>nas storage</h3>
+                        <span class="card-date">jun 2026</span>
+                    </div>
                     <p>Notes and code for a home NAS with remote access.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/NAS-storage" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>not trigger</h3>
+                <article class="card" data-order="18" data-date="2026-10-01T20:19:47Z" data-date-label="oct 2026" data-tags="python desktop">
+                    <div class="card-head">
+                        <h3>not trigger</h3>
+                        <span class="card-date">oct 2026</span>
+                    </div>
                     <p>A Windows color-triggered automation tool using a webcam.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/not_trigger" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>poop chart</h3>
+                <article class="card" data-order="19" data-date="2023-04-26T17:48:30Z" data-date-label="apr 2023" data-tags="web">
+                    <div class="card-head">
+                        <h3>poop chart</h3>
+                        <span class="card-date">apr 2023</span>
+                    </div>
                     <p>An early HTML chart experiment with custom images.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/poop-chart" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
             </div>
-            <button class="project-more" id="project-more" type="button" aria-controls="project-grid" aria-expanded="false" hidden>view more</button>
+            <div class="projects-empty" id="projects-empty" hidden>
+                no projects match your filters. <button type="button" class="filter-reset-btn" id="projects-empty-reset">reset</button>
+            </div>
+            <button class="project-more" id="project-more" type="button" aria-controls="project-grid" aria-expanded="false">show all 20 projects</button>
         </section>
 
         <section id="awards" class="section content-section reveal">
