@@ -792,23 +792,27 @@ function runOpeningIntro() {
         return;
     }
 
+    document.body.style.overflow = 'hidden';
     const introFailSafe = setTimeout(() => {
         root.classList.remove('is-entering');
         intro.hidden = true;
-    }, 2800);
+        document.body.style.overflow = '';
+    }, 3200);
 
     Promise.all([
-        new Promise((resolve) => setTimeout(resolve, 1200)),
+        new Promise((resolve) => setTimeout(resolve, 1560)),
         waitForFontsReady(600)
     ]).then(() => {
-        intro.classList.add('is-done');
+        intro.classList.add('is-fading-content');
         setTimeout(() => {
+            intro.classList.add('is-done');
             root.classList.remove('is-entering');
-        }, 100);
+        }, 140);
         setTimeout(() => {
             clearTimeout(introFailSafe);
             intro.hidden = true;
-        }, 640);
+            document.body.style.overflow = '';
+        }, 660);
     });
 }
 
@@ -817,6 +821,11 @@ window.addEventListener('pageshow', (event) => {
     document.body.classList.remove('is-leaving');
     if (event.persisted) {
         document.documentElement.classList.remove('is-entering');
+        const intro = document.getElementById('page-intro');
+        if (intro) {
+            intro.hidden = true;
+        }
+        document.body.style.overflow = '';
     }
 });
 
