@@ -1146,10 +1146,23 @@ function updateTimelineAgeTooltips() {
     });
 }
 
-updateCurrentSectionByScroll();
 renderPhotoAlbum();
 applyHeroFallbackIfMissing();
 updateProjectList();
 updateTimelineAgeTooltips();
 syncJobPhotoButtons();
 runOpeningIntro();
+
+if (hasInitialSection && initialSectionId !== 'about') {
+    const initialTarget = document.getElementById(initialSectionId);
+    if (initialTarget) {
+        setCurrentSection(initialSectionId);
+        requestAnimationFrame(() => {
+            initialTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
+            setCurrentSection(initialSectionId);
+            updateHeaderScrollState();
+        });
+    }
+} else {
+    updateCurrentSectionByScroll();
+}
