@@ -129,14 +129,14 @@ function renderPhotoAlbum() {
     });
 }
 
-// fall back to a plain hero background if the main photo fails to load
-function applyHeroFallbackIfMissing() {
+// only fade in the hero image overlay if the optional photo exists
+function loadHeroImageIfPresent() {
     const heroImage = new Image();
     heroImage.onload = () => {
-        document.body.classList.remove('no-hero-image');
+        document.body.classList.add('has-hero-image');
     };
     heroImage.onerror = () => {
-        document.body.classList.add('no-hero-image');
+        document.body.classList.remove('has-hero-image');
     };
     heroImage.src = 'assets/photos/AboutMe.jpg';
 }
@@ -588,6 +588,9 @@ function enableFloatyWheelScroll() {
     }
 
     smoothScrollToY = (nextY) => {
+        if (!animationId) {
+            currentY = window.scrollY;
+        }
         velocityY = 0;
         targetY = clampTarget(nextY);
 
@@ -724,23 +727,97 @@ function enableFloatyWheelScroll() {
 
 // route top nav anchor clicks through smooth scrolling or smooth cross-page transitions
 const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let isNavigating = false;
+
+function waitForFontsReady(maxMs) {
+    const timeout = new Promise((resolve) => setTimeout(resolve, maxMs));
+    if (!document.fonts || !document.fonts.ready) {
+        return timeout;
+    }
+    return Promise.race([
+        document.fonts.ready.catch(() => {}),
+        timeout
+    ]);
+}
+
+function markVisibleReveals(extraEl) {
+    if (extraEl && extraEl.classList.contains('reveal')) {
+        extraEl.classList.add('is-visible');
+    }
+    const viewH = window.innerHeight || document.documentElement.clientHeight || 0;
+    revealItems.forEach((item) => {
+        const rect = item.getBoundingClientRect();
+        if (rect.top < viewH && rect.bottom > 0) {
+            item.classList.add('is-visible');
+        }
+    });
+}
 
 function runOpeningIntro() {
+    const root = document.documentElement;
     const intro = document.getElementById('page-intro');
-    if (!intro || intro.hidden) {
+    const skipIntro = root.classList.contains('skip-intro');
+
+    if (prefersReducedMotion) {
+        root.classList.remove('is-entering');
+        if (intro) {
+            intro.hidden = true;
+        }
         return;
     }
 
-    setTimeout(() => {
+    if (skipIntro) {
+        if (intro) {
+            intro.hidden = true;
+        }
+        const veilFailSafe = setTimeout(() => {
+            root.classList.remove('is-entering');
+        }, 1600);
+
+        waitForFontsReady(450).then(() => {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    setTimeout(() => {
+                        clearTimeout(veilFailSafe);
+                        root.classList.remove('is-entering');
+                    }, 70);
+                });
+            });
+        });
+        return;
+    }
+
+    if (!intro || intro.hidden) {
+        root.classList.remove('is-entering');
+        return;
+    }
+
+    const introFailSafe = setTimeout(() => {
+        root.classList.remove('is-entering');
+        intro.hidden = true;
+    }, 2800);
+
+    Promise.all([
+        new Promise((resolve) => setTimeout(resolve, 1200)),
+        waitForFontsReady(600)
+    ]).then(() => {
         intro.classList.add('is-done');
         setTimeout(() => {
+            root.classList.remove('is-entering');
+        }, 100);
+        setTimeout(() => {
+            clearTimeout(introFailSafe);
             intro.hidden = true;
-        }, 520);
-    }, 1350);
+        }, 640);
+    });
 }
 
-window.addEventListener('pageshow', () => {
+window.addEventListener('pageshow', (event) => {
+    isNavigating = false;
     document.body.classList.remove('is-leaving');
+    if (event.persisted) {
+        document.documentElement.classList.remove('is-entering');
+    }
 });
 
 navLinks.forEach((link) => {
@@ -751,13 +828,17 @@ navLinks.forEach((link) => {
                 return;
             }
             event.preventDefault();
+            if (isNavigating) {
+                return;
+            }
+            isNavigating = true;
             try {
                 sessionStorage.setItem('kerwin_nav_transition', '1');
             } catch (_err) {}
             document.body.classList.add('is-leaving');
             setTimeout(() => {
                 window.location.href = href;
-            }, 210);
+            }, 430);
             return;
         }
 
@@ -1179,22 +1260,23 @@ function updateTimelineAgeTooltips() {
 }
 
 renderPhotoAlbum();
-applyHeroFallbackIfMissing();
+loadHeroImageIfPresent();
 updateProjectList();
 updateTimelineAgeTooltips();
 syncJobPhotoButtons();
-runOpeningIntro();
 
 if (hasInitialSection && initialSectionId !== 'about') {
     const initialTarget = document.getElementById(initialSectionId);
     if (initialTarget) {
         setCurrentSection(initialSectionId);
-        requestAnimationFrame(() => {
-            initialTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
-            setCurrentSection(initialSectionId);
-            updateHeaderScrollState();
-        });
+        initialTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
+        markVisibleReveals(initialTarget);
+        setCurrentSection(initialSectionId);
+        updateHeaderScrollState();
     }
 } else {
+    markVisibleReveals(null);
     updateCurrentSectionByScroll();
 }
+
+runOpeningIntro();
