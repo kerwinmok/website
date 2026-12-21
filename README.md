@@ -7,18 +7,21 @@ my personal resume and portfolio website hosted at **https://kerwinmok.github.io
 ### home & navigation
 ![Home View](docs/images/home-view.png)
 
-### projects grid
+### projects grid & filter toolbar
 ![Projects View](docs/images/projects-view.png)
 
 ### work history timeline & experience
 ![Experience View](docs/images/experience-view.png)
 
+### contact page
+![Contact View](docs/images/contact-view.png)
+
 ## how it works
 
-1. **section navigation & momentum scroll (`public/app.js`):** overrides native css transitions when a fine pointer is available and drives a frame-rate-independent easing loop (`requestAnimationFrame` + `performance.now()`) with trailing velocity decay, keyboard scroll keys, and click-to-section nav highlighting (`history.replaceState` keeps the url hash synced without polluting browser history).
-2. **overlap experience timeline (`public/index.html`, `public/app.js`):** renders a horizontal color-coded timeline spanning from august 2021 to present with month duration tooltips on each bar and live age tooltips calculated from birth date on the start and present endpoints.
-3. **project cards & photo lightbox (`public/index.html`, `public/app.js`):** displays featured projects at the top (`fridgemates`, `calendar organizer` with its built-in focus timer, `workslacker`, `roblox multi-launch`, `raymond discord bot`, and earlier apps) with download links and bottom-aligned actions, and loads photos from `public/assets/photos/` into a clickable lightbox with click-to-zoom and `Esc` close support.
-4. **static java server (`server/ResumeServer.java`):** optional lightweight `HttpServer` serving `public/` on port `8080` with path-traversal protection outside `public/`.
+1. **minimal top-right nav & transitions (`public/index.html`, `public/contact.html`, `public/app.js`):** keeps the original layout untouched with three floating top-right tabs (`about me`, `home`, `contact`). `about me` scrolls smoothly to the hero, `home` scrolls to the minimized projects section, and `contact` opens a separate `contact.html` page with direct links, a copy-email button, and a client-side `mailto:` composer. includes a quick opening `kerwin mok` splash (auto-skipped on reduced motion or when switching back from `contact.html`) and subtle fade/glide transitions between pages.
+2. **projects search, filter & minimize (`public/index.html`, `public/app.js`):** defaults to a minimized 3-card preview (`showing 3 of 20`) with a live search bar, a filter hamburger menu (sort by `featured`, `most recent`, `oldest`, or `a – z`, plus stack filter chips), and expand/minimize controls. keeps featured projects at the top (`fridgemates`, `calendar organizer` with its built-in focus timer, `workslacker`, `roblox multi-launch`, `raymond discord bot`, and earlier apps) with download links and bottom-aligned actions.
+3. **momentum scroll & overlap experience timeline (`public/index.html`, `public/app.js`):** drives a frame-rate-independent wheel/keyboard glide loop (`requestAnimationFrame` + `performance.now()`), keeps section hashes synced without overwriting initial deep links like `#projects`, renders the color-coded august 2021–present timeline with live duration/age tooltips, and includes right-aligned `view photos` buttons on each job card ready for a vsco-style slideshow popup (smooth transitions, captions, dots, `×` close, keyboard and swipe navigation).
+4. **photo lightbox & static java server (`public/app.js`, `server/ResumeServer.java`):** loads gallery photos from `public/assets/photos/` into a clickable lightbox with click-to-zoom and `Esc` close support, plus an optional lightweight java `HttpServer` serving `public/` on port `8080`.
 
 ## run locally
 
@@ -33,6 +36,7 @@ my personal resume and portfolio website hosted at **https://kerwinmok.github.io
 
 ## photos
 
-drop images into `public/assets/photos/` and list their filenames inside `photoFiles` in `public/app.js`.
+- **bottom gallery:** drop images into `public/assets/photos/` and list their filenames inside `photoFiles` in `public/app.js`.
+- **job proof slideshows:** drop images into `public/assets/photos/jobs/` and add `{ src: 'assets/photos/jobs/...', caption: '...', meta: '...' }` entries inside `jobPhotos` (`bmw`, `staples`, `supervalu`, `aw`) in `public/app.js`. each job's `view photos` button stays inactive until its array has at least one photo.
 
 live site: https://kerwinmok.github.io/website/
