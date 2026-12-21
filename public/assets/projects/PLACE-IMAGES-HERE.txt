@@ -1,6 +1,0 @@
-Drop optional project preview screenshots here (16:10 aspect ratio recommended):
-
-- roblox-multi-launch.png
-  Capture the Windows status card ("Multiple Instances · ACTIVE") or two Roblox windows
-  side by side with the status card visible, save it as public/assets/projects/roblox-multi-launch.png,
-  and uncomment the <img> line inside the roblox multi-launch card in public/index.html.

@@ -227,58 +227,6 @@
             box-shadow: 0 10px 24px rgba(18, 20, 22, 0.09), 0 2px 6px rgba(18, 20, 22, 0.05);
         }
 
-        .project-preview {
-            margin: 0 0 0.85rem;
-            border-radius: 0.65rem;
-            overflow: hidden;
-            aspect-ratio: 16 / 10;
-            border: 1px solid var(--line);
-            background: #171719;
-            cursor: zoom-in;
-        }
-
-        .project-preview img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: top;
-            display: block;
-            transition: transform 240ms ease;
-        }
-
-        .project-preview:hover img {
-            transform: scale(1.02);
-        }
-
-        .project-preview-placeholder {
-            margin: 0 0 0.85rem;
-            border-radius: 0.65rem;
-            aspect-ratio: 16 / 10;
-            border: 1px dashed rgba(18, 20, 22, 0.22);
-            background: var(--surface);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 0.28rem;
-            padding: 1rem;
-            text-align: center;
-            color: var(--muted);
-        }
-
-        .project-preview-placeholder strong {
-            font-size: 0.85rem;
-            font-weight: 700;
-            text-transform: lowercase;
-            color: var(--ink);
-        }
-
-        .project-preview-placeholder span {
-            font-size: 0.78rem;
-            text-transform: lowercase;
-            letter-spacing: 0.02em;
-        }
-
         .card h3 {
             margin-bottom: 0.45rem;
             text-transform: lowercase;
@@ -900,9 +848,6 @@
                     <a class="project-link" href="https://github.com/Rainier-Ordinario/FridgeMates" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
                 <article class="card">
-                    <figure class="project-preview">
-                        <img src="assets/projects/calendar-organizer.png" alt="Calendar Organizer weekly grid and built-in focus timer" loading="lazy" />
-                    </figure>
                     <h3>calendar organizer</h3>
                     <p>
                         Local-first Windows desktop app with a natural-language and drag-to-edit weekly calendar
@@ -917,9 +862,6 @@
                     </div>
                 </article>
                 <article class="card">
-                    <figure class="project-preview">
-                        <img src="assets/projects/workslacker.png" alt="Work Slacker service desk dashboard and email builder" loading="lazy" />
-                    </figure>
                     <h3>workslacker</h3>
                     <p>
                         Portable USB service desk app for BMW, MINI, and Rolls-Royce desks that turns clipboard
@@ -933,15 +875,6 @@
                     </div>
                 </article>
                 <article class="card">
-                    <!-- Add assets/projects/roblox-multi-launch.png and replace the placeholder below with:
-                    <figure class="project-preview">
-                        <img src="assets/projects/roblox-multi-launch.png" alt="Roblox Multi-Launch active status card" loading="lazy" />
-                    </figure>
-                    -->
-                    <div class="project-preview-placeholder" aria-label="Windows desktop app preview pending screenshot">
-                        <strong>windows 10/11 desktop app</strong>
-                        <span>~1.1 mb single .exe · ~0% idle cpu</span>
-                    </div>
                     <h3>roblox multi-launch</h3>
                     <p>
                         Tiny (~1.1 MB) one-step Windows Go app that lets you run multiple Roblox accounts at once
@@ -954,9 +887,6 @@
                     </div>
                 </article>
                 <article class="card">
-                    <figure class="project-preview">
-                        <img src="assets/projects/raymond-discord-bot.png" alt="Raymond Discord Bot dark local web control panel" loading="lazy" />
-                    </figure>
                     <h3>raymond discord bot</h3>
                     <p>
                         Self-hosted Java Discord music bot with fixed !play playback, DAVE E2EE voice encryption
@@ -1214,6 +1144,6 @@
         <img id="lightbox-img" src="" alt="Expanded photo" />
     </div>
 
-    <script src="app.js?v=8"></script>
+    <script src="app.js?v=9"></script>
 </body>
 </html>
