@@ -516,13 +516,13 @@ function enableFloatyWheelScroll() {
     let lastFrameTime = 0;
     let animationId = 0;
 
-    // tuned so wheel stops glide slightly before settling
-    const baseEasing = 0.085;
-    const velocityFriction = 0.88;
-    const wheelIntensity = 1.05;
-    const velocityImpulse = 0.28;
-    const maxVelocity = 140;
-    const stopThreshold = 0.08;
+    // keep wheel scrolling smooth with minimal extra glide
+    const baseEasing = 0.18;
+    const velocityFriction = 0.72;
+    const wheelIntensity = 0.95;
+    const velocityImpulse = 0.06;
+    const maxVelocity = 45;
+    const stopThreshold = 0.25;
 
     // convert line/page wheel units into pixels and cap huge trackpad spikes
     function normalizeWheelDelta(event) {
@@ -630,7 +630,7 @@ function enableFloatyWheelScroll() {
 
             let boost = 1.0;
             if (wheelGap > 0 && wheelGap < 140) {
-                boost = 1.2;
+                boost = 1.08;
             }
 
             targetY = clampTarget(targetY + delta * wheelIntensity * boost);
@@ -704,7 +704,7 @@ function enableFloatyWheelScroll() {
         }
 
         targetY = clampTarget(targetY + keyDelta);
-        velocityY = Math.min(Math.max(velocityY + keyDelta * 0.16, -maxVelocity), maxVelocity);
+        velocityY = Math.min(Math.max(velocityY + keyDelta * 0.05, -maxVelocity), maxVelocity);
 
         if (!animationId) {
             lastFrameTime = performance.now();
