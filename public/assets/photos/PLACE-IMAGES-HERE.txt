@@ -8,3 +8,9 @@ Use these exact filenames so sections auto-load the right image:
 - Photos.jpg
 
 You can use .jpeg or .webp too, but then update names in public/index.html data-image values.
+
+Job proof slideshow photos (bmw, staples, supervalu, aw):
+- Put images in public/assets/photos/jobs/ (e.g. bmw-1.jpg, staples-1.jpg)
+- Add entries inside jobPhotos in public/app.js:
+  { src: 'assets/photos/jobs/bmw-1.jpg', caption: 'Short description', meta: 'vancouver · 2026' }
+- Until you add entries to a job array, clicking "view photos" opens the slideshow popup showing "no photos". Once populated, it displays your photos with captions and smooth transitions.

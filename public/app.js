@@ -1,3 +1,5 @@
+// grab page sections, nav links, and project/photo elements once
+const topNav = document.querySelector('.top-nav');
 const sections = Array.from(document.querySelectorAll('.section'));
 const navLinks = Array.from(document.querySelectorAll('.top-nav a'));
 const revealItems = Array.from(document.querySelectorAll('.reveal'));
@@ -5,6 +7,7 @@ const photoAlbum = document.getElementById('photo-album');
 const photoLightbox = document.getElementById('photo-lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
 const lightboxClose = document.getElementById('lightbox-close');
+const jobSlideshow = document.getElementById('job-slideshow-modal');
 const projectSection = document.getElementById('projects');
 const projectGrid = document.getElementById('project-grid');
 const projectMore = document.getElementById('project-more');
@@ -13,31 +16,51 @@ if (projectGrid) {
     projectCards = Array.from(projectGrid.querySelectorAll('.card'));
 }
 
-let showAllProjects = false;
-
 document.documentElement.classList.remove('no-js');
 document.documentElement.classList.add('js');
 
+// photos i show in the gallery at the bottom
 const photoFiles = [
     'gsx250r-road.jpg',
     'gsx250r-cat-1.jpg',
     'gsx250r-cat-2.jpg'
 ];
 
+// job proof photos for the "view photos" slideshow popup on each experience card
+// example entry: { src: 'assets/photos/jobs/bmw-1.jpg', caption: 'front desk morning shift', meta: 'vancouver · 2026' }
+const jobPhotos = window.jobPhotos = {
+    bmw: [],
+    staples: [],
+    supervalu: [],
+    aw: []
+};
 
+// highlight whichever top-right nav tab matches the current section
 function setCurrentSection(sectionId) {
+    const activeNavKey = sectionId === 'about' ? 'about' : 'home';
+
     navLinks.forEach((link) => {
-        const isCurrent = link.getAttribute('href') === `#${sectionId}`;
+        const navKey = link.getAttribute('data-nav');
+        const isCurrent = navKey === activeNavKey;
         link.classList.toggle('is-current', isCurrent);
 
         if (isCurrent) {
-            link.setAttribute('aria-current', 'true');
+            link.setAttribute('aria-current', 'page');
         } else {
             link.removeAttribute('aria-current');
         }
     });
 }
 
+function updateHeaderScrollState() {
+    if (!topNav) {
+        return;
+    }
+
+    topNav.classList.toggle('is-scrolled', window.scrollY > 12);
+}
+
+// update the url hash without polluting browser back history
 function syncUrlHash(sectionId) {
     const nextHash = `#${sectionId}`;
 
@@ -48,6 +71,7 @@ function syncUrlHash(sectionId) {
     history.replaceState(null, '', nextHash);
 }
 
+// build a clickable card for one gallery photo
 function createAlbumItem(fileName) {
     const item = document.createElement('figure');
     item.className = 'album-item';
@@ -70,6 +94,7 @@ function createAlbumItem(fileName) {
     return item;
 }
 
+// open the full-screen photo viewer
 function openLightbox(src, altText) {
     if (!photoLightbox || !lightboxImg) {
         return;
@@ -82,6 +107,7 @@ function openLightbox(src, altText) {
     document.body.style.overflow = 'hidden';
 }
 
+// close the photo viewer and unlock page scrolling
 function closeLightbox() {
     if (!photoLightbox || !lightboxImg) {
         return;
@@ -103,17 +129,19 @@ function renderPhotoAlbum() {
     });
 }
 
-function applyHeroFallbackIfMissing() {
+// only fade in the hero image overlay if the optional photo exists
+function loadHeroImageIfPresent() {
     const heroImage = new Image();
     heroImage.onload = () => {
-        document.body.classList.remove('no-hero-image');
+        document.body.classList.add('has-hero-image');
     };
     heroImage.onerror = () => {
-        document.body.classList.add('no-hero-image');
+        document.body.classList.remove('has-hero-image');
     };
     heroImage.src = 'assets/photos/AboutMe.jpg';
 }
 
+// find the section closest to the upper viewport marker
 function updateCurrentSectionByScroll() {
     if (!sections.length) {
         return;
@@ -140,6 +168,7 @@ function updateCurrentSectionByScroll() {
 
 let isTicking = false;
 
+// throttle nav highlight updates to animation frames while scrolling
 function requestSectionUpdate() {
     if (isTicking) {
         return;
@@ -152,35 +181,323 @@ function requestSectionUpdate() {
     });
 }
 
-function updateProjectList() {
-    const isMobile = window.matchMedia('(max-width: 768px)').matches;
-    const canCollapse = projectCards.length > 3;
+// project search, filter hamburger menu, sorting, and minimize/expand state
+const projectSearchInput = document.getElementById('project-search');
+const projectSearchClear = document.getElementById('project-search-clear');
+const projectFilterWrap = document.getElementById('project-filter-wrap');
+const projectFilterToggle = document.getElementById('project-filter-toggle');
+const projectFilterMenu = document.getElementById('project-filter-menu');
+const projectFilterReset = document.getElementById('project-filter-reset');
+const projectMinimizeToggle = document.getElementById('project-minimize-toggle');
+const projectsCount = document.getElementById('projects-count');
+const projectsEmpty = document.getElementById('projects-empty');
+const projectsEmptyReset = document.getElementById('projects-empty-reset');
+const projectSortButtons = projectFilterMenu ? Array.from(projectFilterMenu.querySelectorAll('[data-sort]')) : [];
+const projectTagButtons = projectFilterMenu ? Array.from(projectFilterMenu.querySelectorAll('[data-tag]')) : [];
 
-    if (!isMobile) {
-        showAllProjects = false;
+let projectsMinimized = true;
+let projectSearchQuery = '';
+let projectSort = 'featured';
+let projectTag = 'all';
+
+function hasActiveProjectFilter() {
+    return projectSearchQuery !== '' || projectTag !== 'all';
+}
+
+function getCardTitle(card) {
+    const heading = card.querySelector('h3');
+    return heading ? heading.textContent.trim().toLowerCase() : '';
+}
+
+function getCardDateMs(card) {
+    const raw = card.getAttribute('data-date') || '';
+    const parsed = Date.parse(raw);
+    return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function getCardOrder(card) {
+    const parsed = parseInt(card.getAttribute('data-order') || '0', 10);
+    return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function cardMatchesFilter(card) {
+    if (projectTag !== 'all') {
+        const tags = (card.getAttribute('data-tags') || '').split(/\s+/).filter(Boolean);
+        if (!tags.includes(projectTag)) {
+            return false;
+        }
     }
 
-    if (projectGrid) {
-        projectGrid.classList.toggle('is-collapsed', isMobile && canCollapse && !showAllProjects);
+    if (projectSearchQuery !== '') {
+        const descEl = card.querySelector('p');
+        const haystack = [
+            getCardTitle(card),
+            descEl ? descEl.textContent.toLowerCase() : '',
+            (card.getAttribute('data-tags') || '').toLowerCase(),
+            (card.getAttribute('data-date-label') || '').toLowerCase()
+        ].join(' ');
+        if (!haystack.includes(projectSearchQuery)) {
+            return false;
+        }
     }
-    projectMore.hidden = !isMobile || !canCollapse;
-    projectMore.setAttribute('aria-expanded', String(isMobile && showAllProjects));
-    if (showAllProjects) {
-        projectMore.textContent = 'show less';
-    } else {
-        projectMore.textContent = 'view more';
+
+    return true;
+}
+
+function sortProjectCards(cards) {
+    return cards.slice().sort((a, b) => {
+        if (projectSort === 'recent') {
+            return getCardDateMs(b) - getCardDateMs(a);
+        }
+        if (projectSort === 'oldest') {
+            return getCardDateMs(a) - getCardDateMs(b);
+        }
+        if (projectSort === 'alpha') {
+            return getCardTitle(a).localeCompare(getCardTitle(b));
+        }
+        return getCardOrder(a) - getCardOrder(b);
+    });
+}
+
+function updateFilterMenuUi() {
+    projectSortButtons.forEach((btn) => {
+        const active = btn.getAttribute('data-sort') === projectSort;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+    });
+
+    projectTagButtons.forEach((btn) => {
+        const active = btn.getAttribute('data-tag') === projectTag;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+    });
+
+    const isNonDefault = projectSort !== 'featured' || projectTag !== 'all';
+    if (projectFilterToggle) {
+        projectFilterToggle.classList.toggle('has-active-filter', isNonDefault);
+    }
+    if (projectFilterReset) {
+        projectFilterReset.disabled = !isNonDefault && projectSearchQuery === '';
     }
 }
 
-projectMore.addEventListener('click', () => {
-    showAllProjects = !showAllProjects;
-    updateProjectList();
-
-    if (!showAllProjects) {
-        projectSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+function setFilterMenuOpen(isOpen) {
+    if (!projectFilterMenu || !projectFilterToggle) {
+        return;
     }
+
+    projectFilterMenu.hidden = !isOpen;
+    projectFilterToggle.classList.toggle('is-open', isOpen);
+    projectFilterToggle.setAttribute('aria-expanded', String(isOpen));
+}
+
+function resetProjectFilters() {
+    projectSearchQuery = '';
+    projectSort = 'featured';
+    projectTag = 'all';
+    if (projectSearchInput) {
+        projectSearchInput.value = '';
+    }
+    updateProjectList();
+}
+
+function minimizeProjectsIfUnfiltered() {
+    if (!hasActiveProjectFilter()) {
+        projectsMinimized = true;
+        updateProjectList();
+    }
+}
+
+function updateProjectList() {
+    if (!projectGrid) {
+        return;
+    }
+
+    const totalCount = projectCards.length;
+    const sorted = sortProjectCards(projectCards);
+    const matching = [];
+    const nonMatching = [];
+
+    sorted.forEach((card) => {
+        if (cardMatchesFilter(card)) {
+            matching.push(card);
+        } else {
+            nonMatching.push(card);
+        }
+    });
+
+    const activeFilter = hasActiveProjectFilter();
+    const shouldMinimize = projectsMinimized && !activeFilter && matching.length > 3;
+    const visibleLimit = shouldMinimize ? 3 : matching.length;
+
+    const fragment = document.createDocumentFragment();
+    matching.forEach((card, index) => {
+        card.classList.toggle('is-hidden-card', index >= visibleLimit);
+        fragment.appendChild(card);
+    });
+    nonMatching.forEach((card) => {
+        card.classList.add('is-hidden-card');
+        fragment.appendChild(card);
+    });
+    projectGrid.appendChild(fragment);
+
+    if (projectSearchClear) {
+        projectSearchClear.hidden = projectSearchQuery === '';
+    }
+
+    if (projectsEmpty) {
+        projectsEmpty.hidden = matching.length > 0;
+    }
+
+    if (projectsCount) {
+        if (matching.length === 0) {
+            projectsCount.textContent = '0 matching';
+        } else if (activeFilter) {
+            projectsCount.textContent = `${matching.length} matching`;
+        } else if (shouldMinimize) {
+            projectsCount.textContent = `showing ${visibleLimit} of ${totalCount}`;
+        } else {
+            projectsCount.textContent = `${totalCount} projects`;
+        }
+    }
+
+    if (projectMinimizeToggle) {
+        const canToggleMinimize = !activeFilter && matching.length > 3;
+        projectMinimizeToggle.hidden = !canToggleMinimize;
+        const expanded = !shouldMinimize;
+        projectMinimizeToggle.setAttribute('aria-expanded', String(expanded));
+        const label = projectMinimizeToggle.querySelector('[data-minimize-label]');
+        if (label) {
+            label.textContent = expanded ? 'minimize' : 'expand';
+        }
+        projectMinimizeToggle.classList.toggle('is-expanded', expanded);
+    }
+
+    if (projectMore) {
+        const canShowMore = !activeFilter && matching.length > 3;
+        projectMore.hidden = !canShowMore;
+        projectMore.setAttribute('aria-expanded', String(!shouldMinimize));
+        projectMore.textContent = shouldMinimize
+            ? `show all ${matching.length} projects`
+            : 'minimize projects';
+    }
+
+    updateFilterMenuUi();
+}
+
+if (projectSearchInput) {
+    projectSearchInput.addEventListener('input', () => {
+        projectSearchQuery = projectSearchInput.value.trim().toLowerCase();
+        updateProjectList();
+    });
+}
+
+if (projectSearchClear) {
+    projectSearchClear.addEventListener('click', () => {
+        projectSearchQuery = '';
+        if (projectSearchInput) {
+            projectSearchInput.value = '';
+            projectSearchInput.focus();
+        }
+        updateProjectList();
+    });
+}
+
+if (projectFilterToggle && projectFilterMenu) {
+    projectFilterToggle.addEventListener('click', (event) => {
+        event.stopPropagation();
+        setFilterMenuOpen(projectFilterMenu.hidden);
+    });
+
+    projectFilterMenu.addEventListener('click', (event) => {
+        event.stopPropagation();
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!projectFilterMenu.hidden && projectFilterWrap && !projectFilterWrap.contains(event.target)) {
+            setFilterMenuOpen(false);
+        }
+    });
+}
+
+projectSortButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        projectSort = btn.getAttribute('data-sort') || 'featured';
+        updateProjectList();
+    });
 });
 
+projectTagButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        projectTag = btn.getAttribute('data-tag') || 'all';
+        updateProjectList();
+    });
+});
+
+if (projectFilterReset) {
+    projectFilterReset.addEventListener('click', () => {
+        resetProjectFilters();
+    });
+}
+
+if (projectsEmptyReset) {
+    projectsEmptyReset.addEventListener('click', () => {
+        resetProjectFilters();
+    });
+}
+
+if (projectMinimizeToggle) {
+    projectMinimizeToggle.addEventListener('click', () => {
+        projectsMinimized = !projectsMinimized;
+        updateProjectList();
+    });
+}
+
+if (projectMore) {
+    projectMore.addEventListener('click', () => {
+        projectsMinimized = !projectsMinimized;
+        updateProjectList();
+
+        if (projectsMinimized && projectSection) {
+            scrollToSectionElement(projectSection);
+        }
+    });
+}
+
+let smoothScrollToY = null;
+
+// scroll smoothly to any section using my custom momentum loop when active
+function scrollToSectionElement(sectionEl) {
+    if (!sectionEl) {
+        return;
+    }
+
+    if (smoothScrollToY) {
+        let scrollMargin = 0;
+
+        if (sectionEl.id !== 'about') {
+            if (typeof window.getComputedStyle === 'function') {
+                const computedStyle = window.getComputedStyle(sectionEl);
+                const parsedMargin = parseFloat(computedStyle.scrollMarginTop);
+                if (!Number.isNaN(parsedMargin)) {
+                    scrollMargin = parsedMargin;
+                } else {
+                    scrollMargin = 83;
+                }
+            } else {
+                scrollMargin = 83;
+            }
+        }
+
+        const nextY = window.scrollY + sectionEl.getBoundingClientRect().top - scrollMargin;
+        smoothScrollToY(nextY);
+        return;
+    }
+
+    sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// smooth wheel and keyboard scroll with momentum coasting for desktop browsers
 function enableFloatyWheelScroll() {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
@@ -189,35 +506,99 @@ function enableFloatyWheelScroll() {
         return;
     }
 
+    // turn off native css smooth scroll so each animation frame doesn't restart a transition
+    document.documentElement.classList.add('has-smooth-scroll');
+
     let targetY = window.scrollY;
     let currentY = window.scrollY;
+    let velocityY = 0;
+    let lastWheelTime = 0;
+    let lastFrameTime = 0;
     let animationId = 0;
 
-    const easing = 0.12;
-    const intensity = 0.9;
-    const stopThreshold = 0.45;
+    // tuned so wheel stops glide slightly before settling
+    const baseEasing = 0.085;
+    const velocityFriction = 0.88;
+    const wheelIntensity = 1.05;
+    const velocityImpulse = 0.28;
+    const maxVelocity = 140;
+    const stopThreshold = 0.08;
 
-    function clampTarget(nextValue) {
-        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        return Math.min(Math.max(nextValue, 0), Math.max(maxScroll, 0));
+    // convert line/page wheel units into pixels and cap huge trackpad spikes
+    function normalizeWheelDelta(event) {
+        let delta = event.deltaY;
+
+        if (event.deltaMode === 1) {
+            delta *= 40;
+        } else if (event.deltaMode === 2) {
+            delta *= window.innerHeight * 0.85;
+        }
+
+        return Math.min(Math.max(delta, -240), 240);
     }
 
-    function animateScroll() {
-        currentY += (targetY - currentY) * easing;
+    function getMaxScroll() {
+        return Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+    }
 
-        if (Math.abs(targetY - currentY) <= stopThreshold) {
+    function clampTarget(nextValue) {
+        return Math.min(Math.max(nextValue, 0), getMaxScroll());
+    }
+
+    function animateScroll(now) {
+        if (!lastFrameTime) {
+            lastFrameTime = now;
+        }
+
+        // keep the same glide feel on 60hz and 120hz+ displays
+        const elapsed = Math.min(Math.max((now - lastFrameTime) / 16.667, 0.25), 3.0);
+        lastFrameTime = now;
+
+        // bleed remaining wheel velocity into the target so stopping slows down naturally
+        if (Math.abs(velocityY) > stopThreshold) {
+            const maxScroll = getMaxScroll();
+            const nextTarget = clampTarget(targetY + velocityY * elapsed);
+
+            if ((nextTarget <= 0 && velocityY < 0) || (nextTarget >= maxScroll && velocityY > 0)) {
+                velocityY *= 0.4;
+            }
+
+            targetY = nextTarget;
+            velocityY *= Math.pow(velocityFriction, elapsed);
+        }
+
+        const easeStep = 1 - Math.pow(1 - baseEasing, elapsed);
+        currentY += (targetY - currentY) * easeStep;
+
+        if (Math.abs(targetY - currentY) <= stopThreshold && Math.abs(velocityY) <= stopThreshold) {
             currentY = targetY;
+            velocityY = 0;
         }
 
         window.scrollTo(0, currentY);
 
-        if (currentY !== targetY) {
+        if (currentY !== targetY || Math.abs(velocityY) > stopThreshold) {
             animationId = requestAnimationFrame(animateScroll);
             return;
         }
 
+        velocityY = 0;
+        lastFrameTime = 0;
         animationId = 0;
     }
+
+    smoothScrollToY = (nextY) => {
+        if (!animationId) {
+            currentY = window.scrollY;
+        }
+        velocityY = 0;
+        targetY = clampTarget(nextY);
+
+        if (targetY !== currentY && !animationId) {
+            lastFrameTime = performance.now();
+            animationId = requestAnimationFrame(animateScroll);
+        }
+    };
 
     window.addEventListener(
         'wheel',
@@ -226,19 +607,110 @@ function enableFloatyWheelScroll() {
                 return;
             }
 
-            if (photoLightbox && !photoLightbox.hidden) {
+            if ((photoLightbox && !photoLightbox.hidden) || (jobSlideshow && !jobSlideshow.hidden)) {
                 return;
             }
 
             event.preventDefault();
-            targetY = clampTarget(targetY + event.deltaY * intensity);
+            const delta = normalizeWheelDelta(event);
+            if (delta === 0) {
+                return;
+            }
+
+            const now = performance.now();
+
+            // drop old coasting velocity right away if i reverse direction
+            if ((delta > 0 && targetY < currentY - 2) || (delta < 0 && targetY > currentY + 2)) {
+                targetY = currentY;
+                velocityY = 0;
+            }
+
+            const wheelGap = now - lastWheelTime;
+            lastWheelTime = now;
+
+            let boost = 1.0;
+            if (wheelGap > 0 && wheelGap < 140) {
+                boost = 1.2;
+            }
+
+            targetY = clampTarget(targetY + delta * wheelIntensity * boost);
+            velocityY = Math.min(Math.max(velocityY + delta * velocityImpulse * boost, -maxVelocity), maxVelocity);
 
             if (!animationId) {
+                lastFrameTime = now;
                 animationId = requestAnimationFrame(animateScroll);
             }
         },
         { passive: false }
     );
+
+    // route keyboard scrolling through the same glide loop
+    window.addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) {
+            return;
+        }
+
+        if ((photoLightbox && !photoLightbox.hidden) || (jobSlideshow && !jobSlideshow.hidden)) {
+            return;
+        }
+
+        let activeTag = '';
+        if (document.activeElement && document.activeElement.tagName) {
+            activeTag = document.activeElement.tagName.toLowerCase();
+        }
+
+        if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select' || (document.activeElement && document.activeElement.isContentEditable)) {
+            return;
+        }
+
+        if (event.key === 'Home') {
+            event.preventDefault();
+            smoothScrollToY(0);
+            return;
+        }
+
+        if (event.key === 'End') {
+            event.preventDefault();
+            smoothScrollToY(getMaxScroll());
+            return;
+        }
+
+        let keyDelta = 0;
+        if (event.key === 'ArrowDown') {
+            keyDelta = 95;
+        } else if (event.key === 'ArrowUp') {
+            keyDelta = -95;
+        } else if (event.key === 'PageDown') {
+            keyDelta = window.innerHeight * 0.85;
+        } else if (event.key === 'PageUp') {
+            keyDelta = -window.innerHeight * 0.85;
+        } else if (event.key === ' ') {
+            if (activeTag === 'button' || activeTag === 'a') {
+                return;
+            }
+            if (event.shiftKey) {
+                keyDelta = -window.innerHeight * 0.85;
+            } else {
+                keyDelta = window.innerHeight * 0.85;
+            }
+        } else {
+            return;
+        }
+
+        event.preventDefault();
+        if ((keyDelta > 0 && targetY < currentY - 2) || (keyDelta < 0 && targetY > currentY + 2)) {
+            targetY = currentY;
+            velocityY = 0;
+        }
+
+        targetY = clampTarget(targetY + keyDelta);
+        velocityY = Math.min(Math.max(velocityY + keyDelta * 0.16, -maxVelocity), maxVelocity);
+
+        if (!animationId) {
+            lastFrameTime = performance.now();
+            animationId = requestAnimationFrame(animateScroll);
+        }
+    });
 
     window.addEventListener(
         'scroll',
@@ -246,12 +718,111 @@ function enableFloatyWheelScroll() {
             if (!animationId) {
                 currentY = window.scrollY;
                 targetY = currentY;
+                velocityY = 0;
             }
         },
         { passive: true }
     );
 }
 
+// route top nav anchor clicks through smooth scrolling or smooth cross-page transitions
+const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let isNavigating = false;
+
+function waitForFontsReady(maxMs) {
+    const timeout = new Promise((resolve) => setTimeout(resolve, maxMs));
+    if (!document.fonts || !document.fonts.ready) {
+        return timeout;
+    }
+    return Promise.race([
+        document.fonts.ready.catch(() => {}),
+        timeout
+    ]);
+}
+
+function markVisibleReveals(extraEl) {
+    if (extraEl && extraEl.classList.contains('reveal')) {
+        extraEl.classList.add('is-visible');
+    }
+    const viewH = window.innerHeight || document.documentElement.clientHeight || 0;
+    revealItems.forEach((item) => {
+        const rect = item.getBoundingClientRect();
+        if (rect.top < viewH && rect.bottom > 0) {
+            item.classList.add('is-visible');
+        }
+    });
+}
+
+function revealPage() {
+    const root = document.documentElement;
+    if (prefersReducedMotion) {
+        root.classList.remove('is-entering');
+        return;
+    }
+
+    const veilFailSafe = setTimeout(() => {
+        root.classList.remove('is-entering');
+    }, 1500);
+
+    waitForFontsReady(450).then(() => {
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    clearTimeout(veilFailSafe);
+                    root.classList.remove('is-entering');
+                }, 70);
+            });
+        });
+    });
+}
+
+window.addEventListener('pageshow', (event) => {
+    isNavigating = false;
+    document.body.classList.remove('is-leaving');
+    if (event.persisted) {
+        document.documentElement.classList.remove('is-entering');
+    }
+});
+
+navLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
+        const href = link.getAttribute('href') || '';
+        if (!href.startsWith('#')) {
+            if (prefersReducedMotion || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+                return;
+            }
+            event.preventDefault();
+            if (isNavigating) {
+                return;
+            }
+            isNavigating = true;
+            try {
+                sessionStorage.setItem('kerwin_nav_transition', '1');
+            } catch (_err) {}
+            document.body.classList.add('is-leaving');
+            setTimeout(() => {
+                window.location.href = href;
+            }, 430);
+            return;
+        }
+
+        const targetId = href.slice(1);
+        const targetSection = document.getElementById(targetId);
+        if (!targetSection) {
+            return;
+        }
+
+        event.preventDefault();
+        if (link.getAttribute('data-nav') === 'home' && typeof minimizeProjectsIfUnfiltered === 'function') {
+            minimizeProjectsIfUnfiltered();
+        }
+        scrollToSectionElement(targetSection);
+        setCurrentSection(targetId);
+        syncUrlHash(targetId);
+    });
+});
+
+// fade sections in as they enter the screen
 const revealObserver = new IntersectionObserver(
     (entries, observer) => {
         entries.forEach((entry) => {
@@ -272,13 +843,17 @@ if ('IntersectionObserver' in window) {
     revealItems.forEach((item) => item.classList.add('is-visible'));
 }
 
-window.addEventListener('scroll', requestSectionUpdate, { passive: true });
+window.addEventListener('scroll', () => {
+    updateHeaderScrollState();
+    requestSectionUpdate();
+}, { passive: true });
 window.addEventListener('resize', () => {
     requestSectionUpdate();
     updateProjectList();
 });
 enableFloatyWheelScroll();
 
+// highlight whatever section the initial url hash points to
 const initialSectionId = (window.location.hash || '').replace('#', '');
 const hasInitialSection = sections.some((section) => section.id === initialSectionId);
 
@@ -287,6 +862,7 @@ if (hasInitialSection) {
 } else {
     setCurrentSection('about');
 }
+updateHeaderScrollState();
 
 if (lightboxClose) {
     lightboxClose.addEventListener('click', () => {
@@ -309,12 +885,307 @@ if (photoLightbox) {
     });
 }
 
+// VSCO-style slideshow popup for job proof photos
+const vscoTitle = document.getElementById('vsco-title');
+const vscoCounter = document.getElementById('vsco-counter');
+const vscoClose = document.getElementById('vsco-close');
+const vscoStage = document.getElementById('vsco-stage');
+const vscoImg = document.getElementById('vsco-img');
+const vscoPrev = document.getElementById('vsco-prev');
+const vscoNext = document.getElementById('vsco-next');
+const vscoCaptionBar = document.getElementById('vsco-caption-bar');
+const vscoCaption = document.getElementById('vsco-caption');
+const vscoMeta = document.getElementById('vsco-meta');
+const vscoDots = document.getElementById('vsco-dots');
+const vscoEmpty = document.getElementById('vsco-empty');
+const jobPhotoButtons = Array.from(document.querySelectorAll('.job-photos-btn'));
+
+let activeJobSlides = [];
+let activeSlideIndex = 0;
+let slideSwapTimer = 0;
+let slideshowCloseTimer = 0;
+let touchStartX = null;
+
+function formatSlideCounter(index, total) {
+    const cur = String(index + 1).padStart(2, '0');
+    const max = String(total).padStart(2, '0');
+    return `${cur} / ${max}`;
+}
+
+function getValidJobSlides(jobKey) {
+    const list = jobPhotos[jobKey];
+    if (!Array.isArray(list)) {
+        return [];
+    }
+    return list.filter((entry) => entry && typeof entry.src === 'string' && entry.src.trim() !== '');
+}
+
+function syncJobPhotoButtons() {
+    jobPhotoButtons.forEach((btn) => {
+        const jobKey = btn.getAttribute('data-job') || '';
+        const slides = getValidJobSlides(jobKey);
+        btn.removeAttribute('aria-disabled');
+        if (slides.length > 0) {
+            btn.setAttribute('data-has-photos', 'true');
+            btn.setAttribute('title', `view ${slides.length} photo${slides.length === 1 ? '' : 's'}`);
+        } else {
+            btn.removeAttribute('data-has-photos');
+            btn.setAttribute('title', 'view photos');
+        }
+    });
+}
+window.syncJobPhotoButtons = syncJobPhotoButtons;
+
+function renderSlideshowDots() {
+    if (!vscoDots) {
+        return;
+    }
+
+    vscoDots.innerHTML = '';
+    if (activeJobSlides.length <= 1) {
+        return;
+    }
+
+    activeJobSlides.forEach((_slide, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = idx === activeSlideIndex ? 'vsco-dot is-active' : 'vsco-dot';
+        dot.setAttribute('aria-label', `Go to photo ${idx + 1}`);
+        dot.addEventListener('click', () => {
+            if (idx === activeSlideIndex) {
+                return;
+            }
+            showJobSlide(idx, idx > activeSlideIndex ? 1 : -1);
+        });
+        vscoDots.appendChild(dot);
+    });
+}
+
+function applySlideContent(slide) {
+    if (vscoImg) {
+        vscoImg.src = slide.src;
+        vscoImg.alt = slide.caption || (vscoTitle ? `${vscoTitle.textContent} photo` : 'Job photo');
+    }
+    if (vscoCaption) {
+        vscoCaption.textContent = slide.caption || '';
+    }
+    if (vscoMeta) {
+        vscoMeta.textContent = slide.meta || '';
+    }
+    if (vscoCounter) {
+        vscoCounter.textContent = formatSlideCounter(activeSlideIndex, activeJobSlides.length);
+    }
+    if (vscoDots) {
+        Array.from(vscoDots.children).forEach((dot, idx) => {
+            dot.classList.toggle('is-active', idx === activeSlideIndex);
+        });
+    }
+}
+
+function showJobSlide(nextIndex, direction) {
+    if (!activeJobSlides.length || !vscoImg) {
+        return;
+    }
+
+    const total = activeJobSlides.length;
+    const wrapped = (nextIndex + total) % total;
+    const dir = direction || 1;
+    activeSlideIndex = wrapped;
+
+    clearTimeout(slideSwapTimer);
+    if (prefersReducedMotion) {
+        applySlideContent(activeJobSlides[wrapped]);
+        return;
+    }
+
+    vscoImg.style.setProperty('--slide-shift', `${dir * -14}px`);
+    vscoImg.classList.add('is-transitioning');
+    if (vscoCaptionBar) {
+        vscoCaptionBar.classList.add('is-transitioning');
+    }
+
+    slideSwapTimer = setTimeout(() => {
+        applySlideContent(activeJobSlides[wrapped]);
+        vscoImg.style.setProperty('--slide-shift', `${dir * 14}px`);
+        void vscoImg.offsetWidth;
+        vscoImg.classList.remove('is-transitioning');
+        if (vscoCaptionBar) {
+            vscoCaptionBar.classList.remove('is-transitioning');
+        }
+    }, 150);
+}
+
+function openJobSlideshow(jobKey, jobLabel) {
+    if (!jobSlideshow) {
+        return;
+    }
+
+    const slides = getValidJobSlides(jobKey);
+    clearTimeout(slideshowCloseTimer);
+    clearTimeout(slideSwapTimer);
+    activeJobSlides = slides;
+    activeSlideIndex = 0;
+
+    if (vscoTitle) {
+        vscoTitle.textContent = jobLabel || jobKey;
+    }
+
+    if (slides.length === 0) {
+        if (vscoCounter) {
+            vscoCounter.hidden = true;
+        }
+        if (vscoPrev) {
+            vscoPrev.hidden = true;
+        }
+        if (vscoNext) {
+            vscoNext.hidden = true;
+        }
+        if (vscoImg) {
+            vscoImg.hidden = true;
+            vscoImg.src = '';
+            vscoImg.alt = '';
+            vscoImg.classList.remove('is-transitioning');
+        }
+        if (vscoCaptionBar) {
+            vscoCaptionBar.hidden = true;
+            vscoCaptionBar.classList.remove('is-transitioning');
+        }
+        if (vscoDots) {
+            vscoDots.innerHTML = '';
+        }
+        if (vscoEmpty) {
+            vscoEmpty.hidden = false;
+        }
+    } else {
+        if (vscoEmpty) {
+            vscoEmpty.hidden = true;
+        }
+        if (vscoCounter) {
+            vscoCounter.hidden = false;
+        }
+        const single = slides.length <= 1;
+        if (vscoPrev) {
+            vscoPrev.hidden = single;
+        }
+        if (vscoNext) {
+            vscoNext.hidden = single;
+        }
+        if (vscoImg) {
+            vscoImg.hidden = false;
+            vscoImg.classList.remove('is-transitioning');
+        }
+        if (vscoCaptionBar) {
+            vscoCaptionBar.hidden = false;
+            vscoCaptionBar.classList.remove('is-transitioning');
+        }
+        renderSlideshowDots();
+        applySlideContent(slides[0]);
+    }
+
+    jobSlideshow.hidden = false;
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => {
+        jobSlideshow.classList.add('is-open');
+    });
+}
+
+function closeJobSlideshow() {
+    if (!jobSlideshow || jobSlideshow.hidden) {
+        return;
+    }
+
+    clearTimeout(slideSwapTimer);
+    clearTimeout(slideshowCloseTimer);
+    jobSlideshow.classList.remove('is-open');
+    document.body.style.overflow = '';
+
+    const delay = prefersReducedMotion ? 0 : 250;
+    slideshowCloseTimer = setTimeout(() => {
+        jobSlideshow.hidden = true;
+        if (vscoImg) {
+            vscoImg.src = '';
+        }
+        activeJobSlides = [];
+    }, delay);
+}
+
+jobPhotoButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        const jobKey = btn.getAttribute('data-job') || '';
+        const label = btn.getAttribute('data-job-label') || jobKey;
+        openJobSlideshow(jobKey, label);
+    });
+});
+
+if (vscoClose) {
+    vscoClose.addEventListener('click', () => {
+        closeJobSlideshow();
+    });
+}
+
+if (vscoPrev) {
+    vscoPrev.addEventListener('click', () => {
+        showJobSlide(activeSlideIndex - 1, -1);
+    });
+}
+
+if (vscoNext) {
+    vscoNext.addEventListener('click', () => {
+        showJobSlide(activeSlideIndex + 1, 1);
+    });
+}
+
+if (jobSlideshow) {
+    jobSlideshow.addEventListener('click', (event) => {
+        if (event.target === jobSlideshow) {
+            closeJobSlideshow();
+        }
+    });
+}
+
+if (vscoStage) {
+    vscoStage.addEventListener('touchstart', (event) => {
+        if (event.touches && event.touches.length === 1) {
+            touchStartX = event.touches[0].clientX;
+        }
+    }, { passive: true });
+
+    vscoStage.addEventListener('touchend', (event) => {
+        if (touchStartX === null || !event.changedTouches || !event.changedTouches.length || activeJobSlides.length <= 1) {
+            touchStartX = null;
+            return;
+        }
+        const deltaX = event.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(deltaX) > 40) {
+            showJobSlide(activeSlideIndex + (deltaX < 0 ? 1 : -1), deltaX < 0 ? 1 : -1);
+        }
+    }, { passive: true });
+}
+
 window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && photoLightbox && !photoLightbox.hidden) {
-        closeLightbox();
+    if (jobSlideshow && !jobSlideshow.hidden) {
+        if (event.key === 'Escape') {
+            closeJobSlideshow();
+        } else if (event.key === 'ArrowRight' && activeJobSlides.length > 1) {
+            showJobSlide(activeSlideIndex + 1, 1);
+        } else if (event.key === 'ArrowLeft' && activeJobSlides.length > 1) {
+            showJobSlide(activeSlideIndex - 1, -1);
+        }
+        return;
+    }
+
+    if (event.key === 'Escape') {
+        if (projectFilterMenu && !projectFilterMenu.hidden) {
+            setFilterMenuOpen(false);
+        }
+        if (photoLightbox && !photoLightbox.hidden) {
+            closeLightbox();
+        }
     }
 });
 
+// format years and months old between two dates
 function formatAgeInYearsAndMonths(birthDate, targetDate) {
     let years = targetDate.getFullYear() - birthDate.getFullYear();
     let months = targetDate.getMonth() - birthDate.getMonth();
@@ -331,6 +1202,7 @@ function formatAgeInYearsAndMonths(birthDate, targetDate) {
     return `${years} yrs ${months} mos old`;
 }
 
+// update my age tooltips on the timeline endpoints
 function updateTimelineAgeTooltips() {
     const birthDate = new Date(2006, 11, 21);
     const startWorkDate = new Date(2021, 7, 30);
@@ -351,8 +1223,24 @@ function updateTimelineAgeTooltips() {
     });
 }
 
-updateCurrentSectionByScroll();
 renderPhotoAlbum();
-applyHeroFallbackIfMissing();
+loadHeroImageIfPresent();
 updateProjectList();
 updateTimelineAgeTooltips();
+syncJobPhotoButtons();
+
+if (hasInitialSection && initialSectionId !== 'about') {
+    const initialTarget = document.getElementById(initialSectionId);
+    if (initialTarget) {
+        setCurrentSection(initialSectionId);
+        initialTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
+        markVisibleReveals(initialTarget);
+        setCurrentSection(initialSectionId);
+        updateHeaderScrollState();
+    }
+} else {
+    markVisibleReveals(null);
+    updateCurrentSectionByScroll();
+}
+
+revealPage();

@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kerwin Mok | Resume</title>
+    <meta name="theme-color" content="#f5f5ef" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
@@ -21,6 +22,11 @@
             box-sizing: border-box;
         }
 
+        html {
+            background-color: #f5f5ef;
+            color-scheme: light;
+        }
+
         html,
         body {
             margin: 0;
@@ -29,14 +35,19 @@
             scroll-behavior: smooth;
         }
 
+        html.has-smooth-scroll,
+        html.has-smooth-scroll body {
+            scroll-behavior: auto;
+        }
+
         body {
             font-family: "Space Grotesk", sans-serif;
             color: var(--ink);
-            background: radial-gradient(circle at 15% 0%, rgba(235, 227, 213, 0.7), transparent 40%), var(--bg);
+            background: radial-gradient(circle at 18% 0%, rgba(235, 227, 213, 0.65), transparent 44%), var(--bg);
         }
 
         main {
-            background: linear-gradient(to bottom, rgba(245, 245, 239, 0), rgba(245, 245, 239, 0.94) 7%, rgba(245, 245, 239, 1) 100%);
+            background: transparent;
         }
 
         h1,
@@ -55,37 +66,138 @@
 
         .top-nav {
             position: fixed;
-            top: 1rem;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 10;
+            top: 1.15rem;
+            right: clamp(1.2rem, 5vw, 3.2rem);
+            z-index: 25;
             display: flex;
-            gap: 0.9rem;
-            padding: 0.55rem;
-            border: 1px solid rgba(255, 255, 255, 0.35);
+            align-items: center;
+            gap: 1.45rem;
+            padding: 0.42rem 0.95rem;
             border-radius: 999px;
-            background: rgba(10, 10, 10, 0.35);
-            backdrop-filter: blur(8px);
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+            background: rgba(245, 245, 239, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid transparent;
+            transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, opacity 540ms cubic-bezier(0.22, 1, 0.36, 1), transform 580ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .top-nav.is-scrolled {
+            background: rgba(245, 245, 239, 0.92);
+            border-color: rgba(18, 20, 22, 0.1);
+            box-shadow: 0 6px 18px rgba(18, 20, 22, 0.06);
         }
 
         .top-nav a {
-            color: #f4f4f2;
+            position: relative;
+            color: var(--muted);
             text-decoration: none;
             text-transform: lowercase;
-            padding: 0.38rem 0.75rem;
-            border-radius: 999px;
-            font-size: 0.9rem;
-            transition: background-color 220ms ease;
+            padding: 0.22rem 0;
+            font-size: 0.92rem;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+            transition: color 200ms ease;
+        }
+
+        .top-nav a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 1.5px;
+            background: var(--ink);
+            transform: scaleX(0);
+            transform-origin: left center;
+            transition: transform 220ms ease;
         }
 
         .top-nav a:hover,
         .top-nav a.is-current {
-            background: rgba(255, 255, 255, 0.2);
+            color: var(--ink);
+        }
+
+        .top-nav a.is-current::after {
+            transform: scaleX(1);
+        }
+
+        .page-veil {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: radial-gradient(circle at 18% 0%, rgba(235, 227, 213, 0.65), transparent 44%), var(--bg);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 560ms;
+        }
+
+        html.no-js .page-veil {
+            display: none;
+        }
+
+        html.is-entering .page-veil {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transition: none;
+        }
+
+        body.is-leaving .page-veil {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 0ms;
+        }
+
+        .hero-copy {
+            transition: opacity 680ms cubic-bezier(0.22, 1, 0.36, 1), transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        html.js.is-entering .top-nav {
+            opacity: 0;
+            transform: translateY(-6px);
+            transition: none;
+        }
+
+        html.js.is-entering .hero-copy,
+        html.js.is-entering .content-section.reveal,
+        html.js.is-entering .content-section {
+            opacity: 0;
+            transform: translateY(16px);
+            transition: none;
+        }
+
+        html.js body.is-leaving .hero-copy,
+        html.js body.is-leaving .content-section.reveal,
+        html.js body.is-leaving .content-section {
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        html.js body.is-leaving .top-nav {
+            opacity: 0;
+            transition: opacity 320ms ease;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .page-veil {
+                display: none !important;
+            }
+            .top-nav,
+            .hero-copy,
+            .content-section,
+            .reveal {
+                transition: none !important;
+                transform: none !important;
+                opacity: 1 !important;
+            }
         }
 
         .section {
-            scroll-margin-top: 5.2rem;
+            scroll-margin-top: 4.75rem;
         }
 
         .about-hero {
@@ -95,23 +207,28 @@
             align-items: end;
             padding: clamp(5rem, 7vw, 7rem) clamp(1.2rem, 6vw, 5rem) clamp(2.2rem, 4vw, 3rem);
             overflow: hidden;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+            border-bottom: 1px solid transparent;
+        }
+
+        body.has-hero-image .about-hero {
+            border-bottom-color: rgba(255, 255, 255, 0.22);
         }
 
         .about-hero::before {
             content: "";
             position: absolute;
             inset: 0;
-            background-image: var(--overlay), url("assets/photos/AboutMe.jpg");
             background-size: cover;
             background-position: center;
             z-index: -2;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 520ms ease;
         }
 
-        .no-hero-image .about-hero::before {
-            background-image: none;
-            background: var(--bg);
-            transform: none;
+        body.has-hero-image .about-hero::before {
+            background-image: var(--overlay), url("assets/photos/AboutMe.jpg");
+            opacity: 1;
         }
 
         .about-hero::after {
@@ -122,16 +239,21 @@
             background: linear-gradient(to bottom, rgba(239, 239, 232, 0), rgba(239, 239, 232, 0.94));
             z-index: -1;
             pointer-events: none;
+            opacity: 0;
+            transition: opacity 520ms ease;
+        }
+
+        body.has-hero-image .about-hero::after {
+            opacity: 1;
         }
 
         .hero-copy {
             width: min(960px, 100%);
-            color: #f7f7f5;
+            color: var(--ink);
         }
 
-        .no-hero-image .hero-copy,
-        .no-hero-image .hero-copy p {
-            color: var(--ink);
+        body.has-hero-image .hero-copy {
+            color: #f7f7f5;
         }
 
         .kicker {
@@ -154,6 +276,10 @@
             font-size: clamp(1rem, 1.5vw, 1.26rem);
             line-height: 1.62;
             width: min(640px, 100%);
+            color: var(--ink);
+        }
+
+        body.has-hero-image .hero-copy p {
             color: rgba(245, 245, 244, 0.92);
         }
 
@@ -183,6 +309,274 @@
             color: var(--muted);
         }
 
+        .projects-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem 1.5rem;
+            margin-bottom: 1.35rem;
+        }
+
+        .projects-heading h2 {
+            margin-bottom: 0.35rem;
+        }
+
+        .projects-subtitle {
+            max-width: 680px;
+            margin: 0;
+            line-height: 1.6;
+            color: var(--muted);
+        }
+
+        .projects-count {
+            display: inline-block;
+            margin-top: 0.32rem;
+            font-size: 0.78rem;
+            letter-spacing: 0.04em;
+            text-transform: lowercase;
+            color: var(--muted);
+        }
+
+        .projects-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+        }
+
+        .project-search-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            background: #fafaf7;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 0.42rem 0.8rem;
+            gap: 0.45rem;
+            box-shadow: 0 4px 12px rgba(18, 20, 22, 0.04);
+            transition: border-color 180ms ease, box-shadow 180ms ease;
+        }
+
+        .project-search-wrap:focus-within {
+            border-color: rgba(18, 20, 22, 0.42);
+            box-shadow: 0 6px 16px rgba(18, 20, 22, 0.07);
+        }
+
+        .project-search-wrap svg {
+            width: 15px;
+            height: 15px;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        #project-search {
+            width: clamp(165px, 19vw, 235px);
+            border: none;
+            background: transparent;
+            color: var(--ink);
+            font: inherit;
+            font-size: 0.88rem;
+            outline: none;
+            padding: 0;
+        }
+
+        #project-search::-webkit-search-cancel-button {
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        #project-search::placeholder {
+            color: var(--muted);
+        }
+
+        .project-search-clear {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: 1rem;
+            line-height: 1;
+            padding: 0 0.1rem;
+            cursor: pointer;
+        }
+
+        .project-search-clear:hover {
+            color: var(--ink);
+        }
+
+        .project-search-clear[hidden] {
+            display: none;
+        }
+
+        .project-filter-wrap {
+            position: relative;
+        }
+
+        .projects-tool-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.42rem;
+            padding: 0.45rem 0.88rem;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: #fafaf7;
+            color: var(--ink);
+            font: inherit;
+            font-size: 0.86rem;
+            font-weight: 500;
+            text-transform: lowercase;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(18, 20, 22, 0.04);
+            transition: background-color 180ms ease, border-color 180ms ease;
+        }
+
+        .projects-tool-btn:hover {
+            background: #efefe8;
+            border-color: rgba(18, 20, 22, 0.24);
+        }
+
+        .projects-tool-btn[hidden] {
+            display: none;
+        }
+
+        .projects-tool-btn svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            transition: transform 200ms ease;
+        }
+
+        .projects-tool-btn.is-expanded svg {
+            transform: rotate(180deg);
+        }
+
+        .projects-tool-btn.is-open {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: #f7f7f5;
+        }
+
+        .filter-active-dot {
+            display: none;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #1c365a;
+        }
+
+        .projects-tool-btn.has-active-filter .filter-active-dot {
+            display: inline-block;
+        }
+
+        .projects-tool-btn.is-open .filter-active-dot {
+            background: #f7f7f5;
+        }
+
+        .project-filter-menu {
+            position: absolute;
+            top: calc(100% + 0.5rem);
+            right: 0;
+            z-index: 30;
+            width: min(336px, calc(100vw - 2.2rem));
+            padding: 0.95rem;
+            border-radius: 0.95rem;
+            border: 1px solid var(--line);
+            background: #fafaf7;
+            box-shadow: 0 14px 36px rgba(18, 20, 22, 0.14), 0 2px 6px rgba(18, 20, 22, 0.06);
+            display: grid;
+            gap: 0.85rem;
+        }
+
+        .project-filter-menu[hidden] {
+            display: none;
+        }
+
+        .filter-group {
+            display: grid;
+            gap: 0.45rem;
+        }
+
+        .filter-group-label {
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .filter-chip {
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--bg);
+            color: var(--ink);
+            font: inherit;
+            font-size: 0.8rem;
+            text-transform: lowercase;
+            padding: 0.28rem 0.68rem;
+            cursor: pointer;
+            transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+        }
+
+        .filter-chip:hover {
+            border-color: rgba(18, 20, 22, 0.34);
+        }
+
+        .filter-chip.is-active {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: #f7f7f5;
+        }
+
+        .filter-menu-footer {
+            display: flex;
+            justify-content: flex-end;
+            padding-top: 0.55rem;
+            border-top: 1px solid var(--line);
+        }
+
+        .filter-reset-btn {
+            border: none;
+            background: none;
+            font: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: lowercase;
+            color: #1c365a;
+            cursor: pointer;
+            padding: 0.1rem 0.2rem;
+            border-bottom: 1px solid rgba(28, 54, 90, 0.35);
+        }
+
+        .filter-reset-btn:disabled {
+            color: var(--muted);
+            border-bottom-color: transparent;
+            cursor: default;
+            opacity: 0.65;
+        }
+
+        .projects-empty {
+            margin-top: 1rem;
+            padding: 1.5rem 1.25rem;
+            border-radius: 1rem;
+            border: 1px dashed var(--line);
+            background: rgba(250, 250, 247, 0.72);
+            color: var(--muted);
+            font-size: 0.94rem;
+            text-transform: lowercase;
+        }
+
+        .projects-empty[hidden] {
+            display: none;
+        }
+
         .card-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -190,16 +584,27 @@
         }
 
         .project-more {
-            display: none;
-            margin-top: 1rem;
-            padding: 0.65rem 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 1.15rem;
+            padding: 0.58rem 1.05rem;
             border: 1px solid var(--line);
-            border-radius: 0.5rem;
+            border-radius: 999px;
             background: #fafaf7;
             color: var(--ink);
             font: inherit;
+            font-size: 0.88rem;
+            font-weight: 500;
+            text-transform: lowercase;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(18, 20, 22, 0.06);
+            box-shadow: 0 4px 12px rgba(18, 20, 22, 0.05);
+            transition: background-color 180ms ease, border-color 180ms ease;
+        }
+
+        .project-more:hover {
+            background: #efefe8;
+            border-color: rgba(18, 20, 22, 0.24);
         }
 
         .project-more[hidden] {
@@ -207,6 +612,8 @@
         }
 
         .card {
+            display: flex;
+            flex-direction: column;
             padding: 1.15rem;
             border-radius: 1rem;
             border: 1px solid var(--line);
@@ -215,13 +622,34 @@
             transition: transform 200ms ease, box-shadow 200ms ease;
         }
 
+        .card.is-hidden-card {
+            display: none;
+        }
+
         .card:hover {
             transform: translateY(-2px);
             box-shadow: 0 10px 24px rgba(18, 20, 22, 0.09), 0 2px 6px rgba(18, 20, 22, 0.05);
         }
 
-        .card h3 {
+        .card-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.65rem;
             margin-bottom: 0.45rem;
+        }
+
+        .card-date {
+            font-size: 0.72rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--muted);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .card h3 {
+            margin-bottom: 0;
             text-transform: lowercase;
             line-height: 1.3;
             letter-spacing: 0.01em;
@@ -233,14 +661,33 @@
             line-height: 1.62;
         }
 
+        .project-links {
+            margin-top: auto;
+            padding-top: 0.85rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem 1rem;
+        }
+
         .project-link {
             display: inline-block;
+            align-self: flex-start;
             margin-top: 0.8rem;
             text-decoration: none;
             font-weight: 700;
             text-transform: lowercase;
             color: #1c365a;
             border-bottom: 1px solid rgba(28, 54, 90, 0.35);
+        }
+
+        .card > .project-link {
+            margin-top: auto;
+            padding-top: 0.85rem;
+        }
+
+        .project-links .project-link {
+            margin-top: 0;
+            margin-left: 0;
         }
 
         .project-link:hover {
@@ -250,6 +697,10 @@
 
         .project-link + .project-link {
             margin-left: 1rem;
+        }
+
+        .project-links .project-link + .project-link {
+            margin-left: 0;
         }
 
         .timeline {
@@ -274,13 +725,278 @@
             box-shadow: 0 10px 24px rgba(18, 20, 22, 0.09), 0 2px 6px rgba(18, 20, 22, 0.05);
         }
 
-        .timeline > li > span {
+        .timeline > li > span,
+        .timeline-date {
             display: block;
             font-size: 0.78rem;
             letter-spacing: 0.06em;
             text-transform: uppercase;
             color: var(--muted);
             margin-bottom: 0.42rem;
+        }
+
+        .timeline-meta {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.35rem 1rem;
+            margin-bottom: 0.42rem;
+        }
+
+        .timeline-meta .timeline-date {
+            margin-bottom: 0;
+        }
+
+        .job-photos-btn {
+            background: none;
+            border: none;
+            padding: 0 0 1px;
+            font: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: lowercase;
+            letter-spacing: 0.02em;
+            color: #1c365a;
+            border-bottom: 1px solid rgba(28, 54, 90, 0.35);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+        }
+
+        .job-photos-btn:hover {
+            color: #10233f;
+            border-bottom-color: rgba(16, 35, 63, 0.75);
+        }
+
+        .vsco-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(1rem, 4vw, 2.4rem);
+            background: rgba(14, 15, 17, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1), visibility 260ms ease;
+        }
+
+        .vsco-modal.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .vsco-modal[hidden] {
+            display: none;
+        }
+
+        .vsco-dialog {
+            width: min(860px, 100%);
+            max-height: 92svh;
+            display: grid;
+            gap: 0.9rem;
+            transform: translateY(10px) scale(0.985);
+            transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .vsco-modal.is-open .vsco-dialog {
+            transform: translateY(0) scale(1);
+        }
+
+        .vsco-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            color: rgba(245, 245, 239, 0.92);
+        }
+
+        .vsco-heading {
+            display: flex;
+            align-items: baseline;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .vsco-title {
+            font-family: "Instrument Serif", serif;
+            font-weight: 400;
+            font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+            letter-spacing: 0.01em;
+            line-height: 1.1;
+            margin: 0;
+            text-transform: lowercase;
+            color: #f5f5ef;
+        }
+
+        .vsco-counter {
+            font-size: 0.78rem;
+            letter-spacing: 0.12em;
+            color: rgba(245, 245, 239, 0.6);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .vsco-counter[hidden],
+        .vsco-empty[hidden],
+        #vsco-img[hidden],
+        .vsco-caption-bar[hidden] {
+            display: none;
+        }
+
+        .vsco-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.08);
+            color: #f5f5ef;
+            font: inherit;
+            font-size: 1.3rem;
+            line-height: 1;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background-color 180ms ease, border-color 180ms ease;
+        }
+
+        .vsco-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.42);
+        }
+
+        .vsco-stage {
+            position: relative;
+            display: grid;
+            place-items: center;
+            min-height: min(56vh, 450px);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.45rem;
+            padding: clamp(0.65rem, 2vw, 1.25rem);
+            overflow: hidden;
+        }
+
+        .vsco-empty {
+            font-family: "Instrument Serif", serif;
+            font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+            color: rgba(245, 245, 239, 0.58);
+            letter-spacing: 0.02em;
+            text-transform: lowercase;
+        }
+
+        #vsco-img {
+            max-width: 100%;
+            max-height: min(64vh, 520px);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 0.18rem;
+            opacity: 1;
+            transform: translateX(0);
+            transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #vsco-img.is-transitioning {
+            opacity: 0;
+            transform: translateX(var(--slide-shift, 14px));
+        }
+
+        .vsco-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(14, 15, 17, 0.56);
+            color: #f5f5ef;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            transition: background-color 180ms ease, border-color 180ms ease;
+        }
+
+        .vsco-nav:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.45);
+        }
+
+        .vsco-nav[hidden] {
+            display: none;
+        }
+
+        .vsco-prev {
+            left: 0.75rem;
+        }
+
+        .vsco-next {
+            right: 0.75rem;
+        }
+
+        .vsco-caption-bar {
+            display: grid;
+            gap: 0.38rem;
+            justify-items: center;
+            text-align: center;
+            padding: 0.15rem 0.5rem 0;
+            transition: opacity 200ms ease;
+        }
+
+        .vsco-caption-bar.is-transitioning {
+            opacity: 0;
+        }
+
+        .vsco-caption {
+            margin: 0;
+            max-width: 620px;
+            font-size: 0.94rem;
+            line-height: 1.5;
+            color: rgba(245, 245, 239, 0.92);
+        }
+
+        .vsco-meta {
+            margin: 0;
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(245, 245, 239, 0.54);
+        }
+
+        .vsco-meta:empty {
+            display: none;
+        }
+
+        .vsco-dots {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            margin-top: 0.2rem;
+        }
+
+        .vsco-dot {
+            width: 6px;
+            height: 6px;
+            padding: 0;
+            border: none;
+            border-radius: 999px;
+            background: rgba(245, 245, 239, 0.3);
+            cursor: pointer;
+            transition: width 200ms ease, background-color 200ms ease;
+        }
+
+        .vsco-dot.is-active {
+            width: 18px;
+            background: rgba(245, 245, 239, 0.92);
         }
 
         .timeline-head {
@@ -589,8 +1305,8 @@
 
         .js .reveal {
             opacity: 0;
-            transform: translateY(28px);
-            transition: opacity 500ms ease, transform 500ms ease;
+            transform: translateY(18px);
+            transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .js .reveal.is-visible {
@@ -600,26 +1316,23 @@
 
         @media (max-width: 768px) {
             .top-nav {
-                top: 0.7rem;
-                width: 92vw;
-                justify-content: center;
-                flex-wrap: wrap;
-                gap: 0.45rem;
-                padding: 0.45rem;
+                top: 0.85rem;
+                right: 0.9rem;
+                gap: 1rem;
+                padding: 0.36rem 0.78rem;
             }
 
             .top-nav a {
-                font-size: 0.84rem;
-                padding: 0.34rem 0.62rem;
+                font-size: 0.85rem;
             }
 
             .section {
-                scroll-margin-top: 6.1rem;
+                scroll-margin-top: 4.1rem;
             }
 
             .about-hero {
                 min-height: 92svh;
-                padding: 6.4rem 1.1rem 2.1rem;
+                padding: 5.8rem 1.1rem 2.1rem;
             }
 
             .hero-copy h1 {
@@ -634,6 +1347,27 @@
 
             .content-section {
                 padding: 1.7rem 1.1rem 2.2rem;
+            }
+
+            .projects-header {
+                align-items: stretch;
+            }
+
+            .projects-controls {
+                width: 100%;
+            }
+
+            .project-search-wrap {
+                flex: 1 1 100%;
+            }
+
+            #project-search {
+                width: 100%;
+            }
+
+            .project-filter-menu {
+                left: 0;
+                right: auto;
             }
 
             .card-grid,
@@ -656,26 +1390,12 @@
                 gap: 0.28rem;
             }
 
-            .card-grid.is-collapsed .card:nth-child(n + 4) {
-                display: none;
-            }
-
-            .project-more:not([hidden]) {
-                display: inline-flex;
-            }
-
             .album-item img {
                 height: auto;
             }
         }
 
         @media (min-width: 769px) and (max-width: 980px) {
-            .top-nav {
-                width: min(94vw, 760px);
-                justify-content: center;
-                flex-wrap: wrap;
-            }
-
             .about-hero {
                 min-height: 90svh;
             }
@@ -695,12 +1415,6 @@
         }
 
         @media (min-width: 981px) and (max-width: 1919px) and (min-aspect-ratio: 14 / 9) {
-            .top-nav {
-                top: 1.05rem;
-                gap: 1rem;
-                padding: 0.58rem;
-            }
-
             .about-hero {
                 min-height: 100vh;
                 padding: clamp(5.4rem, 6vw, 7rem) clamp(2rem, 5.5vw, 5.5rem) clamp(2.6rem, 4vw, 3.2rem);
@@ -734,12 +1448,6 @@
         }
 
         @media (min-width: 1920px), (min-aspect-ratio: 21 / 9) {
-            .top-nav {
-                top: 1.2rem;
-                gap: 1.1rem;
-                padding: 0.62rem;
-            }
-
             .about-hero {
                 min-height: 100vh;
                 padding: 7.2rem clamp(3rem, 8vw, 11rem) 3rem;
@@ -780,18 +1488,34 @@
             }
         }
     </style>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            root.classList.remove('no-js');
+            root.classList.add('js');
+
+            try {
+                sessionStorage.removeItem('kerwin_nav_transition');
+            } catch (_err) {}
+
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!reduced) {
+                root.classList.add('is-entering');
+            }
+        })();
+    </script>
 </head>
 <body>
-    <header class="top-nav">
-        <a href="#about">about me</a>
-        <a href="#projects">projects</a>
-        <a href="#awards">awards</a>
-        <a href="#experience">experience</a>
-        <a href="#photos">photos</a>
-    </header>
+    <div class="page-veil" id="page-veil" aria-hidden="true"></div>
+
+    <nav class="top-nav" aria-label="Primary navigation">
+        <a href="#about" data-nav="about">about me</a>
+        <a href="#projects" data-nav="home">home</a>
+        <a href="contact.html" data-nav="contact">contact</a>
+    </nav>
 
     <main>
-        <section id="about" class="section about-hero reveal">
+        <section id="about" class="section about-hero">
             <div class="hero-copy">
                 <p class="kicker">about me</p>
                 <h1>3rd year SFU Computer Science Student.</h1>
@@ -804,125 +1528,292 @@
         </section>
 
         <section id="projects" class="section content-section reveal">
-            <h2>projects</h2>
-            <p>
-                Projects, class work, and small experiments.
-            </p>
+            <div class="projects-header">
+                <div class="projects-heading">
+                    <h2>projects</h2>
+                    <p class="projects-subtitle">Projects, class work, and small experiments.</p>
+                    <span class="projects-count" id="projects-count">showing 3 of 20</span>
+                </div>
+                <div class="projects-controls">
+                    <div class="project-search-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                        </svg>
+                        <input type="search" id="project-search" placeholder="search projects..." aria-label="Search projects" autocomplete="off" />
+                        <button type="button" class="project-search-clear" id="project-search-clear" aria-label="Clear search" hidden>&times;</button>
+                    </div>
+
+                    <div class="project-filter-wrap" id="project-filter-wrap">
+                        <button type="button" class="projects-tool-btn" id="project-filter-toggle" aria-expanded="false" aria-controls="project-filter-menu">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                <line x1="4" y1="7" x2="20" y2="7"></line>
+                                <line x1="7" y1="12" x2="17" y2="12"></line>
+                                <line x1="10" y1="17" x2="14" y2="17"></line>
+                            </svg>
+                            <span>filter</span>
+                            <span class="filter-active-dot" aria-hidden="true"></span>
+                        </button>
+
+                        <div class="project-filter-menu" id="project-filter-menu" role="dialog" aria-label="Filter and sort projects" hidden>
+                            <div class="filter-group">
+                                <span class="filter-group-label">sort by</span>
+                                <div class="filter-options">
+                                    <button type="button" class="filter-chip is-active" data-sort="featured" aria-pressed="true">featured</button>
+                                    <button type="button" class="filter-chip" data-sort="recent" aria-pressed="false">most recent</button>
+                                    <button type="button" class="filter-chip" data-sort="oldest" aria-pressed="false">oldest</button>
+                                    <button type="button" class="filter-chip" data-sort="alpha" aria-pressed="false">a &ndash; z</button>
+                                </div>
+                            </div>
+                            <div class="filter-group">
+                                <span class="filter-group-label">filter by stack</span>
+                                <div class="filter-options">
+                                    <button type="button" class="filter-chip is-active" data-tag="all" aria-pressed="true">all</button>
+                                    <button type="button" class="filter-chip" data-tag="java" aria-pressed="false">java</button>
+                                    <button type="button" class="filter-chip" data-tag="python" aria-pressed="false">python</button>
+                                    <button type="button" class="filter-chip" data-tag="web" aria-pressed="false">js / web</button>
+                                    <button type="button" class="filter-chip" data-tag="go" aria-pressed="false">go</button>
+                                    <button type="button" class="filter-chip" data-tag="c" aria-pressed="false">c</button>
+                                    <button type="button" class="filter-chip" data-tag="desktop" aria-pressed="false">desktop</button>
+                                    <button type="button" class="filter-chip" data-tag="mobile" aria-pressed="false">mobile / ai</button>
+                                </div>
+                            </div>
+                            <div class="filter-menu-footer">
+                                <button type="button" class="filter-reset-btn" id="project-filter-reset" disabled>reset filters</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="projects-tool-btn" id="project-minimize-toggle" aria-expanded="false" aria-controls="project-grid">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                        <span data-minimize-label>expand</span>
+                    </button>
+                </div>
+            </div>
+
             <div class="card-grid" id="project-grid">
-                <article class="card">
-                    <h3>fridgemates</h3>
+                <article class="card" data-order="0" data-date="2026-11-15T00:00:00Z" data-date-label="nov 2026" data-tags="web mobile">
+                    <div class="card-head">
+                        <h3>fridgemates</h3>
+                        <span class="card-date">nov 2026</span>
+                    </div>
                     <p>
                         Fall Hacks 2026 mobile app where scanned food becomes characters that beg to be eaten
                         before they expire. Built with Expo, Node, and Gemini. Surge sponsor track winner.
                     </p>
                     <a class="project-link" href="https://github.com/Rainier-Ordinario/FridgeMates" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>manager alerter</h3>
+                <article class="card" data-order="1" data-date="2026-12-21T15:38:41Z" data-date-label="dec 2026" data-tags="java desktop">
+                    <div class="card-head">
+                        <h3>calendar organizer</h3>
+                        <span class="card-date">dec 2026</span>
+                    </div>
+                    <p>
+                        Local-first Windows desktop app with a natural-language and drag-to-edit weekly calendar
+                        (12h/24h toggle, color swatches, .ics import/export, optional Gemini/Ollama parsing), a new
+                        built-in focus timer (presets, custom durations, one-click start from any event, visual +
+                        chime alerts, cross-tab status pill), and a course organizer with PDF/PPTX/DOCX previews and
+                        zip export.
+                    </p>
+                    <div class="project-links">
+                        <a class="project-link" href="https://github.com/kerwinmok/calendar-organizer" target="_blank" rel="noopener noreferrer">view repository</a>
+                        <a class="project-link" href="https://github.com/kerwinmok/calendar-organizer/releases/latest" target="_blank" rel="noopener noreferrer">windows download</a>
+                    </div>
+                </article>
+                <article class="card" data-order="2" data-date="2026-12-21T16:05:19Z" data-date-label="dec 2026" data-tags="web desktop">
+                    <div class="card-head">
+                        <h3>workslacker</h3>
+                        <span class="card-date">dec 2026</span>
+                    </div>
+                    <p>
+                        Portable USB service desk app for BMW, MINI, and Rolls-Royce desks that turns clipboard
+                        screenshots or pasted text into ready-to-send Outlook emails — upgraded OCR and VIN/AWP last-7
+                        parsing, reusable templates with live variables, customizable quick picks (including Extended
+                        Warranty Inquiry), and zero-admin USB auto-sync.
+                    </p>
+                    <div class="project-links">
+                        <a class="project-link" href="https://github.com/kerwinmok/workslacker" target="_blank" rel="noopener noreferrer">view repository</a>
+                        <a class="project-link" href="https://github.com/kerwinmok/workslacker/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">download zip</a>
+                    </div>
+                </article>
+                <article class="card" data-order="3" data-date="2026-12-21T15:45:10Z" data-date-label="dec 2026" data-tags="go desktop">
+                    <div class="card-head">
+                        <h3>roblox multi-launch</h3>
+                        <span class="card-date">dec 2026</span>
+                    </div>
+                    <p>
+                        Tiny (~1.1 MB) one-step Windows Go app that lets you run multiple Roblox accounts at once
+                        with zero install, a minimal frameless status card, and ~0% idle CPU on a single locked OS
+                        thread. Strictly scoped to OS singleton mutex management.
+                    </p>
+                    <div class="project-links">
+                        <a class="project-link" href="https://github.com/kerwinmok/roblox-multi-launch" target="_blank" rel="noopener noreferrer">view repository</a>
+                        <a class="project-link" href="https://github.com/kerwinmok/roblox-multi-launch/releases/latest/download/RobloxMultiInstance.exe" target="_blank" rel="noopener noreferrer">download exe</a>
+                    </div>
+                </article>
+                <article class="card" data-order="4" data-date="2026-12-21T15:43:49Z" data-date-label="dec 2026" data-tags="java web">
+                    <div class="card-head">
+                        <h3>raymond discord bot</h3>
+                        <span class="card-date">dec 2026</span>
+                    </div>
+                    <p>
+                        Self-hosted Java Discord music bot with fixed !play playback, DAVE E2EE voice encryption
+                        (JDA 6 + libdave-jvm), bounded voice reconnects, native Rust udpqueue audio pacing, and a
+                        redesigned dark local web audio console with live queue, volume, and message controls.
+                    </p>
+                    <div class="project-links">
+                        <a class="project-link" href="https://github.com/kerwinmok/raymond-discord-bot" target="_blank" rel="noopener noreferrer">view repository</a>
+                        <a class="project-link" href="https://github.com/kerwinmok/raymond-discord-bot/releases" target="_blank" rel="noopener noreferrer">releases</a>
+                    </div>
+                </article>
+                <article class="card" data-order="5" data-date="2026-11-04T19:47:32Z" data-date-label="nov 2026" data-tags="java desktop">
+                    <div class="card-head">
+                        <h3>manager alerter</h3>
+                        <span class="card-date">nov 2026</span>
+                    </div>
                     <p>
                         Windows desktop app that detects people from a local camera feed and plays a configurable alert.
                         Video is not saved or uploaded.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/manager-alerter" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>rubik's cube solver</h3>
+                <article class="card" data-order="6" data-date="2026-04-21T04:31:08Z" data-date-label="apr 2026" data-tags="java">
+                    <div class="card-head">
+                        <h3>rubik's cube solver</h3>
+                        <span class="card-date">apr 2026</span>
+                    </div>
                     <p>
                         Java cube solver that reads a cube state from a text file and searches for a valid solution path
                         using IDA* with multiple pruning heuristics.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/rubikscube-solver" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>calculator app test</h3>
+                <article class="card" data-order="7" data-date="2026-11-21T06:24:15Z" data-date-label="nov 2026" data-tags="java desktop">
+                    <div class="card-head">
+                        <h3>calculator app test</h3>
+                        <span class="card-date">nov 2026</span>
+                    </div>
                     <p>
                         Desktop calculator built with Java Swing featuring arithmetic operations, percentage,
                         sign toggle, expression display, and input validation.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/calculator-apptest" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>raymond discord bot</h3>
-                    <p>
-                        Discord bot using JDA + LavaPlayer with music commands, per-guild queue management,
-                        and a local web panel to control messaging and runtime.
-                    </p>
-                    <a class="project-link" href="https://github.com/kerwinmok/raymond-discord-bot" target="_blank" rel="noopener noreferrer">view repository</a>
-                </article>
-                <article class="card">
-                    <h3>camera track</h3>
+                <article class="card" data-order="8" data-date="2026-04-25T04:30:24Z" data-date-label="apr 2026" data-tags="python">
+                    <div class="card-head">
+                        <h3>camera track</h3>
+                        <span class="card-date">apr 2026</span>
+                    </div>
                     <p>
                         Camera tracking project focused on movement detection and visual tracking workflows,
                         built as a practical computer vision experiment.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/camera-track" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>website</h3>
+                <article class="card" data-order="9" data-date="2026-12-21T15:56:57Z" data-date-label="dec 2026" data-tags="web">
+                    <div class="card-head">
+                        <h3>website</h3>
+                        <span class="card-date">dec 2026</span>
+                    </div>
                     <p>
                         Personal resume and portfolio website with a custom frontend and Java server setup,
                         designed for fast updates and clean project presentation.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/website" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>c syntax</h3>
+                <article class="card" data-order="10" data-date="2026-04-28T02:06:07Z" data-date-label="apr 2026" data-tags="c">
+                    <div class="card-head">
+                        <h3>c syntax</h3>
+                        <span class="card-date">apr 2026</span>
+                    </div>
                     <p>
                         Syntax practice project in C focused on core language constructs,
                         control flow, and foundational patterns.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/c-syntax" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>java syntax</h3>
+                <article class="card" data-order="11" data-date="2026-11-04T19:54:25Z" data-date-label="nov 2026" data-tags="java">
+                    <div class="card-head">
+                        <h3>java syntax</h3>
+                        <span class="card-date">nov 2026</span>
+                    </div>
                     <p>
                         Java syntax practice repository covering core syntax, OOP structure,
                         and language fundamentals through focused examples.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/java-syntax-" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>ascii cam</h3>
+                <article class="card" data-order="12" data-date="2026-10-20T18:09:16Z" data-date-label="oct 2026" data-tags="web">
+                    <div class="card-head">
+                        <h3>ascii cam</h3>
+                        <span class="card-date">oct 2026</span>
+                    </div>
                     <p>Turns a live camera feed into an adjustable ASCII view.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/ascii-cam" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>cmpt 201 coursework</h3>
+                <article class="card" data-order="13" data-date="2026-05-15T22:16:09Z" data-date-label="may 2026" data-tags="c">
+                    <div class="card-head">
+                        <h3>cmpt 201 coursework</h3>
+                        <span class="card-date">may 2026</span>
+                    </div>
                     <p>Course assignments and practice from SFU's CMPT 201.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/cmpt-201-coursework" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>magazine</h3>
+                <article class="card" data-order="14" data-date="2023-04-25T18:25:01Z" data-date-label="apr 2023" data-tags="web">
+                    <div class="card-head">
+                        <h3>magazine</h3>
+                        <span class="card-date">apr 2023</span>
+                    </div>
                     <p>A magazine layout experiment with visual references.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/magazine" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>monkey website</h3>
+                <article class="card" data-order="15" data-date="2023-04-25T17:55:11Z" data-date-label="apr 2023" data-tags="web">
+                    <div class="card-head">
+                        <h3>monkey website</h3>
+                        <span class="card-date">apr 2023</span>
+                    </div>
                     <p>An early HTML page built as a small monkey chart.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/monkeywebsite" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>monkey website mobile</h3>
+                <article class="card" data-order="16" data-date="2023-04-25T18:30:52Z" data-date-label="apr 2023" data-tags="web mobile">
+                    <div class="card-head">
+                        <h3>monkey website mobile</h3>
+                        <span class="card-date">apr 2023</span>
+                    </div>
                     <p>A mobile version of the monkey chart experiment.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/monkeywebsitemobile" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>nas storage</h3>
+                <article class="card" data-order="17" data-date="2026-06-16T05:46:38Z" data-date-label="jun 2026" data-tags="java web">
+                    <div class="card-head">
+                        <h3>nas storage</h3>
+                        <span class="card-date">jun 2026</span>
+                    </div>
                     <p>Notes and code for a home NAS with remote access.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/NAS-storage" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>not trigger</h3>
+                <article class="card" data-order="18" data-date="2026-10-01T20:19:47Z" data-date-label="oct 2026" data-tags="python desktop">
+                    <div class="card-head">
+                        <h3>not trigger</h3>
+                        <span class="card-date">oct 2026</span>
+                    </div>
                     <p>A Windows color-triggered automation tool using a webcam.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/not_trigger" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
-                <article class="card">
-                    <h3>poop chart</h3>
+                <article class="card" data-order="19" data-date="2023-04-26T17:48:30Z" data-date-label="apr 2023" data-tags="web">
+                    <div class="card-head">
+                        <h3>poop chart</h3>
+                        <span class="card-date">apr 2023</span>
+                    </div>
                     <p>An early HTML chart experiment with custom images.</p>
                     <a class="project-link" href="https://github.com/kerwinmok/poop-chart" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
             </div>
-            <button class="project-more" id="project-more" type="button" aria-controls="project-grid" aria-expanded="false" hidden>view more</button>
+            <div class="projects-empty" id="projects-empty" hidden>
+                no projects match your filters. <button type="button" class="filter-reset-btn" id="projects-empty-reset">reset</button>
+            </div>
+            <button class="project-more" id="project-more" type="button" aria-controls="project-grid" aria-expanded="false">show all 20 projects</button>
         </section>
 
         <section id="awards" class="section content-section reveal">
@@ -1013,7 +1904,10 @@
             </div>
             <ul class="timeline">
                 <li>
-                    <span>aug 2026 - present</span>
+                    <div class="timeline-meta">
+                        <span class="timeline-date">aug 2026 - present</span>
+                        <button type="button" class="job-photos-btn" data-job="bmw" data-job-label="the bmw store" title="view photos">view photos</button>
+                    </div>
                     <div class="timeline-head">
                         <strong><i class="job-dot is-bmw"></i> Service Coordinator</strong>
                         <span class="timeline-company">The BMW Store · 1740 West 5th Ave, Vancouver, BC V6J 1P2</span>
@@ -1024,7 +1918,10 @@
                     </p>
                 </li>
                 <li>
-                    <span>feb 2023 - aug 2024 | aug 2025 - present</span>
+                    <div class="timeline-meta">
+                        <span class="timeline-date">feb 2023 - aug 2024 | aug 2025 - present</span>
+                        <button type="button" class="job-photos-btn" data-job="staples" data-job-label="staples canada" title="view photos">view photos</button>
+                    </div>
                     <div class="timeline-head">
                         <strong><i class="job-dot is-staples"></i> Copy Centre Representative</strong>
                         <span class="timeline-company">Staples Canada · 1055 West Georgia St, Vancouver, BC V6E 3P3</span>
@@ -1036,7 +1933,10 @@
                     </p>
                 </li>
                 <li>
-                    <span>aug 2022 - feb 2023</span>
+                    <div class="timeline-meta">
+                        <span class="timeline-date">aug 2022 - feb 2023</span>
+                        <button type="button" class="job-photos-btn" data-job="supervalu" data-job-label="supervalu (freshmart)" title="view photos">view photos</button>
+                    </div>
                     <div class="timeline-head">
                         <strong><i class="job-dot is-supervalu"></i> Deli &amp; Food Prep Associate</strong>
                         <span class="timeline-company">SuperValu (Freshmart) · 1645 E 1st Ave, Vancouver, BC V5N 1A8</span>
@@ -1047,7 +1947,10 @@
                     </p>
                 </li>
                 <li>
-                    <span>aug 2021 - apr 2022 | may 2025 - aug 2025 | may 2026 - sep 2026</span>
+                    <div class="timeline-meta">
+                        <span class="timeline-date">aug 2021 - apr 2022 | may 2025 - aug 2025 | may 2026 - sep 2026</span>
+                        <button type="button" class="job-photos-btn" data-job="aw" data-job-label="a&amp;w canada" title="view photos">view photos</button>
+                    </div>
                     <div class="timeline-head">
                         <strong><i class="job-dot is-aw"></i> Crew Member</strong>
                         <span class="timeline-company">A&amp;W Canada · 2033 E Hastings St, Vancouver, BC V5L 1T9</span>
@@ -1071,6 +1974,29 @@
         <img id="lightbox-img" src="" alt="Expanded photo" />
     </div>
 
-    <script src="app.js?v=6"></script>
+    <div class="vsco-modal" id="job-slideshow-modal" role="dialog" aria-modal="true" aria-labelledby="vsco-title" hidden>
+        <div class="vsco-dialog">
+            <div class="vsco-topbar">
+                <div class="vsco-heading">
+                    <h3 class="vsco-title" id="vsco-title">photos</h3>
+                    <span class="vsco-counter" id="vsco-counter">01 / 01</span>
+                </div>
+                <button type="button" class="vsco-close" id="vsco-close" aria-label="Close slideshow">&times;</button>
+            </div>
+            <div class="vsco-stage" id="vsco-stage">
+                <button type="button" class="vsco-nav vsco-prev" id="vsco-prev" aria-label="Previous photo">&#8249;</button>
+                <img id="vsco-img" src="" alt="" />
+                <div class="vsco-empty" id="vsco-empty" hidden>no photos</div>
+                <button type="button" class="vsco-nav vsco-next" id="vsco-next" aria-label="Next photo">&#8250;</button>
+            </div>
+            <div class="vsco-caption-bar" id="vsco-caption-bar">
+                <p class="vsco-caption" id="vsco-caption"></p>
+                <p class="vsco-meta" id="vsco-meta"></p>
+                <div class="vsco-dots" id="vsco-dots" aria-label="Slide navigation"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js?v=15"></script>
 </body>
 </html>
