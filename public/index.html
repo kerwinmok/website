@@ -122,6 +122,142 @@
             transform: scaleX(1);
         }
 
+        .title-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 95;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: radial-gradient(circle at 50% 42%, rgba(235, 227, 213, 0.72), rgba(245, 245, 239, 0.96) 52%), var(--bg);
+            cursor: pointer;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 540ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 540ms;
+            user-select: none;
+        }
+
+        .title-gate.is-done {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .title-gate[hidden],
+        html.no-js .title-gate,
+        html.skip-gate .title-gate {
+            display: none;
+        }
+
+        .gate-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            text-align: center;
+            transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .title-gate.is-exiting .gate-center {
+            opacity: 0;
+            transform: translateY(-10px) scale(1.025);
+        }
+
+        .gate-wordmark {
+            font-family: "Instrument Serif", serif;
+            font-weight: 400;
+            font-size: clamp(3.1rem, 10vw, 6.6rem);
+            line-height: 1.04;
+            letter-spacing: 0.012em;
+            color: var(--ink);
+            text-transform: lowercase;
+            margin: 0;
+            animation: gateIn 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .gate-prompt {
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin: 0;
+            animation: gatePromptIn 600ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both, gatePulse 2.6s ease-in-out 900ms infinite;
+        }
+
+        .title-gate.is-exiting .gate-prompt {
+            animation: none;
+            opacity: 1;
+            color: var(--ink);
+        }
+
+        .gate-prompt-touch {
+            display: none;
+        }
+
+        @media (hover: none) and (pointer: coarse) {
+            .gate-prompt-desktop {
+                display: none;
+            }
+            .gate-prompt-touch {
+                display: inline;
+            }
+        }
+
+        .gate-foot {
+            position: absolute;
+            bottom: clamp(1.4rem, 4vh, 2.4rem);
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            text-transform: lowercase;
+            color: var(--muted);
+            opacity: 0.55;
+            white-space: nowrap;
+            transition: opacity 320ms ease;
+        }
+
+        .title-gate.is-exiting .gate-foot {
+            opacity: 0;
+        }
+
+        @keyframes gateIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes gatePromptIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 0.88;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes gatePulse {
+            0%, 100% {
+                opacity: 0.34;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.92;
+                transform: scale(1.02);
+            }
+        }
+
         .page-veil {
             position: fixed;
             inset: 0;
@@ -137,7 +273,7 @@
             display: none;
         }
 
-        html.is-entering .page-veil {
+        html.skip-gate.is-entering .page-veil {
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
@@ -1480,15 +1616,32 @@
             root.classList.remove('no-js');
             root.classList.add('js');
 
+            var skipGate = false;
             try {
-                sessionStorage.removeItem('kerwin_nav_transition');
+                if (sessionStorage.getItem('kerwin_nav_transition') === '1') {
+                    skipGate = true;
+                    sessionStorage.removeItem('kerwin_nav_transition');
+                }
             } catch (_err) {}
 
             root.classList.add('is-entering');
+            if (skipGate) {
+                root.classList.add('skip-gate');
+            }
         })();
     </script>
 </head>
 <body>
+    <div class="title-gate" id="title-gate" role="dialog" aria-modal="true" aria-label="Enter Kerwin Mok portfolio">
+        <div class="gate-center">
+            <p class="gate-wordmark">kerwin mok</p>
+            <p class="gate-prompt">
+                <span class="gate-prompt-desktop">press any key</span>
+                <span class="gate-prompt-touch">tap to enter</span>
+            </p>
+        </div>
+        <span class="gate-foot">&copy; 2026 kerwin mok</span>
+    </div>
     <div class="page-veil" id="page-veil" aria-hidden="true"></div>
 
     <nav class="top-nav" aria-label="Primary navigation">
@@ -1980,6 +2133,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=16"></script>
+    <script src="app.js?v=17"></script>
 </body>
 </html>
