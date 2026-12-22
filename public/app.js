@@ -753,66 +753,26 @@ function markVisibleReveals(extraEl) {
     });
 }
 
-function runOpeningIntro() {
+function revealPage() {
     const root = document.documentElement;
-    const intro = document.getElementById('page-intro');
-    const skipIntro = root.classList.contains('skip-intro');
-
     if (prefersReducedMotion) {
         root.classList.remove('is-entering');
-        if (intro) {
-            intro.hidden = true;
-        }
         return;
     }
 
-    if (skipIntro) {
-        if (intro) {
-            intro.hidden = true;
-        }
-        const veilFailSafe = setTimeout(() => {
-            root.classList.remove('is-entering');
-        }, 1600);
+    const veilFailSafe = setTimeout(() => {
+        root.classList.remove('is-entering');
+    }, 1500);
 
-        waitForFontsReady(450).then(() => {
+    waitForFontsReady(450).then(() => {
+        requestAnimationFrame(() => {
             requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    setTimeout(() => {
-                        clearTimeout(veilFailSafe);
-                        root.classList.remove('is-entering');
-                    }, 70);
-                });
+                setTimeout(() => {
+                    clearTimeout(veilFailSafe);
+                    root.classList.remove('is-entering');
+                }, 70);
             });
         });
-        return;
-    }
-
-    if (!intro || intro.hidden) {
-        root.classList.remove('is-entering');
-        return;
-    }
-
-    document.body.style.overflow = 'hidden';
-    const introFailSafe = setTimeout(() => {
-        root.classList.remove('is-entering');
-        intro.hidden = true;
-        document.body.style.overflow = '';
-    }, 3200);
-
-    Promise.all([
-        new Promise((resolve) => setTimeout(resolve, 1560)),
-        waitForFontsReady(600)
-    ]).then(() => {
-        intro.classList.add('is-fading-content');
-        setTimeout(() => {
-            intro.classList.add('is-done');
-            root.classList.remove('is-entering');
-        }, 140);
-        setTimeout(() => {
-            clearTimeout(introFailSafe);
-            intro.hidden = true;
-            document.body.style.overflow = '';
-        }, 660);
     });
 }
 
@@ -821,11 +781,6 @@ window.addEventListener('pageshow', (event) => {
     document.body.classList.remove('is-leaving');
     if (event.persisted) {
         document.documentElement.classList.remove('is-entering');
-        const intro = document.getElementById('page-intro');
-        if (intro) {
-            intro.hidden = true;
-        }
-        document.body.style.overflow = '';
     }
 });
 
@@ -1288,4 +1243,4 @@ if (hasInitialSection && initialSectionId !== 'about') {
     updateCurrentSectionByScroll();
 }
 
-runOpeningIntro();
+revealPage();

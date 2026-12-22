@@ -122,104 +122,6 @@
             transform: scaleX(1);
         }
 
-        .page-intro {
-            position: fixed;
-            inset: 0;
-            z-index: 95;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 1.25rem;
-            background: radial-gradient(circle at 18% 0%, rgba(235, 227, 213, 0.65), transparent 44%), var(--bg);
-            opacity: 1;
-            visibility: visible;
-            transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 500ms;
-        }
-
-        .page-intro.is-done {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-
-        .intro-inner {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1.25rem;
-            transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .page-intro.is-fading-content .intro-inner {
-            opacity: 0;
-            transform: translateY(-6px);
-        }
-
-        .intro-wordmark {
-            font-family: "Instrument Serif", serif;
-            font-weight: 400;
-            font-size: clamp(2.8rem, 9.5vw, 6.2rem);
-            line-height: 1.05;
-            letter-spacing: 0.01em;
-            color: var(--ink);
-            text-transform: lowercase;
-            white-space: nowrap;
-            user-select: none;
-        }
-
-        .intro-char {
-            display: inline-block;
-            opacity: 0;
-            transform: translateY(14px);
-            animation: introCharIn 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            animation-delay: calc(var(--i) * 48ms);
-        }
-
-        .intro-char.is-space {
-            width: 0.28em;
-        }
-
-        .intro-bar {
-            width: min(240px, 60vw);
-            height: 2.5px;
-            background: rgba(18, 20, 22, 0.12);
-            border-radius: 999px;
-            overflow: hidden;
-        }
-
-        .intro-bar-fill {
-            width: 100%;
-            height: 100%;
-            background: var(--ink);
-            border-radius: 999px;
-            transform: scaleX(0);
-            transform-origin: left center;
-            animation: introBarFill 1400ms linear forwards;
-        }
-
-        @keyframes introCharIn {
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes introBarFill {
-            to {
-                transform: scaleX(1);
-            }
-        }
-
-        .page-intro[hidden] {
-            display: none;
-        }
-
-        html.no-js .page-intro,
-        html.skip-intro .page-intro {
-            display: none;
-        }
-
         .page-veil {
             position: fixed;
             inset: 0;
@@ -235,7 +137,7 @@
             display: none;
         }
 
-        html.skip-intro.is-entering .page-veil {
+        html.is-entering .page-veil {
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
@@ -281,7 +183,6 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .page-intro,
             .page-veil {
                 display: none !important;
             }
@@ -1593,36 +1494,18 @@
             root.classList.remove('no-js');
             root.classList.add('js');
 
-            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (reduced) {
-                root.classList.add('skip-intro');
-                return;
-            }
-
-            var skipIntro = false;
             try {
-                if (sessionStorage.getItem('kerwin_nav_transition') === '1') {
-                    skipIntro = true;
-                    sessionStorage.removeItem('kerwin_nav_transition');
-                }
+                sessionStorage.removeItem('kerwin_nav_transition');
             } catch (_err) {}
 
-            root.classList.add('is-entering');
-            if (skipIntro) {
-                root.classList.add('skip-intro');
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!reduced) {
+                root.classList.add('is-entering');
             }
         })();
     </script>
 </head>
 <body>
-    <div class="page-intro" id="page-intro" aria-hidden="true">
-        <div class="intro-inner">
-            <div class="intro-wordmark">
-                <span class="intro-char" style="--i: 0;">k</span><span class="intro-char" style="--i: 1;">e</span><span class="intro-char" style="--i: 2;">r</span><span class="intro-char" style="--i: 3;">w</span><span class="intro-char" style="--i: 4;">i</span><span class="intro-char" style="--i: 5;">n</span><span class="intro-char is-space" style="--i: 6;">&nbsp;</span><span class="intro-char" style="--i: 7;">m</span><span class="intro-char" style="--i: 8;">o</span><span class="intro-char" style="--i: 9;">k</span>
-            </div>
-            <div class="intro-bar"><div class="intro-bar-fill"></div></div>
-        </div>
-    </div>
     <div class="page-veil" id="page-veil" aria-hidden="true"></div>
 
     <nav class="top-nav" aria-label="Primary navigation">
@@ -2114,6 +1997,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=14"></script>
+    <script src="app.js?v=15"></script>
 </body>
 </html>
