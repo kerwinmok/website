@@ -1736,8 +1736,11 @@
                         <span class="card-date">nov 2026</span>
                     </div>
                     <p>
-                        Fall Hacks 2026 mobile app where scanned food becomes characters that beg to be eaten
-                        before they expire. Built with Expo, Node, and Gemini. Surge sponsor track winner.
+                        Fall Hacks 2026 mobile app (Surge sponsor track winner) built with Expo, React Native,
+                        TypeScript, and a Node/Express backend. It takes one photo of your fridge, sends it to the
+                        Google Gemini API to return structured JSON of item names, quantities, and expiry estimates,
+                        saves everything locally with AsyncStorage, and turns each item into a character whose mood
+                        gets more urgent as it nears expiry with local expo-notifications reminders.
                     </p>
                     <a class="project-link" href="https://github.com/Rainier-Ordinario/FridgeMates" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
@@ -1747,11 +1750,12 @@
                         <span class="card-date">dec 2026</span>
                     </div>
                     <p>
-                        Local-first Windows desktop app with a natural-language and drag-to-edit weekly calendar
-                        (12h/24h toggle, color swatches, .ics import/export, optional Gemini/Ollama parsing), a new
-                        built-in focus timer (presets, custom durations, one-click start from any event, visual +
-                        chime alerts, cross-tab status pill), and a course organizer with PDF/PPTX/DOCX previews and
-                        zip export.
+                        Local-first Windows desktop app built in Java 21, JavaFX, and SQLite. It takes plain sentences
+                        or drag-and-drop edits, parses them through a deterministic rule parser (or optional
+                        Gemini/Ollama JSON parsing) to schedule non-overlapping weekly blocks with .ics import/export,
+                        runs a drift-free monotonic focus timer that can attach directly to any selected event with a
+                        synthesized javax.sound.sampled chime, and renders course PDFs, PPTXs, DOCX files, and
+                        Markdown side by side using PDFBox and StAX.
                     </p>
                     <div class="project-links">
                         <a class="project-link" href="https://github.com/kerwinmok/calendar-organizer" target="_blank" rel="noopener noreferrer">view repository</a>
@@ -1764,10 +1768,12 @@
                         <span class="card-date">dec 2026</span>
                     </div>
                     <p>
-                        Portable USB service desk app for BMW, MINI, and Rolls-Royce desks that turns clipboard
-                        screenshots or pasted text into ready-to-send Outlook emails — upgraded OCR and VIN/AWP last-7
-                        parsing, reusable templates with live variables, customizable quick picks (including Extended
-                        Warranty Inquiry), and zero-admin USB auto-sync.
+                        Portable USB service desk web app built with HTML, CSS, and vanilla JavaScript for BMW, MINI,
+                        and Rolls-Royce desks. When you paste a Tekion or AWP screenshot (Ctrl+V), it normalizes
+                        contrast, runs two Tesseract.js OCR passes plus custom regex and scoring parsers to extract
+                        customer details and 7-character AWP VINs, fills live Outlook email templates and concern
+                        quick picks, and auto-saves config back to USB through a local PowerShell HTTP server launched
+                        by workslacker.bat.
                     </p>
                     <div class="project-links">
                         <a class="project-link" href="https://github.com/kerwinmok/workslacker" target="_blank" rel="noopener noreferrer">view repository</a>
@@ -1780,9 +1786,13 @@
                         <span class="card-date">dec 2026</span>
                     </div>
                     <p>
-                        Tiny (~1.1 MB) one-step Windows Go app that lets you run multiple Roblox accounts at once
-                        with zero install, a minimal frameless status card, and ~0% idle CPU on a single locked OS
-                        thread. Strictly scoped to OS singleton mutex management.
+                        Windows desktop utility written in pure Go (CGO_ENABLED=0). On startup, it pins itself to one
+                        OS thread (runtime.LockOSThread) so the Go scheduler never abandons handle ownership, calls
+                        Win32 CreateMutexW to create and hold Roblox's singleton mutexes (ROBLOX_singletonEvent and
+                        ROBLOX_singletonMutex) before the game opens, and keeps a Win32 status card running in a
+                        GetMessageW loop until closed. Because the app holds those mutexes first, Roblox cannot lock
+                        itself to a single instance, allowing multiple Roblox accounts to run side by side without
+                        touching game memory or files.
                     </p>
                     <div class="project-links">
                         <a class="project-link" href="https://github.com/kerwinmok/roblox-multi-launch" target="_blank" rel="noopener noreferrer">view repository</a>
@@ -1795,9 +1805,11 @@
                         <span class="card-date">dec 2026</span>
                     </div>
                     <p>
-                        Self-hosted Java Discord music bot with fixed !play playback, DAVE E2EE voice encryption
-                        (JDA 6 + libdave-jvm), bounded voice reconnects, native Rust udpqueue audio pacing, and a
-                        redesigned dark local web audio console with live queue, volume, and message controls.
+                        Self-hosted Java 17 Discord music bot built on JDA 6, LavaPlayer, and youtube-source. It plays
+                        YouTube links, playlists, and searches via !play using libdave-jvm for Discord's DAVE
+                        end-to-end voice encryption, native Rust udpqueue packet pacing with zero-copy Opus buffers
+                        and a bounded voice reconnect guard, plus an embedded Java HttpServer serving a dark local web
+                        audio console and JSON API.
                     </p>
                     <div class="project-links">
                         <a class="project-link" href="https://github.com/kerwinmok/raymond-discord-bot" target="_blank" rel="noopener noreferrer">view repository</a>
@@ -1810,8 +1822,10 @@
                         <span class="card-date">nov 2026</span>
                     </div>
                     <p>
-                        Windows desktop app that detects people from a local camera feed and plays a configurable alert.
-                        Video is not saved or uploaded.
+                        Local Windows doorway monitor built in Java 21 with OpenCV 4.9. It reads each webcam frame,
+                        runs OpenCV's HOG + SVM people detector alongside MOG2 background subtraction (so static
+                        furniture does not trigger false alarms), passes hits through a presence gate and configurable
+                        cooldown, and plays a local alert sound without saving or uploading any video.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/manager-alerter" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
@@ -1821,8 +1835,10 @@
                         <span class="card-date">apr 2026</span>
                     </div>
                     <p>
-                        Java cube solver that reads a cube state from a text file and searches for a valid solution path
-                        using IDA* with multiple pruning heuristics.
+                        Pure Java solver built for SFU's CMPT 225 final project with no external libraries. It parses
+                        a 3x3 cube state from a text file, runs Iterative Deepening A* (IDA*) search pruned by three
+                        lower-bound heuristics (sticker count, corner Manhattan distance, and edge Manhattan distance),
+                        and writes the resulting face-turn move sequence to an output file.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/rubikscube-solver" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
@@ -1832,8 +1848,9 @@
                         <span class="card-date">nov 2026</span>
                     </div>
                     <p>
-                        Desktop calculator built with Java Swing featuring arithmetic operations, percentage,
-                        sign toggle, expression display, and input validation.
+                        Desktop calculator built in Java with Java Swing. It handles button and input events through
+                        custom expression state management with an expression preview line, arithmetic operations,
+                        decimals, percentages, sign toggling, backspace, and input validation.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/calculator-apptest" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
@@ -1843,8 +1860,11 @@
                         <span class="card-date">apr 2026</span>
                     </div>
                     <p>
-                        Camera tracking project focused on movement detection and visual tracking workflows,
-                        built as a practical computer vision experiment.
+                        Python webcam demo built with OpenCV. It reads each camera frame, converts it to grayscale,
+                        runs OpenCV's frontal and horizontally flipped profile Haar cascade classifiers to detect
+                        front- and side-facing heads, picks the largest match with exponential smoothing and a brief
+                        hold buffer across dropped frames, and draws a white tracking box around the head using
+                        cv2.rectangle.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/camera-track" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
@@ -1854,8 +1874,11 @@
                         <span class="card-date">dec 2026</span>
                     </div>
                     <p>
-                        Personal resume and portfolio website with a custom frontend and Java server setup,
-                        designed for fast updates and clean project presentation.
+                        Personal resume and portfolio site written from scratch in plain HTML, CSS, and vanilla
+                        JavaScript with no build step. It uses a custom requestAnimationFrame momentum-scroll loop,
+                        IntersectionObserver section reveals, a live age-calculating work history timeline, a
+                        clickable photo lightbox, and an optional Java HttpServer with path-traversal protection for
+                        local previews.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/website" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
@@ -1865,8 +1888,9 @@
                         <span class="card-date">apr 2026</span>
                     </div>
                     <p>
-                        Syntax practice project in C focused on core language constructs,
-                        control flow, and foundational patterns.
+                        Menu-driven C study reference built with GCC and a Makefile. It splits core C topics (control
+                        flow, functions, arrays, strings, pointers, structs, dynamic memory, and file I/O) into paired
+                        .h headers and .c modules launched from a CLI menu.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/c-syntax" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
@@ -1876,8 +1900,10 @@
                         <span class="card-date">nov 2026</span>
                     </div>
                     <p>
-                        Java syntax practice repository covering core syntax, OOP structure,
-                        and language fundamentals through focused examples.
+                        Pure Java syntax reference and interactive CLI quiz app. It implements core Java concepts
+                        (basics, OOP, generics) and classic data structures from scratch (linked lists, binary trees,
+                        BSTs, AVL trees, heaps, stacks, queues, search algorithms, and hash tables with chaining,
+                        linear probing, and double hashing) alongside a practice question bank.
                     </p>
                     <a class="project-link" href="https://github.com/kerwinmok/java-syntax-" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
@@ -1894,7 +1920,10 @@
                         <h3>cmpt 201 coursework</h3>
                         <span class="card-date">may 2026</span>
                     </div>
-                    <p>Course assignments and practice from SFU's CMPT 201.</p>
+                    <p>
+                        Starter repository for SFU's CMPT 201 systems programming assignments, lab practice files,
+                        and submission snapshot logs.
+                    </p>
                     <a class="project-link" href="https://github.com/kerwinmok/cmpt-201-coursework" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
                 <article class="card" data-order="14" data-date="2023-04-25T18:25:01Z" data-date-label="apr 2023" data-tags="web">
@@ -1902,7 +1931,10 @@
                         <h3>magazine</h3>
                         <span class="card-date">apr 2023</span>
                     </div>
-                    <p>A magazine layout experiment with visual references.</p>
+                    <p>
+                        Early 2023 visual layout mockup (magazine.png) and design inspiration reference from when I
+                        first started experimenting with page layouts.
+                    </p>
                     <a class="project-link" href="https://github.com/kerwinmok/magazine" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
                 <article class="card" data-order="15" data-date="2023-04-25T17:55:11Z" data-date-label="apr 2023" data-tags="web">
@@ -1910,7 +1942,10 @@
                         <h3>monkey website</h3>
                         <span class="card-date">apr 2023</span>
                     </div>
-                    <p>An early HTML page built as a small monkey chart.</p>
+                    <p>
+                        Early 2023 static HTML page arranging local card and meme images into a playful monkey
+                        hierarchy chart.
+                    </p>
                     <a class="project-link" href="https://github.com/kerwinmok/monkeywebsite" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
                 <article class="card" data-order="16" data-date="2023-04-25T18:30:52Z" data-date-label="apr 2023" data-tags="web mobile">
@@ -1918,7 +1953,10 @@
                         <h3>monkey website mobile</h3>
                         <span class="card-date">apr 2023</span>
                     </div>
-                    <p>A mobile version of the monkey chart experiment.</p>
+                    <p>
+                        Mobile-sized companion version of the 2023 Monkey Website experiment, built as a single
+                        static HTML page laid out for phone screens.
+                    </p>
                     <a class="project-link" href="https://github.com/kerwinmok/monkeywebsitemobile" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
                 <article class="card" data-order="17" data-date="2026-06-16T05:46:38Z" data-date-label="jun 2026" data-tags="java web">
@@ -1926,7 +1964,12 @@
                         <h3>nas storage</h3>
                         <span class="card-date">jun 2026</span>
                     </div>
-                    <p>Notes and code for a home NAS with remote access.</p>
+                    <p>
+                        Self-hosted home photo backup server built in Java 21 with Spring Boot and an embedded H2
+                        database. It receives photo uploads from a phone browser over local Wi-Fi, deduplicates files
+                        using SHA-256 hashes, compresses images and generates thumbnails with Thumbnailator, and
+                        serves them through a mobile-friendly HTML/CSS/JS gallery.
+                    </p>
                     <a class="project-link" href="https://github.com/kerwinmok/NAS-storage" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
                 <article class="card" data-order="18" data-date="2026-10-01T20:19:47Z" data-date-label="oct 2026" data-tags="python desktop">
@@ -1934,7 +1977,13 @@
                         <h3>not trigger</h3>
                         <span class="card-date">oct 2026</span>
                     </div>
-                    <p>A Windows color-triggered automation tool using a webcam.</p>
+                    <p>
+                        Standalone Windows webcam automation app built in Python 3.12 with headless OpenCV, NumPy,
+                        Pillow, Tkinter, and pynput. On each camera frame, it crops a user-drawn rectangle, circle,
+                        or point region, matches pixels against sampled HSV color ranges (handling red hue wraparound
+                        via cv2.inRange), and fires a recorded keyboard or Windows mouse action while tracking
+                        frame-to-action latency.
+                    </p>
                     <a class="project-link" href="https://github.com/kerwinmok/not_trigger" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
                 <article class="card" data-order="19" data-date="2023-04-26T17:48:30Z" data-date-label="apr 2023" data-tags="web">
@@ -1942,7 +1991,10 @@
                         <h3>poop chart</h3>
                         <span class="card-date">apr 2023</span>
                     </div>
-                    <p>An early HTML chart experiment with custom images.</p>
+                    <p>
+                        Early 2023 single-file HTML experiment combining custom PNG and animated GIF images into a
+                        joke chart page while learning basic HTML layout.
+                    </p>
                     <a class="project-link" href="https://github.com/kerwinmok/poop-chart" target="_blank" rel="noopener noreferrer">view repository</a>
                 </article>
             </div>
