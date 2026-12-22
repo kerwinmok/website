@@ -182,20 +182,6 @@
             transition: opacity 320ms ease;
         }
 
-        @media (prefers-reduced-motion: reduce) {
-            .page-veil {
-                display: none !important;
-            }
-            .top-nav,
-            .hero-copy,
-            .content-section,
-            .reveal {
-                transition: none !important;
-                transform: none !important;
-                opacity: 1 !important;
-            }
-        }
-
         .section {
             scroll-margin-top: 4.75rem;
         }
@@ -1498,10 +1484,7 @@
                 sessionStorage.removeItem('kerwin_nav_transition');
             } catch (_err) {}
 
-            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (!reduced) {
-                root.classList.add('is-entering');
-            }
+            root.classList.add('is-entering');
         })();
     </script>
 </head>
@@ -1997,6 +1980,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=15"></script>
+    <script src="app.js?v=16"></script>
 </body>
 </html>

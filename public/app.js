@@ -499,10 +499,9 @@ function scrollToSectionElement(sectionEl) {
 
 // smooth wheel and keyboard scroll with momentum coasting for desktop browsers
 function enableFloatyWheelScroll() {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
 
-    if (prefersReducedMotion || !hasFinePointer) {
+    if (!hasFinePointer) {
         return;
     }
 
@@ -726,7 +725,6 @@ function enableFloatyWheelScroll() {
 }
 
 // route top nav anchor clicks through smooth scrolling or smooth cross-page transitions
-const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let isNavigating = false;
 
 function waitForFontsReady(maxMs) {
@@ -755,11 +753,6 @@ function markVisibleReveals(extraEl) {
 
 function revealPage() {
     const root = document.documentElement;
-    if (prefersReducedMotion) {
-        root.classList.remove('is-entering');
-        return;
-    }
-
     const veilFailSafe = setTimeout(() => {
         root.classList.remove('is-entering');
     }, 1500);
@@ -788,7 +781,7 @@ navLinks.forEach((link) => {
     link.addEventListener('click', (event) => {
         const href = link.getAttribute('href') || '';
         if (!href.startsWith('#')) {
-            if (prefersReducedMotion || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
                 return;
             }
             event.preventDefault();
@@ -993,10 +986,6 @@ function showJobSlide(nextIndex, direction) {
     activeSlideIndex = wrapped;
 
     clearTimeout(slideSwapTimer);
-    if (prefersReducedMotion) {
-        applySlideContent(activeJobSlides[wrapped]);
-        return;
-    }
 
     vscoImg.style.setProperty('--slide-shift', `${dir * -14}px`);
     vscoImg.classList.add('is-transitioning');
@@ -1099,14 +1088,13 @@ function closeJobSlideshow() {
     jobSlideshow.classList.remove('is-open');
     document.body.style.overflow = '';
 
-    const delay = prefersReducedMotion ? 0 : 250;
     slideshowCloseTimer = setTimeout(() => {
         jobSlideshow.hidden = true;
         if (vscoImg) {
             vscoImg.src = '';
         }
         activeJobSlides = [];
-    }, delay);
+    }, 250);
 }
 
 jobPhotoButtons.forEach((btn) => {

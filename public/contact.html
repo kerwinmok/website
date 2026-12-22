@@ -329,19 +329,6 @@
             border-bottom-color: var(--ink);
         }
 
-        @media (prefers-reduced-motion: reduce) {
-            .page-veil {
-                display: none !important;
-            }
-            .top-nav,
-            .stagger,
-            .site-footer {
-                transition: none !important;
-                opacity: 1 !important;
-                transform: none !important;
-            }
-        }
-
         @media (max-width: 768px) {
             .top-nav {
                 top: 0.85rem;
@@ -381,10 +368,7 @@
                 sessionStorage.removeItem('kerwin_nav_transition');
             } catch (_err) {}
 
-            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (!reduced) {
-                root.classList.add('is-entering');
-            }
+            root.classList.add('is-entering');
         })();
     </script>
 </head>
@@ -475,7 +459,6 @@
     <script>
         const root = document.documentElement;
         const topNav = document.getElementById('top-nav');
-        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let isNavigating = false;
 
         function waitForFontsReady(maxMs) {
@@ -490,11 +473,6 @@
         }
 
         function revealPage() {
-            if (prefersReducedMotion) {
-                root.classList.remove('is-entering');
-                return;
-            }
-
             const veilFailSafe = setTimeout(() => {
                 root.classList.remove('is-entering');
             }, 1500);
@@ -530,7 +508,7 @@
         // smooth cross-page exit transition back to the main page
         document.querySelectorAll('.top-nav a[href^="index.html"], a[data-page-transition]').forEach((link) => {
             link.addEventListener('click', (event) => {
-                if (prefersReducedMotion || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
                     return;
                 }
                 const href = link.getAttribute('href');
