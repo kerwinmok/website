@@ -1215,22 +1215,26 @@ function playGateCut({ withFlashes, onOpen, onDone }) {
         return halves.every((points) => shapeArea(points) > minShardArea) ? halves : null;
     }
 
-    // the first slash goes through the middle, the rest land near the press but always inside the name
+    // the first slash goes through the middle. after that a press on the name cuts it right there,
+    // and a press anywhere else cuts from that spot through the name
     function aimSlash(pressX, pressY) {
         const jitter = Math.random() * 2 - 1;
+        const { left, top, width: nameWidth, height: nameHeight } = nameRect;
         if (slashes === 0) {
-            return { x: width / 2, y: nameRect.top + nameRect.height * 0.56, angle: jitter * 14 * Math.PI / 180 };
+            return { x: width / 2, y: top + nameHeight * 0.56, angle: jitter * 14 * Math.PI / 180 };
         }
         const [degrees, spread] = nextCuts[cutIndex % nextCuts.length];
         cutIndex += 1;
-        const isSameSpot = Math.abs(pressX - lastPressX) < nameRect.width * 0.12;
-        const shift = (isSameSpot ? spread * lean : 0) + jitter * 0.04;
+        const isOnName = pressX > left && pressX < left + nameWidth && pressY > top && pressY < top + nameHeight;
+        const isNewSpot = isOnName && Math.abs(pressX - lastPressX) > nameWidth * 0.12;
+        const shift = ((isNewSpot ? 0 : spread * lean) + jitter * 0.04) * nameWidth;
         const within = (value, start, size) => Math.min(Math.max(value, start), start + size);
-        return {
-            x: within(pressX + shift * nameRect.width, nameRect.left + nameRect.width * 0.08, nameRect.width * 0.84),
-            y: within(pressY + jitter * nameRect.height * 0.15, nameRect.top + nameRect.height * 0.34, nameRect.height * 0.44),
-            angle: (degrees * lean + jitter * 5) * Math.PI / 180
-        };
+        const x = within((isOnName ? pressX : left + nameWidth / 2) + shift, left + nameWidth * 0.08, nameWidth * 0.84);
+        const y = within((isOnName ? pressY : top + nameHeight * 0.56) + jitter * nameHeight * 0.15, top + nameHeight * 0.34, nameHeight * 0.44);
+        if (isOnName) {
+            return { x, y, angle: (degrees * lean + jitter * 5) * Math.PI / 180 };
+        }
+        return { x: pressX, y: pressY, angle: Math.atan2(y - pressY, x - pressX) };
     }
 
     function move(shard, to, timing) {
@@ -1330,7 +1334,7 @@ function playGateCut({ withFlashes, onOpen, onDone }) {
     }
 
     // cut every piece the line crosses, then nudge the two sides apart. false means the combo is over
-    function slash(pressX, pressY) {
+    function slash(pressX = nameRect.left + nameRect.width * Math.random(), pressY = nameRect.top + nameRect.height / 2) {
         if (slashes >= config.MAX_COMBO_SLASHES || (isScattering && !config.ALLOW_MID_SCATTER_CHAIN)) {
             return false;
         }
@@ -1542,7 +1546,7 @@ function initTitleGate() {
         } else if (event.repeat) {
             return;
         } else if (cut) {
-            slashGate(window.innerWidth * Math.random(), window.innerHeight / 2);
+            slashGate();
         } else {
             fadeGate();
         }
