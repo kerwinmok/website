@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /assets/photos/
+Disallow: /api/
+Disallow: /*.pdf$

@@ -21,60 +21,78 @@ const titleGate = document.getElementById('title-gate');
 const projectSection = document.getElementById('projects');
 const projectGrid = document.getElementById('project-grid');
 const projectMore = document.getElementById('project-more');
-let projectCards = [];
-if (projectGrid) {
-    projectCards = Array.from(projectGrid.querySelectorAll('.card'));
+
+// load one of my json files. a page opened straight from disk can't fetch, so open-static.ps1 puts the json in the page
+async function loadJson(path) {
+    const inline = document.querySelector(`script[data-json="${path}"]`);
+    if (inline) {
+        return JSON.parse(inline.textContent);
+    }
+
+    const response = await fetch(path);
+    if (!response.ok) {
+        throw new Error(`${path} returned ${response.status}`);
+    }
+    return response.json();
 }
 
-document.documentElement.classList.remove('no-js');
-document.documentElement.classList.add('js');
+// photos, clips, and job slideshows are listed in media.json, loaded once when the browser is idle
+let mediaRequest = null;
+let mediaBaseUrl = '';
 
-// photos i show in the gallery at the bottom
-const photoFiles = [
-    'gsx250r-road.jpg',
-    'gsx250r-cat-1.jpg',
-    'gsx250r-cat-2.jpg'
-];
+function requestMedia() {
+    if (!mediaRequest) {
+        mediaRequest = loadJson('media.json').then((media) => {
+            mediaBaseUrl = media.baseUrl;
+            return media;
+        }).catch((err) => {
+            mediaRequest = null;
+            throw err;
+        });
+    }
+    return mediaRequest;
+}
 
-// youtube clips i show in the gallery, one object per clip (only url and title are required)
-// example entry: { url: 'https://youtu.be/...', title: 'ace on ascent', category: 'gaming', meta: 'valorant · 2026' }
-// optional: aspect: '9/16' for vertical clips (shorts links are detected), thumb: 'assets/photos/...' for a custom cover
-const videoClips = [];
+// scripts/optimize-images.mjs names every copy like gsx250r-road-480.avif
+function photoUrl(photo, width, type) {
+    return `${mediaBaseUrl}${photo.name}-${width}.${type}`;
+}
+
+// drop the files behind an image so the browser can free the decoded copy
+function clearPicture(img) {
+    img.parentElement.querySelectorAll('source').forEach((source) => source.remove());
+    img.removeAttribute('src');
+}
+
+// let the browser pick the smallest file that still looks sharp, the img has to sit inside a <picture>
+function fillPicture(img, photo, sizes, widths = photo.widths) {
+    clearPicture(img);
+    ['avif', 'webp'].forEach((type) => {
+        const source = document.createElement('source');
+        source.type = `image/${type}`;
+        source.sizes = sizes;
+        source.srcset = widths.map((width) => `${photoUrl(photo, width, type)} ${width}w`).join(', ');
+        img.before(source);
+    });
+    img.src = photoUrl(photo, photo.width, 'jpg');
+}
 
 // filter pill order, any other category i use gets added after these
 const galleryCategoryOrder = ['photos', 'gaming', 'video', 'motorcycle'];
 
-// job proof photos for the "view photos" slideshow popup on each experience card
-// example entry: { src: 'assets/photos/jobs/bmw-1.jpg', caption: 'front desk morning shift', meta: 'vancouver · 2026' }
-// short clips work too, use an .mp4 src and it plays muted on a loop
-const jobPhotos = window.jobPhotos = {
-    bmw: [],
-    staples: [],
-    supervalu: [
-        { src: 'assets/photos/jobs/supervalu-schedule-1.jpg', meta: 'aug 2022' },
-        { src: 'assets/photos/jobs/supervalu-schedule-2.jpg', meta: 'aug 2022' }
-    ],
-    aw: [
-        { src: 'assets/photos/jobs/aw-fry-station.jpg', meta: 'oct 2021' },
-        { src: 'assets/photos/jobs/aw-headset-2021.jpg', meta: 'oct 2021' },
-        { src: 'assets/photos/jobs/aw-fryers.jpg', meta: 'dec 2021' },
-        { src: 'assets/photos/jobs/aw-kitchen-line.jpg', meta: 'feb 2022' },
-        { src: 'assets/photos/jobs/aw-breakfast.jpg', meta: 'aug 2025' },
-        { src: 'assets/photos/jobs/aw-uniform.mp4', meta: 'jun 2026' },
-        { src: 'assets/photos/jobs/aw-headset-2026.jpg', meta: 'jun 2026' },
-        { src: 'assets/photos/jobs/aw-pickles.jpg', meta: 'jun 2026' },
-        { src: 'assets/photos/jobs/aw-uniform-change-1.mp4', meta: 'jul 2026' },
-        { src: 'assets/photos/jobs/aw-uniform-change-2.mp4', meta: 'jul 2026' }
-    ]
-};
+let currentSectionId = '';
+let hashTimer = 0;
 
 // highlight whichever top-right nav tab matches the current section
 function setCurrentSection(sectionId) {
-    const activeNavKey = sectionId === 'about' ? 'about' : 'home';
+    if (sectionId === currentSectionId) {
+        return false;
+    }
+    currentSectionId = sectionId;
 
+    const activeNavKey = sectionId === 'about' ? 'about' : 'home';
     navLinks.forEach((link) => {
-        const navKey = link.getAttribute('data-nav');
-        const isCurrent = navKey === activeNavKey;
+        const isCurrent = link.getAttribute('data-nav') === activeNavKey;
         link.classList.toggle('is-current', isCurrent);
 
         if (isCurrent) {
@@ -83,83 +101,62 @@ function setCurrentSection(sectionId) {
             link.removeAttribute('aria-current');
         }
     });
-}
-
-function updateHeaderScrollState() {
-    if (!topNav) {
-        return;
-    }
-
-    topNav.classList.toggle('is-scrolled', window.scrollY > 12);
+    return true;
 }
 
 // update the url hash without polluting browser back history
 function syncUrlHash(sectionId) {
+    clearTimeout(hashTimer);
     const nextHash = `#${sectionId}`;
 
-    if (window.location.hash === nextHash) {
-        return;
+    if (window.location.hash !== nextHash) {
+        history.replaceState(null, '', nextHash);
     }
-
-    history.replaceState(null, '', nextHash);
 }
 
 // build a clickable card for one gallery photo
-function createAlbumItem(fileName) {
+function createAlbumItem(photo) {
     const item = document.createElement('figure');
     item.className = 'album-item';
 
+    const picture = document.createElement('picture');
     const image = document.createElement('img');
     image.loading = 'lazy';
     image.decoding = 'async';
-    image.src = `assets/photos/${fileName}`;
-    image.alt = fileName;
+    image.fetchPriority = 'low';
+    image.width = photo.width;
+    image.height = photo.height;
+    image.alt = photo.alt || '';
+    picture.append(image);
+    fillPicture(image, photo, '(max-width: 768px) 92vw, (max-width: 980px) 46vw, min(31vw, 460px)');
 
     image.addEventListener('error', () => {
         item.remove();
     });
 
     item.addEventListener('click', () => {
-        openLightbox(image.src, fileName);
+        openLightbox(photo);
     });
 
-    item.append(image);
+    item.append(picture);
     return item;
 }
 
-// open the full-screen photo viewer
-function openLightbox(src, altText) {
-    if (!photoLightbox || !lightboxImg) {
-        return;
-    }
-
+// open the full-screen photo viewer, the full size file only loads now
+function openLightbox(photo) {
     photoLightbox.classList.remove('is-zoomed');
-    lightboxImg.src = src;
-    lightboxImg.alt = altText;
+    fillPicture(lightboxImg, photo, `${photo.width}px`, [photo.width]);
+    lightboxImg.alt = photo.alt || '';
     photoLightbox.hidden = false;
     document.body.style.overflow = 'hidden';
 }
 
 // close the photo viewer and unlock page scrolling
 function closeLightbox() {
-    if (!photoLightbox || !lightboxImg) {
-        return;
-    }
-
     photoLightbox.hidden = true;
     photoLightbox.classList.remove('is-zoomed');
-    lightboxImg.src = '';
+    clearPicture(lightboxImg);
     document.body.style.overflow = '';
-}
-
-function renderPhotoAlbum() {
-    if (!photoAlbum) {
-        return;
-    }
-
-    photoFiles.forEach((fileName) => {
-        photoAlbum.append(createAlbumItem(fileName));
-    });
 }
 
 // turn a youtube timestamp like 90, 90s, or 1m30s into seconds
@@ -207,10 +204,10 @@ function parseYouTubeUrl(rawUrl) {
 }
 
 // clean up the clip config and skip links that aren't youtube videos
-function getValidClips() {
+function getValidClips(entries) {
     const clips = [];
 
-    videoClips.forEach((entry) => {
+    entries.forEach((entry) => {
         const video = parseYouTubeUrl(entry && entry.url);
         if (!video) {
             console.warn('skipped gallery clip with an unreadable youtube link:', entry);
@@ -223,7 +220,7 @@ function getValidClips() {
             title: entry.title || 'untitled clip',
             category: String(entry.category || 'video').trim().toLowerCase(),
             meta: entry.meta || '',
-            thumb: entry.thumb || '',
+            thumb: entry.thumb ? mediaBaseUrl + entry.thumb : '',
             isVertical: aspect ? aspect === '9/16' : video.isShort
         });
     });
@@ -386,20 +383,18 @@ function setGalleryFilter(category) {
     clipGrid.hidden = visibleClips === 0;
 }
 
-// add the clip cards plus one filter pill for each category that has something in it
-function renderClips() {
-    if (!clipGrid || !galleryFilters || !photoAlbum) {
-        return;
-    }
+// add the photos and clip cards, plus one filter pill for each category that has something in it
+function renderGallery(media) {
+    photoAlbum.append(...media.gallery.map(createAlbumItem));
 
-    const clips = getValidClips();
+    const clips = getValidClips(media.clips);
     clips.forEach((clip) => {
         clipGrid.append(createClipItem(clip));
     });
     clipGrid.hidden = clips.length === 0;
 
     const used = new Set(clips.map((clip) => clip.category));
-    if (photoFiles.length > 0) {
+    if (media.gallery.length > 0) {
         used.add('photos');
     }
 
@@ -430,61 +425,56 @@ function renderClips() {
     galleryFilters.hidden = false;
 }
 
-// only fade in the hero image overlay if the optional photo exists
-function loadHeroImageIfPresent() {
+// put a photo behind the about section, only when media.json names one
+function showHeroImage(photo) {
+    const heroUrl = new URL(photoUrl(photo, photo.width, 'webp'), document.baseURI).href;
     const heroImage = new Image();
     heroImage.onload = () => {
+        document.body.style.setProperty('--hero-image', `url("${heroUrl}")`);
         document.body.classList.add('has-hero-image');
     };
-    heroImage.onerror = () => {
-        document.body.classList.remove('has-hero-image');
-    };
-    heroImage.src = 'assets/photos/AboutMe.jpg';
+    heroImage.src = heroUrl;
 }
 
-// find the section under the upper viewport marker, or the last one at the page bottom
-function updateCurrentSectionByScroll() {
-    if (!sections.length) {
-        return;
-    }
+// follow the scroll position with observers so scrolling never runs any of my code per frame
+function watchCurrentSection() {
+    let sectionAtLine = currentSectionId;
+    let isAtPageEnd = false;
 
-    const markerY = window.innerHeight * 0.38;
-    const isAtBottom = window.scrollY > 0
-        && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-    let closestSection = sections[0];
-    let closestDistance = Number.POSITIVE_INFINITY;
-
-    sections.forEach((section) => {
-        const rect = section.getBoundingClientRect();
-        const distance = Math.max(rect.top - markerY, markerY - rect.bottom, 0);
-
-        if (distance < closestDistance) {
-            closestDistance = distance;
-            closestSection = section;
+    function update() {
+        const sectionId = isAtPageEnd ? sections[sections.length - 1].id : sectionAtLine;
+        if (setCurrentSection(sectionId)) {
+            // wait for scrolling to settle on a section before touching the url
+            clearTimeout(hashTimer);
+            hashTimer = setTimeout(() => syncUrlHash(sectionId), 200);
         }
-    });
-
-    if (isAtBottom) {
-        closestSection = sections[sections.length - 1];
     }
 
-    setCurrentSection(closestSection.id);
-    syncUrlHash(closestSection.id);
-}
+    // the current section is the one crossing a line 38% down the screen
+    const lineObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                sectionAtLine = entry.target.id;
+            }
+        });
+        update();
+    }, { rootMargin: '-38% 0px -62% 0px' });
+    sections.forEach((section) => lineObserver.observe(section));
 
-let isTicking = false;
-
-// throttle nav highlight updates to animation frames while scrolling
-function requestSectionUpdate() {
-    if (isTicking) {
-        return;
-    }
-
-    isTicking = true;
-    requestAnimationFrame(() => {
-        updateCurrentSectionByScroll();
-        isTicking = false;
+    // small markers at both ends of the page, for the nav background and a short last section
+    const pageTop = document.getElementById('page-top');
+    const edgeObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.target === pageTop) {
+                topNav.classList.toggle('is-scrolled', !entry.isIntersecting);
+            } else {
+                isAtPageEnd = entry.isIntersecting;
+                update();
+            }
+        });
     });
+    edgeObserver.observe(pageTop);
+    edgeObserver.observe(document.getElementById('page-end'));
 }
 
 // project search, filter hamburger menu, sorting, and minimize/expand state
@@ -498,8 +488,8 @@ const projectMinimizeToggle = document.getElementById('project-minimize-toggle')
 const projectsCount = document.getElementById('projects-count');
 const projectsEmpty = document.getElementById('projects-empty');
 const projectsEmptyReset = document.getElementById('projects-empty-reset');
-const projectSortButtons = projectFilterMenu ? Array.from(projectFilterMenu.querySelectorAll('[data-sort]')) : [];
-const projectTagButtons = projectFilterMenu ? Array.from(projectFilterMenu.querySelectorAll('[data-tag]')) : [];
+const projectSortButtons = Array.from(projectFilterMenu.querySelectorAll('[data-sort]'));
+const projectTagButtons = Array.from(projectFilterMenu.querySelectorAll('[data-tag]'));
 
 let projectsMinimized = true;
 let projectSearchQuery = '';
@@ -510,59 +500,108 @@ function hasActiveProjectFilter() {
     return projectSearchQuery !== '' || projectTag !== 'all';
 }
 
-function getCardTitle(card) {
-    const heading = card.querySelector('h3');
-    return heading ? heading.textContent.trim().toLowerCase() : '';
-}
+// all 20 projects live in data/projects.json, only the first three are in the page to begin with
+let projects = null;
+let projectsRequest = null;
 
-function getCardDateMs(card) {
-    const raw = card.getAttribute('data-date') || '';
-    const parsed = Date.parse(raw);
-    return Number.isNaN(parsed) ? 0 : parsed;
-}
-
-function getCardOrder(card) {
-    const parsed = parseInt(card.getAttribute('data-order') || '0', 10);
-    return Number.isNaN(parsed) ? 0 : parsed;
-}
-
-function cardMatchesFilter(card) {
-    if (projectTag !== 'all') {
-        const tags = (card.getAttribute('data-tags') || '').split(/\s+/).filter(Boolean);
-        if (!tags.includes(projectTag)) {
-            return false;
-        }
+function requestProjects() {
+    if (!projectsRequest) {
+        projectsRequest = loadJson('data/projects.json').catch((err) => {
+            projectsRequest = null;
+            throw err;
+        });
     }
-
-    if (projectSearchQuery !== '') {
-        const descEl = card.querySelector('p');
-        const haystack = [
-            getCardTitle(card),
-            descEl ? descEl.textContent.toLowerCase() : '',
-            (card.getAttribute('data-tags') || '').toLowerCase(),
-            (card.getAttribute('data-date-label') || '').toLowerCase()
-        ].join(' ');
-        if (!haystack.includes(projectSearchQuery)) {
-            return false;
-        }
-    }
-
-    return true;
+    return projectsRequest;
 }
 
-function sortProjectCards(cards) {
-    return cards.slice().sort((a, b) => {
-        if (projectSort === 'recent') {
-            return getCardDateMs(b) - getCardDateMs(a);
-        }
-        if (projectSort === 'oldest') {
-            return getCardDateMs(a) - getCardDateMs(b);
-        }
-        if (projectSort === 'alpha') {
-            return getCardTitle(a).localeCompare(getCardTitle(b));
-        }
-        return getCardOrder(a) - getCardOrder(b);
+function formatProjectDate(date) {
+    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    return `${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
+function createProjectCard(project, dateLabel) {
+    const card = document.createElement('article');
+    card.className = 'card';
+
+    const head = document.createElement('div');
+    head.className = 'card-head';
+    const title = document.createElement('h3');
+    title.textContent = project.title;
+    const date = document.createElement('span');
+    date.className = 'card-date';
+    date.textContent = dateLabel;
+    head.append(title, date);
+
+    const text = document.createElement('p');
+    text.textContent = project.text;
+
+    const links = project.links.map(([label, href]) => {
+        const link = document.createElement('a');
+        link.className = 'project-link';
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = label;
+        return link;
     });
+
+    card.append(head, text);
+    if (links.length > 1) {
+        const row = document.createElement('div');
+        row.className = 'project-links';
+        row.append(...links);
+        card.append(row);
+    } else {
+        card.append(...links);
+    }
+    return card;
+}
+
+// build the missing cards once and keep everything sorting and searching needs next to them
+function buildProjects(list) {
+    const pageCards = Array.from(projectGrid.children);
+
+    projects = list.map((project, order) => {
+        const date = new Date(project.date);
+        const dateLabel = formatProjectDate(date);
+        return {
+            el: pageCards[order] || createProjectCard(project, dateLabel),
+            order,
+            dateMs: date.getTime(),
+            title: project.title.toLowerCase(),
+            tags: new Set(project.tags),
+            haystack: [project.title, project.text, project.tags.join(' '), dateLabel].join(' ').toLowerCase()
+        };
+    });
+    projectGrid.append(...projects.slice(pageCards.length).map((project) => project.el));
+}
+
+function projectMatchesFilter(project) {
+    return (projectTag === 'all' || project.tags.has(projectTag))
+        && project.haystack.includes(projectSearchQuery);
+}
+
+const projectSorts = {
+    featured: (a, b) => a.order - b.order,
+    recent: (a, b) => b.dateMs - a.dateMs,
+    oldest: (a, b) => a.dateMs - b.dateMs,
+    alpha: (a, b) => a.title.localeCompare(b.title)
+};
+
+// the cards only move in the page when the sort order changes
+function setProjectSort(nextSort) {
+    if (nextSort === projectSort) {
+        return;
+    }
+    projectSort = nextSort;
+    if (projects) {
+        sortProjects();
+    }
+}
+
+function sortProjects() {
+    projects.sort(projectSorts[projectSort]);
+    projectGrid.append(...projects.map((project) => project.el));
 }
 
 function updateFilterMenuUi() {
@@ -579,482 +618,153 @@ function updateFilterMenuUi() {
     });
 
     const isNonDefault = projectSort !== 'featured' || projectTag !== 'all';
-    if (projectFilterToggle) {
-        projectFilterToggle.classList.toggle('has-active-filter', isNonDefault);
-    }
-    if (projectFilterReset) {
-        projectFilterReset.disabled = !isNonDefault && projectSearchQuery === '';
-    }
+    projectFilterToggle.classList.toggle('has-active-filter', isNonDefault);
+    projectFilterReset.disabled = !isNonDefault && projectSearchQuery === '';
 }
 
 function setFilterMenuOpen(isOpen) {
-    if (!projectFilterMenu || !projectFilterToggle) {
-        return;
-    }
-
     projectFilterMenu.hidden = !isOpen;
+    projectSection.classList.toggle('has-open-menu', isOpen);
     projectFilterToggle.classList.toggle('is-open', isOpen);
     projectFilterToggle.setAttribute('aria-expanded', String(isOpen));
 }
 
 function resetProjectFilters() {
     projectSearchQuery = '';
-    projectSort = 'featured';
     projectTag = 'all';
-    if (projectSearchInput) {
-        projectSearchInput.value = '';
-    }
-    updateProjectList();
+    setProjectSort('featured');
+    projectSearchInput.value = '';
+    showProjects();
 }
 
 function minimizeProjectsIfUnfiltered() {
-    if (!hasActiveProjectFilter()) {
+    if (projects && !hasActiveProjectFilter()) {
         projectsMinimized = true;
         updateProjectList();
     }
 }
 
+// load the full list the first time it's needed, then apply the current search, filter, and sort
+async function showProjects() {
+    if (!projects) {
+        try {
+            const list = await requestProjects();
+            if (!projects) {
+                buildProjects(list);
+                sortProjects();
+            }
+        } catch (err) {
+            console.warn('could not load the project list:', err);
+            projectsMinimized = true;
+            projectsCount.textContent = 'could not load projects, try again';
+            return;
+        }
+    }
+    updateProjectList();
+}
+
 function updateProjectList() {
-    if (!projectGrid) {
-        return;
-    }
-
-    const totalCount = projectCards.length;
-    const sorted = sortProjectCards(projectCards);
-    const matching = [];
-    const nonMatching = [];
-
-    sorted.forEach((card) => {
-        if (cardMatchesFilter(card)) {
-            matching.push(card);
-        } else {
-            nonMatching.push(card);
-        }
-    });
-
+    const totalCount = projects.length;
     const activeFilter = hasActiveProjectFilter();
-    const shouldMinimize = projectsMinimized && !activeFilter && matching.length > 3;
-    const visibleLimit = shouldMinimize ? 3 : matching.length;
+    const matchCount = activeFilter ? projects.filter(projectMatchesFilter).length : totalCount;
+    const canMinimize = !activeFilter && matchCount > 3;
+    const shouldMinimize = projectsMinimized && canMinimize;
+    const visibleLimit = shouldMinimize ? 3 : matchCount;
 
-    const fragment = document.createDocumentFragment();
-    matching.forEach((card, index) => {
-        card.classList.toggle('is-hidden-card', index >= visibleLimit);
-        fragment.appendChild(card);
+    let shown = 0;
+    projects.forEach((project) => {
+        const isVisible = shown < visibleLimit && projectMatchesFilter(project);
+        shown += isVisible ? 1 : 0;
+        project.el.classList.toggle('is-hidden-card', !isVisible);
     });
-    nonMatching.forEach((card) => {
-        card.classList.add('is-hidden-card');
-        fragment.appendChild(card);
-    });
-    projectGrid.appendChild(fragment);
 
-    if (projectSearchClear) {
-        projectSearchClear.hidden = projectSearchQuery === '';
+    projectSearchClear.hidden = projectSearchQuery === '';
+    projectsEmpty.hidden = matchCount > 0;
+
+    if (activeFilter) {
+        projectsCount.textContent = `${matchCount} matching`;
+    } else if (shouldMinimize) {
+        projectsCount.textContent = `showing ${visibleLimit} of ${totalCount}`;
+    } else {
+        projectsCount.textContent = `${totalCount} projects`;
     }
 
-    if (projectsEmpty) {
-        projectsEmpty.hidden = matching.length > 0;
-    }
+    projectMinimizeToggle.hidden = !canMinimize;
+    projectMinimizeToggle.setAttribute('aria-expanded', String(!shouldMinimize));
+    projectMinimizeToggle.querySelector('[data-minimize-label]').textContent = shouldMinimize ? 'expand' : 'minimize';
+    projectMinimizeToggle.classList.toggle('is-expanded', !shouldMinimize);
 
-    if (projectsCount) {
-        if (matching.length === 0) {
-            projectsCount.textContent = '0 matching';
-        } else if (activeFilter) {
-            projectsCount.textContent = `${matching.length} matching`;
-        } else if (shouldMinimize) {
-            projectsCount.textContent = `showing ${visibleLimit} of ${totalCount}`;
-        } else {
-            projectsCount.textContent = `${totalCount} projects`;
-        }
-    }
-
-    if (projectMinimizeToggle) {
-        const canToggleMinimize = !activeFilter && matching.length > 3;
-        projectMinimizeToggle.hidden = !canToggleMinimize;
-        const expanded = !shouldMinimize;
-        projectMinimizeToggle.setAttribute('aria-expanded', String(expanded));
-        const label = projectMinimizeToggle.querySelector('[data-minimize-label]');
-        if (label) {
-            label.textContent = expanded ? 'minimize' : 'expand';
-        }
-        projectMinimizeToggle.classList.toggle('is-expanded', expanded);
-    }
-
-    if (projectMore) {
-        const canShowMore = !activeFilter && matching.length > 3;
-        projectMore.hidden = !canShowMore;
-        projectMore.setAttribute('aria-expanded', String(!shouldMinimize));
-        projectMore.textContent = shouldMinimize
-            ? `show all ${matching.length} projects`
-            : 'minimize projects';
-    }
+    projectMore.hidden = !canMinimize;
+    projectMore.setAttribute('aria-expanded', String(!shouldMinimize));
+    projectMore.textContent = shouldMinimize ? `show all ${matchCount} projects` : 'minimize projects';
 
     updateFilterMenuUi();
 }
 
-if (projectSearchInput) {
-    projectSearchInput.addEventListener('input', () => {
-        projectSearchQuery = projectSearchInput.value.trim().toLowerCase();
-        updateProjectList();
-    });
-}
+projectSearchInput.addEventListener('input', () => {
+    projectSearchQuery = projectSearchInput.value.trim().toLowerCase();
+    showProjects();
+});
 
-if (projectSearchClear) {
-    projectSearchClear.addEventListener('click', () => {
-        projectSearchQuery = '';
-        if (projectSearchInput) {
-            projectSearchInput.value = '';
-            projectSearchInput.focus();
-        }
-        updateProjectList();
-    });
-}
+projectSearchClear.addEventListener('click', () => {
+    projectSearchQuery = '';
+    projectSearchInput.value = '';
+    projectSearchInput.focus();
+    showProjects();
+});
 
-if (projectFilterToggle && projectFilterMenu) {
-    projectFilterToggle.addEventListener('click', (event) => {
-        event.stopPropagation();
-        setFilterMenuOpen(projectFilterMenu.hidden);
-    });
+projectFilterToggle.addEventListener('click', () => {
+    setFilterMenuOpen(projectFilterMenu.hidden);
+});
 
-    projectFilterMenu.addEventListener('click', (event) => {
-        event.stopPropagation();
-    });
-
-    document.addEventListener('click', (event) => {
-        if (!projectFilterMenu.hidden && projectFilterWrap && !projectFilterWrap.contains(event.target)) {
-            setFilterMenuOpen(false);
-        }
-    });
-}
+document.addEventListener('click', (event) => {
+    if (!projectFilterMenu.hidden && !projectFilterWrap.contains(event.target)) {
+        setFilterMenuOpen(false);
+    }
+});
 
 projectSortButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-        projectSort = btn.getAttribute('data-sort') || 'featured';
-        updateProjectList();
+        setProjectSort(btn.getAttribute('data-sort'));
+        showProjects();
     });
 });
 
 projectTagButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-        projectTag = btn.getAttribute('data-tag') || 'all';
-        updateProjectList();
+        projectTag = btn.getAttribute('data-tag');
+        showProjects();
     });
 });
 
-if (projectFilterReset) {
-    projectFilterReset.addEventListener('click', () => {
-        resetProjectFilters();
-    });
-}
+projectFilterReset.addEventListener('click', resetProjectFilters);
+projectsEmptyReset.addEventListener('click', resetProjectFilters);
 
-if (projectsEmptyReset) {
-    projectsEmptyReset.addEventListener('click', () => {
-        resetProjectFilters();
-    });
-}
+projectMinimizeToggle.addEventListener('click', () => {
+    projectsMinimized = !projectsMinimized;
+    showProjects();
+});
 
-if (projectMinimizeToggle) {
-    projectMinimizeToggle.addEventListener('click', () => {
-        projectsMinimized = !projectsMinimized;
-        updateProjectList();
-    });
-}
+projectMore.addEventListener('click', () => {
+    projectsMinimized = !projectsMinimized;
+    showProjects();
 
-if (projectMore) {
-    projectMore.addEventListener('click', () => {
-        projectsMinimized = !projectsMinimized;
-        updateProjectList();
+    if (projectsMinimized) {
+        scrollToSectionElement(projectSection);
+    }
+});
 
-        if (projectsMinimized && projectSection) {
-            scrollToSectionElement(projectSection);
+// start the download when a project control is pointed at or focused, so the click itself feels instant
+['pointerover', 'focusin'].forEach((type) => {
+    projectSection.addEventListener(type, (event) => {
+        if (!projectsRequest && event.target.closest('.projects-controls, .project-more')) {
+            requestProjects().catch(() => {});
         }
-    });
-}
+    }, { passive: true });
+});
 
-let smoothScrollToY = null;
-
-// scroll smoothly to any section using my custom momentum loop when active
 function scrollToSectionElement(sectionEl) {
-    if (!sectionEl) {
-        return;
-    }
-
-    if (smoothScrollToY) {
-        let scrollMargin = 0;
-
-        if (sectionEl.id !== 'about') {
-            if (typeof window.getComputedStyle === 'function') {
-                const computedStyle = window.getComputedStyle(sectionEl);
-                const parsedMargin = parseFloat(computedStyle.scrollMarginTop);
-                if (!Number.isNaN(parsedMargin)) {
-                    scrollMargin = parsedMargin;
-                } else {
-                    scrollMargin = 83;
-                }
-            } else {
-                scrollMargin = 83;
-            }
-        }
-
-        const nextY = window.scrollY + sectionEl.getBoundingClientRect().top - scrollMargin;
-        smoothScrollToY(nextY);
-        return;
-    }
-
     sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-// smooth wheel and keyboard scroll with momentum coasting for desktop browsers
-function enableFloatyWheelScroll() {
-    const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
-
-    if (!hasFinePointer) {
-        return;
-    }
-
-    // turn off native css smooth scroll so each animation frame doesn't restart a transition
-    document.documentElement.classList.add('has-smooth-scroll');
-
-    let targetY = window.scrollY;
-    let currentY = window.scrollY;
-    let velocityY = 0;
-    let lastWheelTime = 0;
-    let lastFrameTime = 0;
-    let animationId = 0;
-
-    // keep wheel scrolling smooth with minimal extra glide
-    const baseEasing = 0.18;
-    const velocityFriction = 0.72;
-    const wheelIntensity = 0.95;
-    const velocityImpulse = 0.06;
-    const maxVelocity = 45;
-    const stopThreshold = 0.25;
-
-    // convert line/page wheel units into pixels and cap huge trackpad spikes
-    function normalizeWheelDelta(event) {
-        let delta = event.deltaY;
-
-        if (event.deltaMode === 1) {
-            delta *= 40;
-        } else if (event.deltaMode === 2) {
-            delta *= window.innerHeight * 0.85;
-        }
-
-        return Math.min(Math.max(delta, -240), 240);
-    }
-
-    function getMaxScroll() {
-        return Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
-    }
-
-    function clampTarget(nextValue) {
-        return Math.min(Math.max(nextValue, 0), getMaxScroll());
-    }
-
-    function animateScroll(now) {
-        if (!lastFrameTime) {
-            lastFrameTime = now;
-        }
-
-        // keep the same glide feel on 60hz and 120hz+ displays
-        const elapsed = Math.min(Math.max((now - lastFrameTime) / 16.667, 0.25), 3.0);
-        lastFrameTime = now;
-
-        // bleed remaining wheel velocity into the target so stopping slows down naturally
-        if (Math.abs(velocityY) > stopThreshold) {
-            const maxScroll = getMaxScroll();
-            const nextTarget = clampTarget(targetY + velocityY * elapsed);
-
-            if ((nextTarget <= 0 && velocityY < 0) || (nextTarget >= maxScroll && velocityY > 0)) {
-                velocityY *= 0.4;
-            }
-
-            targetY = nextTarget;
-            velocityY *= Math.pow(velocityFriction, elapsed);
-        }
-
-        const easeStep = 1 - Math.pow(1 - baseEasing, elapsed);
-        currentY += (targetY - currentY) * easeStep;
-
-        if (Math.abs(targetY - currentY) <= stopThreshold && Math.abs(velocityY) <= stopThreshold) {
-            currentY = targetY;
-            velocityY = 0;
-        }
-
-        window.scrollTo(0, currentY);
-
-        if (currentY !== targetY || Math.abs(velocityY) > stopThreshold) {
-            animationId = requestAnimationFrame(animateScroll);
-            return;
-        }
-
-        velocityY = 0;
-        lastFrameTime = 0;
-        animationId = 0;
-    }
-
-    smoothScrollToY = (nextY) => {
-        if (!animationId) {
-            currentY = window.scrollY;
-        }
-        velocityY = 0;
-        targetY = clampTarget(nextY);
-
-        if (targetY !== currentY && !animationId) {
-            lastFrameTime = performance.now();
-            animationId = requestAnimationFrame(animateScroll);
-        }
-    };
-
-    window.addEventListener(
-        'wheel',
-        (event) => {
-            if (event.ctrlKey) {
-                return;
-            }
-
-            if ((photoLightbox && !photoLightbox.hidden) || (videoLightbox && !videoLightbox.hidden) || (jobSlideshow && !jobSlideshow.hidden) || (titleGate && !titleGate.hidden)) {
-                return;
-            }
-
-            event.preventDefault();
-            const delta = normalizeWheelDelta(event);
-            if (delta === 0) {
-                return;
-            }
-
-            const now = performance.now();
-
-            // drop old coasting velocity right away if i reverse direction
-            if ((delta > 0 && targetY < currentY - 2) || (delta < 0 && targetY > currentY + 2)) {
-                targetY = currentY;
-                velocityY = 0;
-            }
-
-            const wheelGap = now - lastWheelTime;
-            lastWheelTime = now;
-
-            let boost = 1.0;
-            if (wheelGap > 0 && wheelGap < 140) {
-                boost = 1.08;
-            }
-
-            targetY = clampTarget(targetY + delta * wheelIntensity * boost);
-            velocityY = Math.min(Math.max(velocityY + delta * velocityImpulse * boost, -maxVelocity), maxVelocity);
-
-            if (!animationId) {
-                lastFrameTime = now;
-                animationId = requestAnimationFrame(animateScroll);
-            }
-        },
-        { passive: false }
-    );
-
-    // route keyboard scrolling through the same glide loop
-    window.addEventListener('keydown', (event) => {
-        if (event.altKey || event.ctrlKey || event.metaKey) {
-            return;
-        }
-
-        if ((photoLightbox && !photoLightbox.hidden) || (videoLightbox && !videoLightbox.hidden) || (jobSlideshow && !jobSlideshow.hidden) || (titleGate && !titleGate.hidden)) {
-            return;
-        }
-
-        let activeTag = '';
-        if (document.activeElement && document.activeElement.tagName) {
-            activeTag = document.activeElement.tagName.toLowerCase();
-        }
-
-        if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select' || (document.activeElement && document.activeElement.isContentEditable)) {
-            return;
-        }
-
-        if (event.key === 'Home') {
-            event.preventDefault();
-            smoothScrollToY(0);
-            return;
-        }
-
-        if (event.key === 'End') {
-            event.preventDefault();
-            smoothScrollToY(getMaxScroll());
-            return;
-        }
-
-        let keyDelta = 0;
-        if (event.key === 'ArrowDown') {
-            keyDelta = 95;
-        } else if (event.key === 'ArrowUp') {
-            keyDelta = -95;
-        } else if (event.key === 'PageDown') {
-            keyDelta = window.innerHeight * 0.85;
-        } else if (event.key === 'PageUp') {
-            keyDelta = -window.innerHeight * 0.85;
-        } else if (event.key === ' ') {
-            if (activeTag === 'button' || activeTag === 'a') {
-                return;
-            }
-            if (event.shiftKey) {
-                keyDelta = -window.innerHeight * 0.85;
-            } else {
-                keyDelta = window.innerHeight * 0.85;
-            }
-        } else {
-            return;
-        }
-
-        event.preventDefault();
-        if ((keyDelta > 0 && targetY < currentY - 2) || (keyDelta < 0 && targetY > currentY + 2)) {
-            targetY = currentY;
-            velocityY = 0;
-        }
-
-        targetY = clampTarget(targetY + keyDelta);
-        velocityY = Math.min(Math.max(velocityY + keyDelta * 0.05, -maxVelocity), maxVelocity);
-
-        if (!animationId) {
-            lastFrameTime = performance.now();
-            animationId = requestAnimationFrame(animateScroll);
-        }
-    });
-
-    window.addEventListener(
-        'scroll',
-        () => {
-            if (!animationId) {
-                currentY = window.scrollY;
-                targetY = currentY;
-                velocityY = 0;
-            }
-        },
-        { passive: true }
-    );
-}
-
-// route top nav anchor clicks through smooth scrolling or smooth cross-page transitions
-let isNavigating = false;
-
-function waitForFontsReady(maxMs) {
-    const timeout = new Promise((resolve) => setTimeout(resolve, maxMs));
-    if (!document.fonts || !document.fonts.ready) {
-        return timeout;
-    }
-    return Promise.race([
-        document.fonts.ready.catch(() => {}),
-        timeout
-    ]);
-}
-
-function markVisibleReveals(extraEl) {
-    if (extraEl && extraEl.classList.contains('reveal')) {
-        extraEl.classList.add('is-visible');
-    }
-    const viewH = window.innerHeight || document.documentElement.clientHeight || 0;
-    revealItems.forEach((item) => {
-        const rect = item.getBoundingClientRect();
-        if (rect.top < viewH && rect.bottom > 0) {
-            item.classList.add('is-visible');
-        }
-    });
 }
 
 // opening the site once with ?motion=full keeps the full cut in this browser, ?motion=auto undoes it
@@ -1191,24 +901,11 @@ function playGateCut(onReveal, onDone, withFlashes) {
 
 function initTitleGate() {
     const root = document.documentElement;
-    if (root.classList.contains('skip-gate') || !titleGate || titleGate.hidden) {
-        if (titleGate) {
-            titleGate.hidden = true;
-        }
-        const veilFailSafe = setTimeout(() => {
-            root.classList.remove('is-entering');
-        }, 1500);
-
-        waitForFontsReady(450).then(() => {
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    setTimeout(() => {
-                        clearTimeout(veilFailSafe);
-                        root.classList.remove('is-entering');
-                    }, 70);
-                });
-            });
-        });
+    if (!titleGate) {
+        return;
+    }
+    if (root.classList.contains('skip-gate')) {
+        titleGate.remove();
         return;
     }
 
@@ -1227,10 +924,18 @@ function initTitleGate() {
         'Dead'
     ]);
 
-    function detachGateListeners() {
+    // the page shows and scrolls right away while the title screen finishes on top of it
+    function openPage() {
+        // keep the title screen from shifting when the scrollbar comes back
+        titleGate.style.width = `${window.innerWidth}px`;
+        titleGate.classList.add('is-open');
+        root.classList.remove('is-entering');
+        document.body.style.overflow = '';
+    }
+
+    function removeGate() {
         window.removeEventListener('keydown', onGateKeydown, true);
-        titleGate.removeEventListener('click', onGateClick);
-        titleGate.removeEventListener('wheel', onGateWheel);
+        titleGate.remove();
     }
 
     function dismissGate(withCut) {
@@ -1239,26 +944,16 @@ function initTitleGate() {
         }
         gateDismissed = true;
 
-        const showPage = () => root.classList.remove('is-entering');
-        const finish = () => {
-            detachGateListeners();
-            titleGate.hidden = true;
-            document.body.style.overflow = '';
-        };
-
         if (!withCut || typeof titleGate.animate !== 'function') {
             titleGate.classList.add('is-exiting');
-            setTimeout(() => {
-                titleGate.classList.add('is-done');
-                showPage();
-            }, 120);
-            setTimeout(finish, 680);
+            openPage();
+            setTimeout(removeGate, 340);
             return;
         }
 
         // cut without the flashes for anyone who asked for less motion
         const wantsLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        playGateCut(showPage, finish, fullMotion || !wantsLessMotion);
+        playGateCut(openPage, removeGate, fullMotion || !wantsLessMotion);
     }
 
     function onGateKeydown(event) {
@@ -1285,63 +980,25 @@ function initTitleGate() {
         dismissGate(onName);
     }
 
-    // scrolling should not open the title screen or move the page behind it
-    function onGateWheel(event) {
-        event.preventDefault();
-    }
-
     window.addEventListener('keydown', onGateKeydown, true);
     titleGate.addEventListener('click', onGateClick);
-    titleGate.addEventListener('wheel', onGateWheel, { passive: false });
 }
 
-window.addEventListener('pageshow', (event) => {
-    isNavigating = false;
-    document.body.classList.remove('is-leaving');
-    if (event.persisted) {
-        document.documentElement.classList.remove('is-entering');
-        if (titleGate) {
-            titleGate.hidden = true;
-        }
-        document.body.style.overflow = '';
-    }
-});
-
+// tabs that point at a section scroll there, the contact tab is a normal link
 navLinks.forEach((link) => {
+    const targetSection = link.hash && document.getElementById(link.hash.slice(1));
+    if (!targetSection) {
+        return;
+    }
+
     link.addEventListener('click', (event) => {
-        const href = link.getAttribute('href') || '';
-        if (!href.startsWith('#')) {
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
-                return;
-            }
-            event.preventDefault();
-            if (isNavigating) {
-                return;
-            }
-            isNavigating = true;
-            try {
-                sessionStorage.setItem('kerwin_nav_transition', '1');
-            } catch (_err) {}
-            document.body.classList.add('is-leaving');
-            setTimeout(() => {
-                window.location.href = href;
-            }, 430);
-            return;
-        }
-
-        const targetId = href.slice(1);
-        const targetSection = document.getElementById(targetId);
-        if (!targetSection) {
-            return;
-        }
-
         event.preventDefault();
-        if (link.getAttribute('data-nav') === 'home' && typeof minimizeProjectsIfUnfiltered === 'function') {
+        if (link.getAttribute('data-nav') === 'home') {
             minimizeProjectsIfUnfiltered();
         }
         scrollToSectionElement(targetSection);
-        setCurrentSection(targetId);
-        syncUrlHash(targetId);
+        setCurrentSection(targetSection.id);
+        syncUrlHash(targetSection.id);
     });
 });
 
@@ -1349,7 +1006,8 @@ navLinks.forEach((link) => {
 const revealObserver = new IntersectionObserver(
     (entries, observer) => {
         entries.forEach((entry) => {
-            if (entry.isIntersecting) {
+            // the first call reports every section, so one already peeking in shows right away
+            if (entry.boundingClientRect.top < window.innerHeight && entry.boundingClientRect.bottom > 0) {
                 entry.target.classList.add('is-visible');
                 observer.unobserve(entry.target);
             }
@@ -1360,72 +1018,35 @@ const revealObserver = new IntersectionObserver(
         rootMargin: '0px 0px -12% 0px'
     }
 );
+revealItems.forEach((item) => revealObserver.observe(item));
 
-if ('IntersectionObserver' in window) {
-    revealItems.forEach((item) => revealObserver.observe(item));
-} else {
-    revealItems.forEach((item) => item.classList.add('is-visible'));
-}
-
-window.addEventListener('scroll', () => {
-    updateHeaderScrollState();
-    requestSectionUpdate();
-}, { passive: true });
-window.addEventListener('resize', () => {
-    requestSectionUpdate();
-    updateProjectList();
-});
-enableFloatyWheelScroll();
-
-// highlight whatever section the initial url hash points to
-let initialSectionId = (window.location.hash || '').replace('#', '');
+// start on whatever section the url hash points to
+let initialSectionId = window.location.hash.slice(1);
 if (initialSectionId === 'photos') {
     // old links from before the photos section became the gallery
     initialSectionId = 'gallery';
 }
-const hasInitialSection = sections.some((section) => section.id === initialSectionId);
+const initialSection = sections.find((section) => section.id === initialSectionId);
 
-if (hasInitialSection) {
-    setCurrentSection(initialSectionId);
-} else {
-    setCurrentSection('about');
-}
-updateHeaderScrollState();
+lightboxClose.addEventListener('click', closeLightbox);
 
-if (lightboxClose) {
-    lightboxClose.addEventListener('click', () => {
+lightboxImg.addEventListener('click', () => {
+    photoLightbox.classList.toggle('is-zoomed');
+});
+
+photoLightbox.addEventListener('click', (event) => {
+    if (event.target === photoLightbox) {
         closeLightbox();
-    });
-}
+    }
+});
 
-if (lightboxImg && photoLightbox) {
-    lightboxImg.addEventListener('click', (event) => {
-        event.stopPropagation();
-        photoLightbox.classList.toggle('is-zoomed');
-    });
-}
+clipClose.addEventListener('click', closeClip);
 
-if (photoLightbox) {
-    photoLightbox.addEventListener('click', (event) => {
-        if (event.target === photoLightbox) {
-            closeLightbox();
-        }
-    });
-}
-
-if (clipClose) {
-    clipClose.addEventListener('click', () => {
+videoLightbox.addEventListener('click', (event) => {
+    if (event.target === videoLightbox) {
         closeClip();
-    });
-}
-
-if (videoLightbox) {
-    videoLightbox.addEventListener('click', (event) => {
-        if (event.target === videoLightbox) {
-            closeClip();
-        }
-    });
-}
+    }
+});
 
 // VSCO-style slideshow popup for job proof photos
 const vscoTitle = document.getElementById('vsco-title');
@@ -1434,7 +1055,6 @@ const vscoClose = document.getElementById('vsco-close');
 const vscoStage = document.getElementById('vsco-stage');
 const vscoImg = document.getElementById('vsco-img');
 const vscoVideo = document.getElementById('vsco-video');
-const vscoMedia = [vscoImg, vscoVideo].filter(Boolean);
 const vscoPrev = document.getElementById('vsco-prev');
 const vscoNext = document.getElementById('vsco-next');
 const vscoCaptionBar = document.getElementById('vsco-caption-bar');
@@ -1446,9 +1066,11 @@ const jobPhotoButtons = Array.from(document.querySelectorAll('.job-photos-btn'))
 
 let activeJobSlides = [];
 let activeSlideIndex = 0;
-let slideSwapTimer = 0;
 let slideshowCloseTimer = 0;
 let touchStartX = null;
+
+// goes up on every slide change, so a slow photo can't land on top of a newer one
+let slideTicket = 0;
 
 function formatSlideCounter(index, total) {
     const cur = String(index + 1).padStart(2, '0');
@@ -1456,36 +1078,17 @@ function formatSlideCounter(index, total) {
     return `${cur} / ${max}`;
 }
 
-function getValidJobSlides(jobKey) {
-    const list = jobPhotos[jobKey];
-    if (!Array.isArray(list)) {
-        return [];
-    }
-    return list.filter((entry) => entry && typeof entry.src === 'string' && entry.src.trim() !== '');
-}
-
-function syncJobPhotoButtons() {
+function syncJobPhotoButtons(jobs) {
     jobPhotoButtons.forEach((btn) => {
-        const jobKey = btn.getAttribute('data-job') || '';
-        const slides = getValidJobSlides(jobKey);
-        btn.removeAttribute('aria-disabled');
-        if (slides.length > 0) {
-            btn.setAttribute('data-has-photos', 'true');
-            btn.setAttribute('title', `view ${slides.length} photo${slides.length === 1 ? '' : 's'}`);
-        } else {
-            btn.removeAttribute('data-has-photos');
-            btn.setAttribute('title', 'view photos');
+        const count = (jobs[btn.getAttribute('data-job')] || []).length;
+        if (count > 0) {
+            btn.title = `view ${count} photo${count === 1 ? '' : 's'}`;
         }
     });
 }
-window.syncJobPhotoButtons = syncJobPhotoButtons;
 
 function renderSlideshowDots() {
-    if (!vscoDots) {
-        return;
-    }
-
-    vscoDots.innerHTML = '';
+    vscoDots.replaceChildren();
     if (activeJobSlides.length <= 1) {
         return;
     }
@@ -1493,23 +1096,21 @@ function renderSlideshowDots() {
     activeJobSlides.forEach((_slide, idx) => {
         const dot = document.createElement('button');
         dot.type = 'button';
-        dot.className = idx === activeSlideIndex ? 'vsco-dot is-active' : 'vsco-dot';
+        dot.className = 'vsco-dot';
         dot.setAttribute('aria-label', `Go to photo ${idx + 1}`);
         dot.addEventListener('click', () => {
-            if (idx === activeSlideIndex) {
-                return;
+            if (idx !== activeSlideIndex) {
+                showJobSlide(idx, idx > activeSlideIndex ? 1 : -1);
             }
-            showJobSlide(idx, idx > activeSlideIndex ? 1 : -1);
         });
-        vscoDots.appendChild(dot);
+        vscoDots.append(dot);
     });
 }
 
-// stop the slideshow clip and drop its file so nothing keeps playing in the background
-function clearSlideVideo() {
-    if (!vscoVideo) {
-        return;
-    }
+// drop the current photo or clip so nothing keeps playing or holding memory
+function clearSlide() {
+    vscoImg.hidden = true;
+    clearPicture(vscoImg);
 
     vscoVideo.hidden = true;
     vscoVideo.controls = false;
@@ -1521,9 +1122,9 @@ function clearSlideVideo() {
 }
 
 function showSlideVideo(slide) {
-    vscoVideo.src = slide.src;
+    vscoVideo.src = mediaBaseUrl + slide.video;
     vscoVideo.muted = true;
-    vscoVideo.setAttribute('aria-label', slide.caption || `${vscoTitle ? vscoTitle.textContent : 'job'} clip`);
+    vscoVideo.setAttribute('aria-label', slide.caption || `${vscoTitle.textContent} clip`);
     vscoVideo.hidden = false;
     vscoVideo.play().catch((err) => {
         // low power mode can block autoplay, so give a play button instead
@@ -1533,219 +1134,203 @@ function showSlideVideo(slide) {
     });
 }
 
-function applySlideContent(slide) {
-    const isVideo = Boolean(vscoVideo) && /\.mp4$/i.test(slide.src);
-
-    clearSlideVideo();
-    if (isVideo) {
-        showSlideVideo(slide);
-    }
-    if (vscoImg) {
-        vscoImg.hidden = isVideo;
-        if (!isVideo) {
-            vscoImg.src = slide.src;
-            vscoImg.alt = slide.caption || (vscoTitle ? `${vscoTitle.textContent} photo` : 'Job photo');
-        }
-    }
-    if (vscoCaption) {
-        vscoCaption.textContent = slide.caption || '';
-    }
-    if (vscoMeta) {
-        vscoMeta.textContent = slide.meta || '';
-    }
-    if (vscoCounter) {
-        vscoCounter.textContent = formatSlideCounter(activeSlideIndex, activeJobSlides.length);
-    }
-    if (vscoDots) {
-        Array.from(vscoDots.children).forEach((dot, idx) => {
-            dot.classList.toggle('is-active', idx === activeSlideIndex);
-        });
-    }
+// slides are at most 520px tall, so work out how wide this one ends up
+function slideSizes(slide) {
+    return `min(92vw, ${Math.round(520 * slide.width / slide.height)}px)`;
 }
 
-function showJobSlide(nextIndex, direction) {
-    if (!activeJobSlides.length || !vscoImg) {
+// download the next photo ahead of time without decoding it
+function preloadSlide(slide) {
+    if (slide.video) {
         return;
     }
+    const img = new Image();
+    document.createElement('picture').append(img);
+    fillPicture(img, slide, slideSizes(slide));
+}
 
-    const total = activeJobSlides.length;
-    const wrapped = (nextIndex + total) % total;
-    const dir = direction || 1;
-    activeSlideIndex = wrapped;
+// resolves once the slide is ready to be seen
+async function applySlideContent(index) {
+    const slide = activeJobSlides[index];
 
-    clearTimeout(slideSwapTimer);
-
-    vscoMedia.forEach((media) => {
-        media.style.setProperty('--slide-shift', `${dir * -14}px`);
-        media.classList.add('is-transitioning');
+    clearSlide();
+    vscoEmpty.hidden = true;
+    vscoCaption.textContent = slide.caption || '';
+    vscoMeta.textContent = slide.meta || '';
+    vscoCounter.textContent = formatSlideCounter(index, activeJobSlides.length);
+    Array.from(vscoDots.children).forEach((dot, idx) => {
+        dot.classList.toggle('is-active', idx === index);
     });
-    if (vscoCaptionBar) {
-        vscoCaptionBar.classList.add('is-transitioning');
-    }
 
-    slideSwapTimer = setTimeout(() => {
-        applySlideContent(activeJobSlides[wrapped]);
-        vscoMedia.forEach((media) => {
-            media.style.setProperty('--slide-shift', `${dir * 14}px`);
-            void media.offsetWidth;
-            media.classList.remove('is-transitioning');
-        });
-        if (vscoCaptionBar) {
-            vscoCaptionBar.classList.remove('is-transitioning');
-        }
-    }, 150);
-}
-
-function openJobSlideshow(jobKey, jobLabel) {
-    if (!jobSlideshow) {
+    if (slide.video) {
+        showSlideVideo(slide);
         return;
     }
 
-    const slides = getValidJobSlides(jobKey);
-    clearTimeout(slideshowCloseTimer);
-    clearTimeout(slideSwapTimer);
-    activeJobSlides = slides;
-    activeSlideIndex = 0;
-    vscoMedia.forEach((media) => media.classList.remove('is-transitioning'));
+    vscoImg.alt = slide.caption || `${vscoTitle.textContent} photo`;
+    vscoImg.hidden = false;
+    fillPicture(vscoImg, slide, slideSizes(slide));
 
-    if (vscoTitle) {
-        vscoTitle.textContent = jobLabel || jobKey;
-    }
-
-    if (slides.length === 0) {
-        if (vscoCounter) {
-            vscoCounter.hidden = true;
-        }
-        if (vscoPrev) {
-            vscoPrev.hidden = true;
-        }
-        if (vscoNext) {
-            vscoNext.hidden = true;
-        }
-        if (vscoImg) {
+    const ticket = slideTicket;
+    try {
+        await vscoImg.decode();
+    } catch (_err) {
+        if (ticket === slideTicket) {
             vscoImg.hidden = true;
-            vscoImg.src = '';
-            vscoImg.alt = '';
-        }
-        clearSlideVideo();
-        if (vscoCaptionBar) {
-            vscoCaptionBar.hidden = true;
-            vscoCaptionBar.classList.remove('is-transitioning');
-        }
-        if (vscoDots) {
-            vscoDots.innerHTML = '';
-        }
-        if (vscoEmpty) {
+            vscoEmpty.textContent = 'photo unavailable';
             vscoEmpty.hidden = false;
         }
-    } else {
-        if (vscoEmpty) {
-            vscoEmpty.hidden = true;
-        }
-        if (vscoCounter) {
-            vscoCounter.hidden = false;
-        }
-        const single = slides.length <= 1;
-        if (vscoPrev) {
-            vscoPrev.hidden = single;
-        }
-        if (vscoNext) {
-            vscoNext.hidden = single;
-        }
-        if (vscoImg) {
-            vscoImg.hidden = false;
-        }
-        if (vscoCaptionBar) {
-            vscoCaptionBar.hidden = false;
-            vscoCaptionBar.classList.remove('is-transitioning');
-        }
-        renderSlideshowDots();
-        applySlideContent(slides[0]);
     }
+}
+
+// fade-out still in progress or holding, shared by quick presses so the photo doesn't flash back
+let slideExits = [];
+
+function endSlideExit() {
+    slideExits.forEach((exit) => exit.cancel());
+    slideExits = [];
+}
+
+// slide the current photo out, swap it, then slide the next one in
+async function showJobSlide(nextIndex, direction) {
+    const total = activeJobSlides.length;
+    if (total === 0) {
+        return;
+    }
+
+    slideTicket += 1;
+    const ticket = slideTicket;
+    activeSlideIndex = (nextIndex + total) % total;
+
+    const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const moving = [vscoImg, vscoVideo, vscoCaptionBar];
+    const visible = { opacity: 1, transform: 'none' };
+    const hidden = (el, side) => ({
+        opacity: 0,
+        transform: el === vscoCaptionBar ? 'none' : `translateX(${side * direction * 14}px)`
+    });
+
+    if (slideExits.length === 0) {
+        slideExits = moving.map((el) => el.animate([visible, hidden(el, -1)], { duration: 140, easing, fill: 'forwards' }));
+    }
+    await Promise.allSettled(slideExits.map((exit) => exit.finished));
+    if (ticket !== slideTicket) {
+        return;
+    }
+
+    await applySlideContent(activeSlideIndex);
+    if (ticket !== slideTicket) {
+        return;
+    }
+
+    endSlideExit();
+    moving.forEach((el) => el.animate([hidden(el, 1), visible], { duration: 220, easing }));
+    preloadSlide(activeJobSlides[(activeSlideIndex + direction + total) % total]);
+}
+
+async function openJobSlideshow(jobKey, jobLabel) {
+    clearTimeout(slideshowCloseTimer);
+    slideTicket += 1;
+    const ticket = slideTicket;
+    activeJobSlides = [];
+    activeSlideIndex = 0;
+
+    endSlideExit();
+    clearSlide();
+    vscoTitle.textContent = jobLabel;
+    vscoCaptionBar.hidden = true;
+    vscoCounter.hidden = true;
+    vscoPrev.hidden = true;
+    vscoNext.hidden = true;
+    vscoEmpty.hidden = true;
 
     jobSlideshow.hidden = false;
     document.body.style.overflow = 'hidden';
     requestAnimationFrame(() => {
         jobSlideshow.classList.add('is-open');
     });
-}
 
-function closeJobSlideshow() {
-    if (!jobSlideshow || jobSlideshow.hidden) {
+    const media = await requestMedia().catch(() => null);
+    if (ticket !== slideTicket) {
         return;
     }
 
-    clearTimeout(slideSwapTimer);
-    clearTimeout(slideshowCloseTimer);
+    const slides = (media && media.jobs[jobKey]) || [];
+    if (slides.length === 0) {
+        vscoEmpty.textContent = 'no photos';
+        vscoEmpty.hidden = false;
+        return;
+    }
+
+    activeJobSlides = slides;
+    vscoCaptionBar.hidden = false;
+    vscoCounter.hidden = false;
+    vscoPrev.hidden = slides.length === 1;
+    vscoNext.hidden = slides.length === 1;
+    renderSlideshowDots();
+    applySlideContent(0);
+    if (slides.length > 1) {
+        preloadSlide(slides[1]);
+    }
+}
+
+function closeJobSlideshow() {
+    if (jobSlideshow.hidden) {
+        return;
+    }
+
+    slideTicket += 1;
     jobSlideshow.classList.remove('is-open');
     document.body.style.overflow = '';
 
+    clearTimeout(slideshowCloseTimer);
     slideshowCloseTimer = setTimeout(() => {
         jobSlideshow.hidden = true;
-        if (vscoImg) {
-            vscoImg.src = '';
-        }
-        clearSlideVideo();
+        clearSlide();
         activeJobSlides = [];
     }, 250);
 }
 
 jobPhotoButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-        const jobKey = btn.getAttribute('data-job') || '';
-        const label = btn.getAttribute('data-job-label') || jobKey;
-        openJobSlideshow(jobKey, label);
+        openJobSlideshow(btn.getAttribute('data-job'), btn.getAttribute('data-job-label'));
     });
 });
 
-if (vscoClose) {
-    vscoClose.addEventListener('click', () => {
+vscoClose.addEventListener('click', closeJobSlideshow);
+
+vscoPrev.addEventListener('click', () => {
+    showJobSlide(activeSlideIndex - 1, -1);
+});
+
+vscoNext.addEventListener('click', () => {
+    showJobSlide(activeSlideIndex + 1, 1);
+});
+
+jobSlideshow.addEventListener('click', (event) => {
+    if (event.target === jobSlideshow) {
         closeJobSlideshow();
-    });
-}
+    }
+});
 
-if (vscoPrev) {
-    vscoPrev.addEventListener('click', () => {
-        showJobSlide(activeSlideIndex - 1, -1);
-    });
-}
+vscoStage.addEventListener('touchstart', (event) => {
+    touchStartX = event.touches.length === 1 ? event.touches[0].clientX : null;
+}, { passive: true });
 
-if (vscoNext) {
-    vscoNext.addEventListener('click', () => {
-        showJobSlide(activeSlideIndex + 1, 1);
-    });
-}
-
-if (jobSlideshow) {
-    jobSlideshow.addEventListener('click', (event) => {
-        if (event.target === jobSlideshow) {
-            closeJobSlideshow();
-        }
-    });
-}
-
-if (vscoStage) {
-    vscoStage.addEventListener('touchstart', (event) => {
-        if (event.touches && event.touches.length === 1) {
-            touchStartX = event.touches[0].clientX;
-        }
-    }, { passive: true });
-
-    vscoStage.addEventListener('touchend', (event) => {
-        if (touchStartX === null || !event.changedTouches || !event.changedTouches.length || activeJobSlides.length <= 1) {
-            touchStartX = null;
-            return;
-        }
-        const deltaX = event.changedTouches[0].clientX - touchStartX;
+vscoStage.addEventListener('touchend', (event) => {
+    if (touchStartX === null || activeJobSlides.length <= 1) {
         touchStartX = null;
-        if (Math.abs(deltaX) > 40) {
-            showJobSlide(activeSlideIndex + (deltaX < 0 ? 1 : -1), deltaX < 0 ? 1 : -1);
-        }
-    }, { passive: true });
-}
+        return;
+    }
+    const deltaX = event.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(deltaX) > 40) {
+        showJobSlide(activeSlideIndex + (deltaX < 0 ? 1 : -1), deltaX < 0 ? 1 : -1);
+    }
+}, { passive: true });
 
 window.addEventListener('keydown', (event) => {
-    if (jobSlideshow && !jobSlideshow.hidden) {
+    if (!jobSlideshow.hidden) {
         if (event.key === 'Escape') {
             closeJobSlideshow();
         } else if (event.key === 'ArrowRight' && activeJobSlides.length > 1) {
@@ -1757,73 +1342,56 @@ window.addEventListener('keydown', (event) => {
     }
 
     if (event.key === 'Escape') {
-        if (projectFilterMenu && !projectFilterMenu.hidden) {
+        if (!projectFilterMenu.hidden) {
             setFilterMenuOpen(false);
         }
-        if (photoLightbox && !photoLightbox.hidden) {
+        if (!photoLightbox.hidden) {
             closeLightbox();
         }
         closeClip();
     }
 });
 
-// format years and months old between two dates
-function formatAgeInYearsAndMonths(birthDate, targetDate) {
-    let years = targetDate.getFullYear() - birthDate.getFullYear();
-    let months = targetDate.getMonth() - birthDate.getMonth();
+// show how long i've been working since my first job on the "present" end of the timeline
+function updateWorkTotalTooltips() {
+    const now = new Date();
+    const months = (now.getFullYear() - 2021) * 12 + now.getMonth() - 7;
 
-    if (targetDate.getDate() < birthDate.getDate()) {
-        months -= 1;
-    }
-
-    if (months < 0) {
-        years -= 1;
-        months += 12;
-    }
-
-    return `${years} yrs ${months} mos old`;
-}
-
-// update my age tooltips on the timeline endpoints
-function updateTimelineAgeTooltips() {
-    const birthDate = new Date(2006, 11, 21);
-    const startWorkDate = new Date(2021, 7, 30);
-    const nowDate = new Date();
-
-    const startAgeText = formatAgeInYearsAndMonths(birthDate, startWorkDate);
-    const currentAgeText = formatAgeInYearsAndMonths(birthDate, nowDate);
-
-    const startTips = Array.from(document.querySelectorAll('[data-age-start]'));
-    const nowTips = Array.from(document.querySelectorAll('[data-age-now]'));
-
-    startTips.forEach((tip) => {
-        tip.textContent = startAgeText;
-    });
-
-    nowTips.forEach((tip) => {
-        tip.textContent = currentAgeText;
+    document.querySelectorAll('[data-work-total]').forEach((tip) => {
+        tip.textContent = `${Math.floor(months / 12)} yrs ${months % 12} mos since then`;
     });
 }
 
-renderPhotoAlbum();
-renderClips();
-loadHeroImageIfPresent();
-updateProjectList();
-updateTimelineAgeTooltips();
-syncJobPhotoButtons();
-
-if (hasInitialSection && initialSectionId !== 'about') {
-    const initialTarget = document.getElementById(initialSectionId);
-    if (initialTarget) {
-        setCurrentSection(initialSectionId);
-        initialTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
-        markVisibleReveals(initialTarget);
-        setCurrentSection(initialSectionId);
-        updateHeaderScrollState();
+function whenIdle(callback) {
+    if ('requestIdleCallback' in window) {
+        requestIdleCallback(callback, { timeout: 2000 });
+    } else {
+        setTimeout(callback, 200);
     }
-} else {
-    markVisibleReveals(null);
-    updateCurrentSectionByScroll();
 }
 
+whenIdle(async () => {
+    updateWorkTotalTooltips();
+    try {
+        const media = await requestMedia();
+        renderGallery(media);
+        syncJobPhotoButtons(media.jobs);
+        if (initialSection && initialSection.id === 'gallery' && currentSectionId === 'gallery') {
+            // a link straight to the gallery was scrolled to before it had any height
+            initialSection.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
+        if (media.hero) {
+            showHeroImage(media.hero);
+        }
+    } catch (err) {
+        console.warn('could not load the photo list:', err);
+    }
+});
+
+setCurrentSection(initialSection ? initialSection.id : 'about');
+if (initialSection && initialSection.id !== 'about') {
+    initialSection.scrollIntoView({ behavior: 'instant', block: 'start' });
+    initialSection.classList.add('is-visible');
+}
+watchCurrentSection();
 initTitleGate();
