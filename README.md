@@ -1,6 +1,6 @@
 # website
 
-my personal resume and portfolio website hosted at **https://kerwinmok.github.io/website/**. built with plain html, css, and vanilla javascript with no build step, plus a small java http server for local preview.
+my personal resume and portfolio website hosted at **https://kerwinmok.github.io/website/**. built with plain html, css, and vanilla javascript with no framework, a small build script for publishing, and a java http server for local preview.
 
 ## screenshots
 
@@ -18,10 +18,11 @@ my personal resume and portfolio website hosted at **https://kerwinmok.github.io
 
 ## how it works
 
-1. **minimal top-right nav & transitions (`public/index.html`, `public/contact.html`, `public/app.js`):** keeps the original layout untouched with three floating top-right tabs (`about me`, `home`, `contact`). `about me` scrolls smoothly to the hero, `home` scrolls to the minimized projects section, and `contact` opens a separate `contact.html` page with direct links (email, github, linkedin, and devpost profile) and copy icon buttons beside each link. opens with a minimal `kerwin mok` / `press any key` title screen (clicking or tapping the name slices the screen open, any key or a click elsewhere fades it, and scrolling does nothing. the flashes are left out for anyone with reduced motion on, unless they open the site once with `?motion=full`, and `?motion=auto` undoes that) and uses seamless warm-cream fade veil transitions between pages without hero flash or top-edge color seams.
-2. **projects search, filter & minimize (`public/index.html`, `public/app.js`):** defaults to a minimized 3-card preview (`showing 3 of 20`) with a live search bar, a filter hamburger menu (sort by `featured`, `most recent`, `oldest`, or `a – z`, plus stack filter chips), and expand/minimize controls. keeps featured projects at the top (`fridgemates`, `calendar organizer` with its built-in focus timer, `workslacker`, `roblox multi-launch`, `raymond discord bot`, and earlier apps) with download links and bottom-aligned actions.
-3. **smooth scroll & overlap experience timeline (`public/index.html`, `public/app.js`):** drives a frame-rate-independent wheel/keyboard smooth scroll loop (`requestAnimationFrame` + `performance.now()`), keeps section hashes synced without overwriting initial deep links like `#projects`, renders the color-coded august 2021–present timeline with live duration/age tooltips, and includes right-aligned `view photos` buttons on each job card that open a vsco-style slideshow popup (showing `no photos` until images are added, then smooth transitions, captions, dots, `×` close, keyboard and swipe navigation).
-4. **photo & clip gallery & static java server (`public/app.js`, `server/ResumeServer.java`):** loads gallery photos from `public/assets/photos/` into a clickable lightbox with click-to-zoom and `Esc` close support, shows youtube clips as plain thumbnails that only load the player in a popup after a click, filters both with category pills, and includes an optional lightweight java `HttpServer` serving `public/` on port `8080`.
+1. **minimal top-right nav & transitions (`public/index.html`, `public/contact.html`, `public/styles.css`):** keeps the original layout with three floating top-right tabs (`about me`, `home`, `contact`). `about me` scrolls to the hero, `home` scrolls to the minimized projects section, and `contact` opens a separate `contact.html` page with direct links and copy icon buttons beside each one. opens with a minimal `kerwin mok` / `press any key` title screen (clicking or tapping the name slices the screen open, any key or a click elsewhere fades it, and scrolling does nothing. the flashes are left out for anyone with reduced motion on, unless they open the site once with `?motion=full`, and `?motion=auto` undoes that). switching pages is a native crossfade, and the other page is fetched ahead of time so it opens right away.
+2. **projects search, filter & minimize (`public/data/projects.json`, `public/app.js`):** defaults to a minimized 3-card preview (`showing 3 of 20`) with a live search bar, a filter hamburger menu (sort by `featured`, `most recent`, `oldest`, or `a – z`, plus stack filter chips), and expand/minimize controls. the page only holds the first three cards, and the rest load from `projects.json` the first time they're needed.
+3. **native scroll & overlap experience timeline (`public/index.html`, `public/app.js`):** scrolling is left to the browser, and observers keep the nav tab and url hash in sync without running code on every frame. renders the color-coded august 2021–present timeline with duration tooltips, and includes right-aligned `view photos` buttons on each job card that open a vsco-style slideshow popup (showing `no photos` until images are added, then smooth transitions, captions, dots, `×` close, keyboard and swipe navigation).
+4. **photo & clip gallery (`public/media.json`, `scripts/optimize-images.mjs`):** loads small avif or webp thumbnails into a clickable lightbox with click-to-zoom and `Esc` close support, and only loads the full size photo once it's opened. shows youtube clips as plain thumbnails that only load the player in a popup after a click, and filters both with category pills.
+5. **static java server (`server/ResumeServer.java`):** optional lightweight java `HttpServer` serving `public/` on port `8080` with gzip, etags, and an allowlist of file types. pass a folder like `dist` to serve that instead.
 
 ## run locally
 
@@ -33,18 +34,49 @@ my personal resume and portfolio website hosted at **https://kerwinmok.github.io
   ```powershell
   powershell -ExecutionPolicy Bypass -File ./scripts/run-local.ps1
   ```
+- **build what gets published (`dist/`, needs node 20 or newer):**
+  ```powershell
+  npm install
+  npm run build
+  ```
+
+## projects
+
+add a project to `public/data/projects.json`, one object per line in featured order. if one of the first three changes, update its card in `public/index.html` too. the build stops with a message when they don't match.
 
 ## photos & clips
 
-- **bottom gallery:** drop images into `public/assets/photos/` and list their filenames inside `photoFiles` in `public/app.js`.
-- **job proof slideshows:** drop images into `public/assets/photos/jobs/` and add `{ src: 'assets/photos/jobs/...', caption: '...', meta: '...' }` entries inside `jobPhotos` (`bmw`, `staples`, `supervalu`, `aw`) in `public/app.js`. until a job array has entries, clicking `view photos` opens the slideshow popup showing `no photos`. clips under 10 seconds can go in the same way as an `.mp4`, and play muted on a loop.
-- **video clips:** upload the clip to youtube (`unlisted` works well, since it keeps it off your channel but still lets it play here; `private` won't play) and add one object to `videoClips` in `public/app.js`:
-  ```js
-  { url: 'https://youtu.be/...', title: 'ace on ascent', category: 'gaming', meta: 'valorant · 2026' },
+originals never go in the repo. they stay in `media-src/` on my computer, which git ignores.
+
+1. put originals in `media-src/`, or `media-src/jobs/` for job photos and short `.mp4` clips.
+2. run `npm run images`. it writes small avif, webp, and jpeg copies into `public/assets/photos/` with all exif, gps, and xmp data removed. clips lose their sound and metadata too, and need `ffmpeg` installed.
+3. list each one in `public/media.json` by its path without the extension, then run `npm run images` again to fill in the sizes.
+
+- **bottom gallery:** add `{ "name": "my-photo", "alt": "..." }` to `gallery`.
+- **job proof slideshows:** add `{ "name": "jobs/bmw-1", "caption": "...", "meta": "..." }` or `{ "video": "jobs/bmw-clip.mp4", "meta": "..." }` to `bmw`, `staples`, `supervalu`, or `aw` inside `jobs`. until a job has entries, `view photos` shows `no photos`.
+- **hero photo:** set `hero` to `{ "name": "..." }` for a photo behind the about section. `null` means no photo and no request.
+- **video clips:** upload the clip to youtube (`unlisted` works well, since it keeps it off your channel but still lets it play here; `private` won't play) and add one object to `clips` in `public/media.json`:
+  ```json
+  { "url": "https://youtu.be/...", "title": "ace on ascent", "category": "gaming", "meta": "valorant · 2026" }
   ```
   - `url` takes any youtube link (`watch?v=`, `youtu.be`, `shorts`, or `embed`), including a start time like `?t=90` or `?t=1m30s`.
   - `category` makes the filter pills, usually `gaming`, `video`, or `motorcycle`. a new category gets its own pill, and pills only show once there is more than one category.
-  - `aspect: '9/16'` is only needed for a vertical clip that isn't a `shorts` link, and `thumb: 'assets/photos/...'` swaps in your own cover image.
+  - `"aspect": "9/16"` is only needed for a vertical clip that isn't a `shorts` link, and `"thumb": "my-cover.jpg"` swaps in a cover image from the photos folder.
   - test clips with `run-local.ps1` instead of opening the file directly, because youtube can refuse to play inside `file://` pages.
+
+## where the photos are served from
+
+job photos are ignored by git, so a build on github or cloudflare leaves them out and those slideshows show `no photos`. there are two ways to bring them back:
+
+- **media host:** upload everything inside `public/assets/photos/` to a cloudflare r2 bucket or another file host with the same folder layout, then set `MEDIA_BASE_URL` (like `https://media.example.com/`) as a github actions variable or a cloudflare build variable.
+- **upload from my computer:** run `npm run build` and `npx wrangler pages deploy dist`. the photos go straight to cloudflare without touching github.
+
+anyone who can open the site can still see these photos. this only keeps them out of the repo.
+
+## hosting
+
+- **github pages:** `.github/workflows/deploy-pages.yml` builds and publishes `dist/` on every push to `main`. a private repo needs github pro (free with the student developer pack) for this.
+- **cloudflare pages:** works with a private repo on the free plan. connect the repo, set the build command to `npm run build` and the output folder to `dist`. `public/_headers` sets caching there.
+- **private resume link:** `functions/api/resume.js` runs on cloudflare pages only and stays off until the project has a `RESUME_TOKEN` secret and an r2 bucket bound as `PRIVATE_FILES` with `resume.pdf` in it. then `/api/resume?k=<token>` opens it.
 
 live site: https://kerwinmok.github.io/website/
