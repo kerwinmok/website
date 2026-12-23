@@ -63,7 +63,8 @@ body {
 body {
     font-family: var(--sans);
     color: var(--ink);
-    background: radial-gradient(circle at 18% 0%, rgba(235, 227, 213, 0.65), transparent 44%), var(--bg);
+    /* a fixed size, so the glow isn't redrawn every time the page gets taller or shorter */
+    background: radial-gradient(circle 1780px at 18% 0, rgba(235, 227, 213, 0.65), transparent) 0 0 / 100% 1780px no-repeat, var(--bg);
 }
 
 main {
