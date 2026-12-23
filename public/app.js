@@ -7,6 +7,7 @@ const photoAlbum = document.getElementById('photo-album');
 const photoLightbox = document.getElementById('photo-lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
 const lightboxClose = document.getElementById('lightbox-close');
+const galleryFilters = document.getElementById('gallery-filters');
 const clipGrid = document.getElementById('clip-grid');
 const videoLightbox = document.getElementById('video-lightbox');
 const clipDialog = document.getElementById('clip-dialog');
@@ -39,6 +40,9 @@ const photoFiles = [
 // example entry: { url: 'https://youtu.be/...', title: 'ace on ascent', category: 'gaming', meta: 'valorant · 2026' }
 // optional: aspect: '9/16' for vertical clips (shorts links are detected), thumb: 'assets/photos/...' for a custom cover
 const videoClips = [];
+
+// filter pill order, any other category i use gets added after these
+const galleryCategoryOrder = ['photos', 'gaming', 'video', 'motorcycle'];
 
 // job proof photos for the "view photos" slideshow popup on each experience card
 // example entry: { src: 'assets/photos/jobs/bmw-1.jpg', caption: 'front desk morning shift', meta: 'vancouver · 2026' }
@@ -340,9 +344,36 @@ function closeClip() {
     }
 }
 
-// add the clip cards and hide the grid when there are none
+function setGalleryFilter(category) {
+    const gallerySection = document.getElementById('gallery');
+
+    // keep the page tall enough that a shorter filtered grid doesn't make the scroll position jump
+    if (gallerySection) {
+        const heightInView = window.innerHeight - gallerySection.getBoundingClientRect().top;
+        gallerySection.style.minHeight = `${Math.max(Math.ceil(heightInView), 0)}px`;
+    }
+
+    Array.from(galleryFilters.children).forEach((chip) => {
+        const active = chip.dataset.category === category;
+        chip.classList.toggle('is-active', active);
+        chip.setAttribute('aria-pressed', String(active));
+    });
+
+    photoAlbum.hidden = category !== 'all' && category !== 'photos';
+
+    let visibleClips = 0;
+    Array.from(clipGrid.children).forEach((item) => {
+        item.hidden = category !== 'all' && item.dataset.category !== category;
+        if (!item.hidden) {
+            visibleClips += 1;
+        }
+    });
+    clipGrid.hidden = visibleClips === 0;
+}
+
+// add the clip cards plus one filter pill for each category that has something in it
 function renderClips() {
-    if (!clipGrid) {
+    if (!clipGrid || !galleryFilters || !photoAlbum) {
         return;
     }
 
@@ -351,6 +382,37 @@ function renderClips() {
         clipGrid.append(createClipItem(clip));
     });
     clipGrid.hidden = clips.length === 0;
+
+    const used = new Set(clips.map((clip) => clip.category));
+    if (photoFiles.length > 0) {
+        used.add('photos');
+    }
+
+    const categories = galleryCategoryOrder.filter((category) => used.has(category));
+    used.forEach((category) => {
+        if (!categories.includes(category)) {
+            categories.push(category);
+        }
+    });
+
+    // no point showing filters when there's only one kind of thing
+    if (categories.length < 2) {
+        return;
+    }
+
+    ['all', ...categories].forEach((category) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = category === 'all' ? 'filter-chip is-active' : 'filter-chip';
+        chip.dataset.category = category;
+        chip.textContent = category;
+        chip.setAttribute('aria-pressed', String(category === 'all'));
+        chip.addEventListener('click', () => {
+            setGalleryFilter(category);
+        });
+        galleryFilters.append(chip);
+    });
+    galleryFilters.hidden = false;
 }
 
 // only fade in the hero image overlay if the optional photo exists

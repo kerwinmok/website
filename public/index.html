@@ -1367,6 +1367,12 @@
             margin-bottom: 0;
         }
 
+        .gallery-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
         .gallery-body {
             display: grid;
             gap: 0.85rem;
@@ -1378,6 +1384,7 @@
             gap: 0.85rem;
         }
 
+        .gallery-filters[hidden],
         .album-grid[hidden],
         .clip-grid[hidden],
         .clip-item[hidden] {
@@ -2338,6 +2345,7 @@
         <section id="gallery" class="section content-section reveal">
             <div class="gallery-header">
                 <h2>gallery</h2>
+                <div class="gallery-filters" id="gallery-filters" role="group" aria-label="Filter gallery" hidden></div>
             </div>
             <div class="gallery-body">
                 <div id="photo-album" class="album-grid"></div>
@@ -2388,6 +2396,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=18"></script>
+    <script src="app.js?v=19"></script>
 </body>
 </html>
