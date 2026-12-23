@@ -7,6 +7,7 @@ const photoAlbum = document.getElementById('photo-album');
 const photoLightbox = document.getElementById('photo-lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
 const lightboxClose = document.getElementById('lightbox-close');
+const clipGrid = document.getElementById('clip-grid');
 const videoLightbox = document.getElementById('video-lightbox');
 const clipDialog = document.getElementById('clip-dialog');
 const clipPlayer = document.getElementById('clip-player');
@@ -211,6 +212,82 @@ function getValidClips() {
     return clips;
 }
 
+// try each thumbnail in order, youtube sends a 120x90 placeholder when a size doesn't exist
+function loadClipThumb(image, clip) {
+    const sources = [
+        `https://i.ytimg.com/vi/${clip.id}/maxresdefault.jpg`,
+        `https://i.ytimg.com/vi/${clip.id}/hqdefault.jpg`
+    ];
+    if (clip.thumb) {
+        sources.unshift(clip.thumb);
+    }
+
+    let sourceIndex = 0;
+
+    function tryNextSource() {
+        sourceIndex += 1;
+        if (sourceIndex < sources.length) {
+            image.src = sources[sourceIndex];
+        } else {
+            image.remove();
+        }
+    }
+
+    image.addEventListener('error', tryNextSource);
+    image.addEventListener('load', () => {
+        if (image.naturalWidth === 120 && image.naturalHeight === 90) {
+            tryNextSource();
+        }
+    });
+    image.src = sources[0];
+}
+
+// build a thumbnail card for one clip, the youtube player only loads after a click
+function createClipItem(clip) {
+    const item = document.createElement('figure');
+    item.className = 'clip-item';
+    item.dataset.category = clip.category;
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'clip-open';
+    button.setAttribute('aria-label', `Play video: ${clip.title}`);
+
+    const thumb = document.createElement('span');
+    thumb.className = 'clip-thumb';
+
+    const image = document.createElement('img');
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.alt = '';
+    loadClipThumb(image, clip);
+
+    const play = document.createElement('span');
+    play.className = 'clip-play';
+    play.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"></path></svg>';
+
+    const caption = document.createElement('span');
+    caption.className = 'clip-caption';
+
+    const title = document.createElement('span');
+    title.className = 'clip-title';
+    title.textContent = clip.title;
+
+    const meta = document.createElement('span');
+    meta.className = 'clip-meta';
+    meta.textContent = clip.meta || clip.category;
+
+    thumb.append(image, play);
+    caption.append(title, meta);
+    button.append(thumb, caption);
+    button.addEventListener('click', () => {
+        openClip(clip, button);
+    });
+
+    item.append(button);
+    return item;
+}
+
 let clipOpener = null;
 
 // open the video popup and only now create the youtube player
@@ -261,6 +338,19 @@ function closeClip() {
         clipOpener.focus({ preventScroll: true });
         clipOpener = null;
     }
+}
+
+// add the clip cards and hide the grid when there are none
+function renderClips() {
+    if (!clipGrid) {
+        return;
+    }
+
+    const clips = getValidClips();
+    clips.forEach((clip) => {
+        clipGrid.append(createClipItem(clip));
+    });
+    clipGrid.hidden = clips.length === 0;
 }
 
 // only fade in the hero image overlay if the optional photo exists
@@ -1468,6 +1558,7 @@ function updateTimelineAgeTooltips() {
 }
 
 renderPhotoAlbum();
+renderClips();
 loadHeroImageIfPresent();
 updateProjectList();
 updateTimelineAgeTooltips();

@@ -1372,6 +1372,118 @@
             gap: 0.85rem;
         }
 
+        .clip-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.85rem;
+        }
+
+        .album-grid[hidden],
+        .clip-grid[hidden],
+        .clip-item[hidden] {
+            display: none;
+        }
+
+        .clip-item {
+            margin: 0;
+            display: flex;
+            border-radius: 0.85rem;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            background: #fafaf7;
+            box-shadow: 0 6px 18px rgba(18, 20, 22, 0.07), 0 1px 3px rgba(18, 20, 22, 0.04);
+        }
+
+        .clip-open {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            min-width: 0;
+            padding: 0;
+            border: none;
+            background: none;
+            color: var(--ink);
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .clip-open:focus-visible {
+            outline: 2px solid #1c365a;
+            outline-offset: -2px;
+            border-radius: 0.85rem;
+        }
+
+        .clip-thumb {
+            position: relative;
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            background: #e7e7df;
+        }
+
+        .clip-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 280ms ease;
+        }
+
+        .clip-item:hover .clip-thumb img {
+            transform: scale(1.03);
+        }
+
+        .clip-play {
+            position: absolute;
+            right: 0.65rem;
+            bottom: 0.65rem;
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(14, 15, 17, 0.5);
+            color: #f5f5ef;
+            transition: background-color 180ms ease;
+        }
+
+        .clip-item:hover .clip-play {
+            background: rgba(14, 15, 17, 0.74);
+        }
+
+        .clip-play svg {
+            width: 13px;
+            height: 13px;
+            margin-left: 2px;
+        }
+
+        .clip-caption {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.1rem 0.8rem;
+            padding: 0.62rem 0.85rem 0.7rem;
+        }
+
+        .clip-title {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            font-size: 0.92rem;
+            font-weight: 500;
+            line-height: 1.4;
+            text-transform: lowercase;
+        }
+
+        .clip-meta {
+            font-size: 0.78rem;
+            text-transform: lowercase;
+            color: var(--muted);
+        }
+
         .clip-dialog {
             --clip-ratio: 1.7778;
             width: min(100%, 1100px, max(220px, calc((100svh - 11rem) * var(--clip-ratio))));
@@ -1562,7 +1674,8 @@
             }
 
             .card-grid,
-            .album-grid {
+            .album-grid,
+            .clip-grid {
                 grid-template-columns: 1fr;
             }
 
@@ -1600,7 +1713,8 @@
             }
 
             .card-grid,
-            .album-grid {
+            .album-grid,
+            .clip-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
@@ -1633,7 +1747,8 @@
             }
 
             .card-grid,
-            .album-grid {
+            .album-grid,
+            .clip-grid {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
             }
         }
@@ -2226,6 +2341,7 @@
             </div>
             <div class="gallery-body">
                 <div id="photo-album" class="album-grid"></div>
+                <div id="clip-grid" class="clip-grid" hidden></div>
             </div>
         </section>
     </main>
