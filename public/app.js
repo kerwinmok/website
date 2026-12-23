@@ -7,6 +7,13 @@ const photoAlbum = document.getElementById('photo-album');
 const photoLightbox = document.getElementById('photo-lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
 const lightboxClose = document.getElementById('lightbox-close');
+const videoLightbox = document.getElementById('video-lightbox');
+const clipDialog = document.getElementById('clip-dialog');
+const clipPlayer = document.getElementById('clip-player');
+const clipTitle = document.getElementById('clip-title');
+const clipMeta = document.getElementById('clip-meta');
+const clipWatchLink = document.getElementById('clip-watch-link');
+const clipClose = document.getElementById('clip-close');
 const jobSlideshow = document.getElementById('job-slideshow-modal');
 const titleGate = document.getElementById('title-gate');
 const projectSection = document.getElementById('projects');
@@ -202,6 +209,58 @@ function getValidClips() {
     });
 
     return clips;
+}
+
+let clipOpener = null;
+
+// open the video popup and only now create the youtube player
+function openClip(clip, opener) {
+    if (!videoLightbox || !clipPlayer) {
+        return;
+    }
+
+    clipOpener = opener;
+    clipTitle.textContent = clip.title;
+    clipMeta.textContent = clip.meta;
+    clipDialog.classList.toggle('is-vertical', clip.isVertical);
+    clipWatchLink.href = `https://www.youtube.com/watch?v=${clip.id}${clip.start ? `&t=${clip.start}s` : ''}`;
+
+    const iframe = document.createElement('iframe');
+    iframe.title = clip.title;
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.src = `https://www.youtube-nocookie.com/embed/${clip.id}?autoplay=1&rel=0${clip.start ? `&start=${clip.start}` : ''}`;
+    clipPlayer.replaceChildren(iframe);
+
+    videoLightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+    clipClose.focus({ preventScroll: true });
+    requestAnimationFrame(() => {
+        videoLightbox.classList.add('is-open');
+    });
+}
+
+// close the video popup and remove the player so playback stops right away
+function closeClip() {
+    if (!videoLightbox || videoLightbox.hidden) {
+        return;
+    }
+
+    const iframe = clipPlayer.querySelector('iframe');
+    if (iframe) {
+        iframe.src = '';
+        iframe.remove();
+    }
+
+    videoLightbox.classList.remove('is-open');
+    videoLightbox.hidden = true;
+    document.body.style.overflow = '';
+
+    if (clipOpener) {
+        clipOpener.focus({ preventScroll: true });
+        clipOpener = null;
+    }
 }
 
 // only fade in the hero image overlay if the optional photo exists
@@ -686,7 +745,7 @@ function enableFloatyWheelScroll() {
                 return;
             }
 
-            if ((photoLightbox && !photoLightbox.hidden) || (jobSlideshow && !jobSlideshow.hidden) || (titleGate && !titleGate.hidden)) {
+            if ((photoLightbox && !photoLightbox.hidden) || (videoLightbox && !videoLightbox.hidden) || (jobSlideshow && !jobSlideshow.hidden) || (titleGate && !titleGate.hidden)) {
                 return;
             }
 
@@ -729,7 +788,7 @@ function enableFloatyWheelScroll() {
             return;
         }
 
-        if ((photoLightbox && !photoLightbox.hidden) || (jobSlideshow && !jobSlideshow.hidden) || (titleGate && !titleGate.hidden)) {
+        if ((photoLightbox && !photoLightbox.hidden) || (videoLightbox && !videoLightbox.hidden) || (jobSlideshow && !jobSlideshow.hidden) || (titleGate && !titleGate.hidden)) {
             return;
         }
 
@@ -1060,6 +1119,20 @@ if (photoLightbox) {
     });
 }
 
+if (clipClose) {
+    clipClose.addEventListener('click', () => {
+        closeClip();
+    });
+}
+
+if (videoLightbox) {
+    videoLightbox.addEventListener('click', (event) => {
+        if (event.target === videoLightbox) {
+            closeClip();
+        }
+    });
+}
+
 // VSCO-style slideshow popup for job proof photos
 const vscoTitle = document.getElementById('vsco-title');
 const vscoCounter = document.getElementById('vsco-counter');
@@ -1352,6 +1425,7 @@ window.addEventListener('keydown', (event) => {
         if (photoLightbox && !photoLightbox.hidden) {
             closeLightbox();
         }
+        closeClip();
     }
 });
 
