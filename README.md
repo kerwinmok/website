@@ -1,6 +1,6 @@
 # website
 
-my personal resume and portfolio website hosted at **https://kerwinmok.github.io/website/**. built with plain html, css, and vanilla javascript with no framework, a small build script for publishing, and a java http server for local preview.
+my personal resume and portfolio website hosted at **https://kerwin.dev/**. built with plain html, css, and vanilla javascript with no framework, a small build script for publishing, and a java http server for local preview.
 
 ## screenshots
 
@@ -18,9 +18,9 @@ my personal resume and portfolio website hosted at **https://kerwinmok.github.io
 
 ## how it works
 
-1. **minimal top-right nav & transitions (`public/index.html`, `public/contact.html`, `public/styles.css`):** keeps the original layout with three floating top-right tabs (`about me`, `home`, `contact`). `about me` scrolls to the hero, `home` scrolls to the minimized projects section, and `contact` opens a separate `contact.html` page with direct links and copy icon buttons beside each one. opens with a minimal `kerwin mok` / `press any key` title screen (clicking or tapping the name slices the screen open, any key or a click elsewhere fades it, and scrolling does nothing. the flashes are left out for anyone with reduced motion on, unless they open the site once with `?motion=full`, and `?motion=auto` undoes that). switching pages is a native crossfade, and the other page is fetched ahead of time so it opens right away.
+1. **minimal top-right nav & transitions (`public/index.html`, `public/contact.html`, `public/styles.css`):** keeps the original layout with three floating top-right tabs (`about me`, `home`, `contact`). `about me` scrolls to the hero, `home` scrolls to the minimized projects section, and `contact` opens a separate `contact.html` page with direct links and copy icon buttons beside each one. opens with a minimal `kerwin mok` / `press any key` title screen (clicking or tapping the name slices the screen open, any key or a click elsewhere fades it, and scrolling does nothing. the flashes are left out for anyone with reduced motion on, unless they open `https://kerwin.dev/?motion=full` once in that browser, and `?motion=auto` undoes that). switching pages is a native crossfade, and the other page is fetched ahead of time so it opens right away.
 2. **projects search, filter & minimize (`public/data/projects.json`, `public/app.js`):** defaults to a minimized 3-card preview (`showing 3 of 20`) with a live search bar, a filter hamburger menu (sort by `featured`, `most recent`, `oldest`, or `a – z`, plus stack filter chips), and expand/minimize controls. the page only holds the first three cards, and the rest load from `projects.json` the first time they're needed.
-3. **native scroll & overlap experience timeline (`public/index.html`, `public/app.js`):** scrolling is left to the browser, and observers keep the nav tab and url hash in sync without running code on every frame. renders the color-coded august 2021–present timeline with duration tooltips, and includes right-aligned `view photos` buttons on each job card that open a vsco-style slideshow popup (showing `no photos` until images are added, then smooth transitions, captions, dots, `×` close, keyboard and swipe navigation).
+3. **smooth scroll & overlap experience timeline (`public/index.html`, `public/app.js`):** mouse wheel, keyboard, and nav scrolling glide to a soft stop on desktop, while trackpads and phones keep their own scrolling. page sizes are only measured when they change, and observers keep the nav tab and url hash in sync. renders the color-coded august 2021–present timeline with duration tooltips, and includes right-aligned `view photos` buttons on each job card that open a vsco-style slideshow popup (showing `no photos` until images are added, then smooth transitions, captions, dots, `×` close, keyboard and swipe navigation).
 4. **photo & clip gallery (`public/media.json`, `scripts/optimize-images.mjs`):** loads small avif or webp thumbnails into a clickable lightbox with click-to-zoom and `Esc` close support, and only loads the full size photo once it's opened. shows youtube clips as plain thumbnails that only load the player in a popup after a click, and filters both with category pills.
 5. **static java server (`server/ResumeServer.java`):** optional lightweight java `HttpServer` serving `public/` on port `8080` with gzip, etags, and an allowlist of file types. pass a folder like `dist` to serve that instead.
 
@@ -79,4 +79,4 @@ anyone who can open the site can still see these photos. this only keeps them ou
 - **cloudflare pages:** works with a private repo on the free plan. connect the repo, set the build command to `npm run build` and the output folder to `dist`. `public/_headers` sets caching there.
 - **private resume link:** `functions/api/resume.js` runs on cloudflare pages only and stays off until the project has a `RESUME_TOKEN` secret and an r2 bucket bound as `PRIVATE_FILES` with `resume.pdf` in it. then `/api/resume?k=<token>` opens it.
 
-live site: https://kerwinmok.github.io/website/
+live site: https://kerwin.dev/
