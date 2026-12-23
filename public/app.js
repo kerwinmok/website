@@ -1057,6 +1057,21 @@ function markVisibleReveals(extraEl) {
     });
 }
 
+// opening the site once with ?motion=full keeps the full cut in this browser, ?motion=auto undoes it
+function wantsFullMotion() {
+    const choice = new URLSearchParams(window.location.search).get('motion');
+    try {
+        if (choice === 'full') {
+            localStorage.setItem('kerwin_full_motion', '1');
+        } else if (choice === 'auto') {
+            localStorage.removeItem('kerwin_full_motion');
+        }
+        return localStorage.getItem('kerwin_full_motion') === '1';
+    } catch (_err) {
+        return choice === 'full';
+    }
+}
+
 // slash the title screen in two at a random angle, flash, then slide the halves apart
 function playGateCut(onReveal, onDone, withFlashes) {
     const total = 860;
@@ -1198,6 +1213,7 @@ function initTitleGate() {
     }
 
     document.body.style.overflow = 'hidden';
+    const fullMotion = wantsFullMotion();
     let gateDismissed = false;
 
     const ignoredKeys = new Set([
@@ -1242,7 +1258,7 @@ function initTitleGate() {
 
         // cut without the flashes for anyone who asked for less motion
         const wantsLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        playGateCut(showPage, finish, !wantsLessMotion);
+        playGateCut(showPage, finish, fullMotion || !wantsLessMotion);
     }
 
     function onGateKeydown(event) {
