@@ -66,10 +66,10 @@ originals never go in the repo. they stay in `media-src/` on my computer, which 
 
 ## where the photos are served from
 
-job photos are ignored by git, so a build on github or cloudflare leaves them out and those slideshows show `no photos`. there are two ways to bring them back:
+the live site loads every photo and clip from a separate cloudflare pages project, `https://kerwin-photos.pages.dev/`. the address is set as `MEDIA_BASE_URL` in `.github/workflows/deploy-pages.yml`, and a github actions variable with the same name overrides it.
 
-- **media host:** upload everything inside `public/assets/photos/` to a cloudflare r2 bucket or another file host with the same folder layout, then set `MEDIA_BASE_URL` (like `https://media.example.com/`) as a github actions variable or a cloudflare build variable.
-- **upload from my computer:** run `npm run build` and `npx wrangler pages deploy dist`. the photos go straight to cloudflare without touching github.
+- **adding or changing photos:** run `npm run images`, then upload the whole `public/assets/photos/` folder to that project as a new deployment. it replaces the old upload, so always include everything.
+- **building without `MEDIA_BASE_URL`:** the site uses the copies in `public/assets/photos/`. job photos are ignored by git, so a build that doesn't have them leaves them out and those slideshows show `no photos`.
 
 anyone who can open the site can still see these photos. this only keeps them out of the repo.
 
