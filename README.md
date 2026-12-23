@@ -79,4 +79,8 @@ anyone who can open the site can still see these photos. this only keeps them ou
 - **cloudflare pages:** works with a private repo on the free plan. connect the repo, set the build command to `npm run build` and the output folder to `dist`. `public/_headers` sets caching there.
 - **private resume link:** `functions/api/resume.js` runs on cloudflare pages only and stays off until the project has a `RESUME_TOKEN` secret and an r2 bucket bound as `PRIVATE_FILES` with `resume.pdf` in it. then `/api/resume?k=<token>` opens it.
 
+### search and link previews
+
+each page has its own description, canonical link, and preview tags in its `<head>`. shared links show `public/assets/link-preview.jpg`, and `public/sitemap.xml` lists the pages for search engines. photos stay out of image search.
+
 live site: https://kerwin.dev/
