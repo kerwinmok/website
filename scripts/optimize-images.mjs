@@ -83,6 +83,7 @@ function formatManifest(manifest) {
     return `${json.replace(/\{\n\s+"(?:name|video|url)"[^{}]*\}/g, (entry) => entry.replace(/\s*\n\s*/g, ' '))}\n`;
 }
 
+await mkdir(sourceDir, { recursive: true });
 const files = (await readdir(sourceDir, { recursive: true })).map((file) => file.split(path.sep).join('/'));
 const photoSizes = new Map();
 const clips = new Set();
