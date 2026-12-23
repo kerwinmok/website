@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang="en" class="no-js" data-gate>
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -24,23 +24,7 @@
     <meta name="twitter:image" content="https://kerwin.dev/assets/link-preview.jpg" />
     <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
-    <script>
-        (function () {
-            var root = document.documentElement;
-            root.classList.replace('no-js', 'js');
-
-            // coming back from the contact page skips the title screen, a refresh still shows it
-            var from = document.referrer ? new URL(document.referrer) : null;
-            var fromContact = from && from.origin === location.origin && /\/contact(\.html)?$/.test(from.pathname);
-            var nav = performance.getEntriesByType('navigation')[0];
-
-            if (!fromContact || (nav && nav.type === 'reload')) {
-                root.classList.add('is-entering');
-                return;
-            }
-            root.classList.add('skip-gate');
-        })();
-    </script>
+    <script src="init.js"></script>
     <link rel="stylesheet" href="styles.css" />
     <script src="copy.js" defer></script>
     <script src="app.js" defer></script>
