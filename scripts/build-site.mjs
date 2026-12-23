@@ -9,7 +9,7 @@ import { transform } from 'esbuild';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = path.join(root, 'public');
 const distDir = path.join(root, 'dist');
-const pages = ['index.html', 'contact.html'];
+const pages = ['index.html', 'contact.html', '404.html'];
 
 // where the photos live online, like https://media.example.com/. empty means the copies in this repo
 const mediaBaseUrl = (process.env.MEDIA_BASE_URL || '').trim().replace(/\/*$/, '/').replace(/^\/$/, '');
@@ -110,7 +110,7 @@ await cp(publicDir, distDir, {
 });
 
 const versioned = Object.fromEntries(await Promise.all(
-    ['styles.css', 'app.js', 'contact.js', 'copy.js'].map(async (file) => [file, await buildAsset(file)])
+    ['styles.css', 'init.js', 'app.js', 'contact.js', 'copy.js'].map(async (file) => [file, await buildAsset(file)])
 ));
 for (const page of pages) {
     let html = await readPublic(page);

@@ -22,7 +22,7 @@ my personal resume and portfolio website hosted at **https://kerwin.dev/**. buil
 2. **projects search, filter & minimize (`public/data/projects.json`, `public/app.js`):** defaults to a minimized 3-card preview (`showing 3 of 22`) with a live search bar, a filter hamburger menu (sort by `featured`, `most recent`, `oldest`, or `a – z`, plus stack filter chips), and expand/minimize controls. the page only holds the first three cards, and the rest load from `projects.json` the first time they're needed.
 3. **smooth scroll & overlap experience timeline (`public/index.html`, `public/app.js`):** mouse wheel, keyboard, and nav scrolling glide to a soft stop on desktop, while trackpads and phones keep their own scrolling. page sizes are only measured when they change, and observers keep the nav tab and url hash in sync. renders the color-coded august 2021–present timeline with duration tooltips, which work themselves out from the `data-from` and `data-to` months on each bar, and includes right-aligned `view photos` buttons on each job card that open a vsco-style slideshow popup (showing `no photos` until images are added, then smooth transitions, captions, dots, `×` close, keyboard and swipe navigation).
 4. **photo & clip gallery (`public/media.json`, `scripts/optimize-images.mjs`):** loads small avif or webp thumbnails into a clickable lightbox with click-to-zoom and `Esc` close support, and only loads the full size photo once it's opened. shows youtube clips as plain thumbnails that only load the player in a popup after a click, and filters both with category pills. starts with three photos and a `show all` button once there are more, and phones get one big photo with the rest two in a row.
-5. **static java server (`server/ResumeServer.java`):** optional lightweight java `HttpServer` serving `public/` on port `8080` with gzip, etags, and an allowlist of file types. pass a folder like `dist` to serve that instead.
+5. **static java server (`server/ResumeServer.java`):** optional lightweight java `HttpServer` serving `public/` on `127.0.0.1:8080` with gzip, etags, and an allowlist of file types. pass a folder like `dist` to serve that instead.
 
 ## run locally
 
@@ -30,7 +30,7 @@ my personal resume and portfolio website hosted at **https://kerwin.dev/**. buil
   ```powershell
   powershell -ExecutionPolicy Bypass -File ./scripts/open-static.ps1
   ```
-- **run via local java static server (`http://localhost:8080`):**
+- **run via local java static server (`http://127.0.0.1:8080`):**
   ```powershell
   powershell -ExecutionPolicy Bypass -File ./scripts/run-local.ps1
   ```
@@ -68,7 +68,7 @@ originals never go in the repo. they stay in `media-src/` on my computer, which 
 
 the live site loads every photo and clip from a separate cloudflare pages project, `https://kerwin-photos.pages.dev/`. the address is set as `MEDIA_BASE_URL` in `.github/workflows/deploy-pages.yml`, and a github actions variable with the same name overrides it.
 
-- **adding or changing photos:** run `npm run images`, then upload the whole `public/assets/photos/` folder to that project as a new deployment. it replaces the old upload, so always include everything.
+- **adding or changing photos:** run `npm run images`, then upload the whole `public/assets/photos/` folder (including its `robots.txt` and `_headers`) to that project as a new deployment. it replaces the old upload, so always include everything.
 - **building without `MEDIA_BASE_URL`:** the site uses the copies in `public/assets/photos/`. job photos are ignored by git, so a build that doesn't have them leaves them out and those slideshows show `no photos`.
 
 anyone who can open the site can still see these photos. this only keeps them out of the repo.

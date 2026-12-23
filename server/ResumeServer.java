@@ -45,33 +45,48 @@ public class ResumeServer {
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
         Path siteDir = Paths.get(args.length > 0 ? args[0] : "public").toAbsolutePath().normalize();
 
-        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
         server.createContext("/", exchange -> handleRequest(exchange, siteDir));
         server.setExecutor(Executors.newFixedThreadPool(WORKER_THREADS));
 
-        System.out.println("Resume site running at http://localhost:" + port);
+        System.out.println("Resume site running at http://127.0.0.1:" + port);
         System.out.println("Serving files from " + siteDir);
         server.start();
     }
 
     private static void handleRequest(HttpExchange exchange, Path siteDir) throws IOException {
         try {
+            Headers headers = exchange.getResponseHeaders();
+            headers.set("X-Content-Type-Options", "nosniff");
+            headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+
             String method = exchange.getRequestMethod();
             if (!"GET".equals(method) && !"HEAD".equals(method)) {
-                exchange.getResponseHeaders().set("Allow", "GET, HEAD");
+                headers.set("Allow", "GET, HEAD");
                 sendText(exchange, 405, "Method Not Allowed");
                 return;
             }
 
             Path file = findFile(siteDir, exchange.getRequestURI().getPath());
             if (file == null) {
-                sendText(exchange, 404, "Not Found");
+                sendNotFound(exchange, siteDir);
                 return;
             }
             sendFile(exchange, file);
         } finally {
             exchange.close();
         }
+    }
+
+    private static void sendNotFound(HttpExchange exchange, Path siteDir) throws IOException {
+        Path page404 = findFile(siteDir, "/404.html");
+        if (page404 != null) {
+            exchange.getResponseHeaders().set("Content-Type", CONTENT_TYPES.get(".html"));
+            exchange.getResponseHeaders().set("Cache-Control", "no-cache");
+            sendBytes(exchange, 404, Files.readAllBytes(page404), "HEAD".equals(exchange.getRequestMethod()));
+            return;
+        }
+        sendText(exchange, 404, "Not Found");
     }
 
     // turn the url into a file we're willing to serve, or null
@@ -96,7 +111,18 @@ public class ResumeServer {
                 return null;
             }
         }
-        return CONTENT_TYPES.containsKey(extensionOf(file)) && Files.isRegularFile(file) ? file : null;
+        if (!CONTENT_TYPES.containsKey(extensionOf(file)) || !Files.isRegularFile(file)) {
+            return null;
+        }
+        // Reject symlinks pointing outside the site root.
+        try {
+            if (!file.toRealPath().startsWith(siteDir.toRealPath())) {
+                return null;
+            }
+        } catch (IOException e) {
+            return null;
+        }
+        return file;
     }
 
     private static void sendFile(HttpExchange exchange, Path file) throws IOException {
