@@ -27,6 +27,11 @@ const photoFiles = [
     'gsx250r-cat-2.jpg'
 ];
 
+// youtube clips i show in the gallery, one object per clip (only url and title are required)
+// example entry: { url: 'https://youtu.be/...', title: 'ace on ascent', category: 'gaming', meta: 'valorant · 2026' }
+// optional: aspect: '9/16' for vertical clips (shorts links are detected), thumb: 'assets/photos/...' for a custom cover
+const videoClips = [];
+
 // job proof photos for the "view photos" slideshow popup on each experience card
 // example entry: { src: 'assets/photos/jobs/bmw-1.jpg', caption: 'front desk morning shift', meta: 'vancouver · 2026' }
 const jobPhotos = window.jobPhotos = {
@@ -128,6 +133,75 @@ function renderPhotoAlbum() {
     photoFiles.forEach((fileName) => {
         photoAlbum.append(createAlbumItem(fileName));
     });
+}
+
+// turn a youtube timestamp like 90, 90s, or 1m30s into seconds
+function parseYouTubeStart(value) {
+    const match = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(value || '');
+    if (!match) {
+        return 0;
+    }
+    return Number(match[1] || 0) * 3600 + Number(match[2] || 0) * 60 + Number(match[3] || 0);
+}
+
+// pull the video id, start time, and shorts flag out of any youtube link format
+function parseYouTubeUrl(rawUrl) {
+    const text = String(rawUrl || '').trim();
+    let url;
+    try {
+        url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
+    } catch (_err) {
+        return null;
+    }
+
+    const host = url.hostname.toLowerCase().replace(/^(www|m|music)\./, '');
+    const parts = url.pathname.split('/').filter(Boolean);
+    let id = '';
+    let isShort = false;
+
+    if (host === 'youtu.be') {
+        id = parts[0];
+    } else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+        if (parts[0] === 'watch') {
+            id = url.searchParams.get('v');
+        } else if (['shorts', 'embed', 'live'].includes(parts[0])) {
+            id = parts[1];
+            isShort = parts[0] === 'shorts';
+        }
+    }
+
+    if (!/^[\w-]{11}$/.test(id || '')) {
+        return null;
+    }
+
+    const hashParams = new URLSearchParams(url.hash.slice(1));
+    const start = parseYouTubeStart(url.searchParams.get('t') || url.searchParams.get('start') || hashParams.get('t'));
+    return { id, start, isShort };
+}
+
+// clean up the clip config and skip links that aren't youtube videos
+function getValidClips() {
+    const clips = [];
+
+    videoClips.forEach((entry) => {
+        const video = parseYouTubeUrl(entry && entry.url);
+        if (!video) {
+            console.warn('skipped gallery clip with an unreadable youtube link:', entry);
+            return;
+        }
+
+        const aspect = String(entry.aspect || '').replace(/\s/g, '').replace(':', '/');
+        clips.push({
+            ...video,
+            title: entry.title || 'untitled clip',
+            category: String(entry.category || 'video').trim().toLowerCase(),
+            meta: entry.meta || '',
+            thumb: entry.thumb || '',
+            isVertical: aspect ? aspect === '9/16' : video.isShort
+        });
+    });
+
+    return clips;
 }
 
 // only fade in the hero image overlay if the optional photo exists
