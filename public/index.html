@@ -13,21 +13,6 @@
             var root = document.documentElement;
             root.classList.replace('no-js', 'js');
 
-            // switching back and forth quickly skips the fade, cutting it off halfway looks jumpy
-            window.addEventListener('pagereveal', function (event) {
-                if (!event.viewTransition) {
-                    return;
-                }
-                try {
-                    var last = Number(sessionStorage.getItem('kerwin_last_switch'));
-                    sessionStorage.setItem('kerwin_last_switch', Date.now());
-                    if (Date.now() - last < 700) {
-                        event.viewTransition.ready.catch(function () {});
-                        event.viewTransition.skipTransition();
-                    }
-                } catch (_err) {}
-            });
-
             // coming back from the contact page skips the title screen, a refresh still shows it
             var from = document.referrer ? new URL(document.referrer) : null;
             var fromContact = from && from.origin === location.origin && /\/contact(\.html)?$/.test(from.pathname);
@@ -38,17 +23,11 @@
                 return;
             }
             root.classList.add('skip-gate');
-            if (!('CSSViewTransitionRule' in window)) {
-                root.classList.add('page-fade');
-            }
         })();
     </script>
     <link rel="stylesheet" href="styles.css" />
+    <script src="copy.js" defer></script>
     <script src="app.js" defer></script>
-    <link rel="prefetch" href="contact.html" />
-    <script type="speculationrules">
-        { "prerender": [{ "where": { "selector_matches": "a[href='contact.html']" }, "eagerness": "moderate" }] }
-    </script>
 </head>
 <body>
     <div class="title-gate" id="title-gate" role="dialog" aria-modal="true" aria-label="Enter Kerwin Mok portfolio">

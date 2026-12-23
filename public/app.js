@@ -89,10 +89,13 @@ function setCurrentSection(sectionId) {
         return false;
     }
     currentSectionId = sectionId;
+    markCurrentTab(sectionId === 'about' ? 'about' : 'home');
+    return true;
+}
 
-    const activeNavKey = sectionId === 'about' ? 'about' : 'home';
+function markCurrentTab(navKey) {
     navLinks.forEach((link) => {
-        const isCurrent = link.getAttribute('data-nav') === activeNavKey;
+        const isCurrent = link.getAttribute('data-nav') === navKey;
         link.classList.toggle('is-current', isCurrent);
 
         if (isCurrent) {
@@ -101,7 +104,6 @@ function setCurrentSection(sectionId) {
             link.removeAttribute('aria-current');
         }
     });
-    return true;
 }
 
 // update the url hash without polluting browser back history
@@ -442,6 +444,9 @@ function watchCurrentSection() {
     let isAtPageEnd = false;
 
     function update() {
+        if (isContactOpen) {
+            return;
+        }
         const sectionId = isAtPageEnd ? sections[sections.length - 1].id : sectionAtLine;
         if (setCurrentSection(sectionId)) {
             // wait for scrolling to settle on a section before touching the url
@@ -765,6 +770,11 @@ projectMore.addEventListener('click', () => {
 
 // set once the wheel glide is on, phones and tablets keep their own scrolling
 let glideToSection = null;
+let stopGlide = () => {};
+
+function getSectionY(sectionEl) {
+    return Math.max(sectionEl.offsetTop - (parseFloat(getComputedStyle(sectionEl).scrollMarginTop) || 0), 0);
+}
 
 function scrollToSectionElement(sectionEl) {
     if (glideToSection) {
@@ -812,10 +822,6 @@ function enableScrollGlide() {
         return Math.min(Math.max(y, 0), maxScroll);
     }
 
-    function getSectionY(sectionEl) {
-        return sectionEl.offsetTop - (parseFloat(getComputedStyle(sectionEl).scrollMarginTop) || 0);
-    }
-
     // measure the page only when its size changes, so the frames below never have to
     function measurePage() {
         const wasGoingToEnd = targetY >= maxScroll;
@@ -830,12 +836,12 @@ function enableScrollGlide() {
         }
     }
 
-    function stopGlide() {
+    stopGlide = () => {
         cancelAnimationFrame(frameId);
         frameId = 0;
         speed = 0;
         targetSection = null;
-    }
+    };
 
     function drawFrame(now) {
         const seconds = lastFrameTime ? Math.min((now - lastFrameTime) / 1000, 0.05) : 1 / 60;
@@ -1201,17 +1207,130 @@ function initTitleGate() {
     titleGate.addEventListener('click', onGateClick);
 }
 
-// tabs that point at a section scroll there, the contact tab is a normal link
-navLinks.forEach((link) => {
-    const targetSection = link.hash && document.getElementById(link.hash.slice(1));
-    if (!targetSection) {
+// the contact page stays ready inside this one, so opening it only swaps what is showing
+const homeMain = document.querySelector('main');
+const homeTitle = document.title;
+const homeUrl = window.location.pathname + window.location.search;
+let contactParts = null;
+let contactTitle = '';
+let isContactOpen = false;
+
+async function loadContactPage() {
+    const response = await fetch('contact.html');
+    if (!response.ok) {
+        throw new Error(`contact.html answered ${response.status}`);
+    }
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const parts = [page.querySelector('main'), page.querySelector('.site-footer')];
+    parts.forEach((part) => {
+        part.hidden = true;
+    });
+    parts[1].querySelector('a').addEventListener('click', (event) => {
+        if (isPlainClick(event)) {
+            event.preventDefault();
+            goHome(sections[0]);
+        }
+    });
+    document.body.append(...parts);
+    contactTitle = page.title;
+    contactParts = parts;
+}
+
+// ctrl or shift clicks still open a new tab or window
+function isPlainClick(event) {
+    return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+}
+
+function swapPage(showContact, getScrollY) {
+    stopGlide();
+    clearTimeout(hashTimer);
+    isContactOpen = showContact;
+
+    // swap everything in one go without fades, so no trace of the other page is left behind
+    document.documentElement.classList.add('skip-gate');
+    topNav.classList.add('is-swapping');
+    homeMain.hidden = showContact;
+    contactParts.forEach((part) => {
+        part.hidden = !showContact;
+    });
+    document.body.classList.toggle('contact-page', showContact);
+    document.title = showContact ? contactTitle : homeTitle;
+    navLinks.forEach((link) => {
+        if (link.hash) {
+            link.setAttribute('href', showContact ? homeUrl + link.hash : link.hash);
+        }
+    });
+
+    window.scrollTo({ top: getScrollY(), behavior: 'instant' });
+    topNav.classList.toggle('is-scrolled', window.scrollY > 0);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        topNav.classList.remove('is-swapping');
+    }));
+}
+
+function showContactPage() {
+    swapPage(true, () => 0);
+    markCurrentTab('contact');
+}
+
+function showHomePage(sectionId, getScrollY) {
+    swapPage(false, getScrollY);
+    currentSectionId = '';
+    setCurrentSection(sectionId);
+}
+
+function openContact() {
+    // remember the spot for the back button, the browser's own guess can be a bit behind
+    history.scrollRestoration = 'manual';
+    history.replaceState({ homeY: window.scrollY, sectionId: currentSectionId }, '');
+    history.pushState(null, '', 'contact.html');
+    showContactPage();
+}
+
+function goHome(section) {
+    history.pushState(null, '', `${homeUrl}#${section.id}`);
+    history.scrollRestoration = 'auto';
+    showHomePage(section.id, () => getSectionY(section));
+}
+
+window.addEventListener('popstate', (event) => {
+    const isContactUrl = /\/contact(\.html)?$/.test(window.location.pathname);
+    if (isContactUrl === isContactOpen) {
         return;
     }
+    if (!contactParts) {
+        window.location.reload();
+    } else if (isContactUrl) {
+        showContactPage();
+    } else {
+        const { homeY = 0, sectionId = 'about' } = event.state || {};
+        showHomePage(sectionId, () => homeY);
+    }
+});
+
+navLinks.forEach((link) => {
+    const targetSection = link.hash && document.getElementById(link.hash.slice(1));
 
     link.addEventListener('click', (event) => {
+        // the contact link loads the real page if it gets clicked before mine is ready
+        if (!isPlainClick(event) || (!targetSection && !contactParts)) {
+            return;
+        }
         event.preventDefault();
+
+        if (!targetSection) {
+            if (!isContactOpen) {
+                openContact();
+            }
+            return;
+        }
+
         if (link.getAttribute('data-nav') === 'home') {
             minimizeProjectsIfUnfiltered();
+        }
+        if (isContactOpen) {
+            goHome(targetSection);
+            return;
         }
         scrollToSectionElement(targetSection);
         setCurrentSection(targetSection.id);
@@ -1589,11 +1708,14 @@ function whenIdle(callback) {
 
 whenIdle(async () => {
     updateWorkTotalTooltips();
+    loadContactPage().catch((err) => {
+        console.warn('could not get the contact page ready:', err);
+    });
     try {
         const media = await requestMedia();
         renderGallery(media);
         syncJobPhotoButtons(media.jobs);
-        if (initialSection && initialSection.id === 'gallery' && currentSectionId === 'gallery') {
+        if (initialSection && initialSection.id === 'gallery' && currentSectionId === 'gallery' && !isContactOpen) {
             // a link straight to the gallery was scrolled to before it had any height
             initialSection.scrollIntoView({ behavior: 'instant', block: 'start' });
         }
