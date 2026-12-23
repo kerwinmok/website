@@ -60,11 +60,6 @@ body {
     scroll-behavior: smooth;
 }
 
-html.has-smooth-scroll,
-html.has-smooth-scroll body {
-    scroll-behavior: auto;
-}
-
 body {
     font-family: var(--sans);
     color: var(--ink);
@@ -395,6 +390,13 @@ html.skip-gate .title-gate {
     top: 0;
     width: 1px;
     height: 12px;
+    pointer-events: none;
+}
+
+.page-end {
+    display: block;
+    height: 2px;
+    margin-top: -2px;
     pointer-events: none;
 }
 

@@ -65,13 +65,19 @@ const jobPhotos = window.jobPhotos = {
     ]
 };
 
+let currentSectionId = '';
+let hashTimer = 0;
+
 // highlight whichever top-right nav tab matches the current section
 function setCurrentSection(sectionId) {
-    const activeNavKey = sectionId === 'about' ? 'about' : 'home';
+    if (sectionId === currentSectionId) {
+        return false;
+    }
+    currentSectionId = sectionId;
 
+    const activeNavKey = sectionId === 'about' ? 'about' : 'home';
     navLinks.forEach((link) => {
-        const navKey = link.getAttribute('data-nav');
-        const isCurrent = navKey === activeNavKey;
+        const isCurrent = link.getAttribute('data-nav') === activeNavKey;
         link.classList.toggle('is-current', isCurrent);
 
         if (isCurrent) {
@@ -80,25 +86,17 @@ function setCurrentSection(sectionId) {
             link.removeAttribute('aria-current');
         }
     });
-}
-
-function updateHeaderScrollState() {
-    if (!topNav) {
-        return;
-    }
-
-    topNav.classList.toggle('is-scrolled', window.scrollY > 12);
+    return true;
 }
 
 // update the url hash without polluting browser back history
 function syncUrlHash(sectionId) {
+    clearTimeout(hashTimer);
     const nextHash = `#${sectionId}`;
 
-    if (window.location.hash === nextHash) {
-        return;
+    if (window.location.hash !== nextHash) {
+        history.replaceState(null, '', nextHash);
     }
-
-    history.replaceState(null, '', nextHash);
 }
 
 // build a clickable card for one gallery photo
@@ -439,49 +437,45 @@ function loadHeroImageIfPresent() {
     heroImage.src = 'assets/photos/AboutMe.jpg';
 }
 
-// find the section under the upper viewport marker, or the last one at the page bottom
-function updateCurrentSectionByScroll() {
-    if (!sections.length) {
-        return;
-    }
+// follow the scroll position with observers so scrolling never runs any of my code per frame
+function watchCurrentSection() {
+    let sectionAtLine = currentSectionId;
+    let isAtPageEnd = false;
 
-    const markerY = window.innerHeight * 0.38;
-    const isAtBottom = window.scrollY > 0
-        && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-    let closestSection = sections[0];
-    let closestDistance = Number.POSITIVE_INFINITY;
-
-    sections.forEach((section) => {
-        const rect = section.getBoundingClientRect();
-        const distance = Math.max(rect.top - markerY, markerY - rect.bottom, 0);
-
-        if (distance < closestDistance) {
-            closestDistance = distance;
-            closestSection = section;
+    function update() {
+        const sectionId = isAtPageEnd ? sections[sections.length - 1].id : sectionAtLine;
+        if (setCurrentSection(sectionId)) {
+            // wait for scrolling to settle on a section before touching the url
+            clearTimeout(hashTimer);
+            hashTimer = setTimeout(() => syncUrlHash(sectionId), 200);
         }
-    });
-
-    if (isAtBottom) {
-        closestSection = sections[sections.length - 1];
     }
 
-    setCurrentSection(closestSection.id);
-    syncUrlHash(closestSection.id);
-}
+    // the current section is the one crossing a line 38% down the screen
+    const lineObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                sectionAtLine = entry.target.id;
+            }
+        });
+        update();
+    }, { rootMargin: '-38% 0px -62% 0px' });
+    sections.forEach((section) => lineObserver.observe(section));
 
-let isTicking = false;
-
-// throttle nav highlight updates to animation frames while scrolling
-function requestSectionUpdate() {
-    if (isTicking) {
-        return;
-    }
-
-    isTicking = true;
-    requestAnimationFrame(() => {
-        updateCurrentSectionByScroll();
-        isTicking = false;
+    // small markers at both ends of the page, for the nav background and a short last section
+    const pageTop = document.getElementById('page-top');
+    const edgeObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.target === pageTop) {
+                topNav.classList.toggle('is-scrolled', !entry.isIntersecting);
+            } else {
+                isAtPageEnd = entry.isIntersecting;
+                update();
+            }
+        });
     });
+    edgeObserver.observe(pageTop);
+    edgeObserver.observe(document.getElementById('page-end'));
 }
 
 // project search, filter hamburger menu, sorting, and minimize/expand state
@@ -767,277 +761,8 @@ if (projectMore) {
     });
 }
 
-let smoothScrollToY = null;
-
-// scroll smoothly to any section using my custom momentum loop when active
 function scrollToSectionElement(sectionEl) {
-    if (!sectionEl) {
-        return;
-    }
-
-    if (smoothScrollToY) {
-        let scrollMargin = 0;
-
-        if (sectionEl.id !== 'about') {
-            if (typeof window.getComputedStyle === 'function') {
-                const computedStyle = window.getComputedStyle(sectionEl);
-                const parsedMargin = parseFloat(computedStyle.scrollMarginTop);
-                if (!Number.isNaN(parsedMargin)) {
-                    scrollMargin = parsedMargin;
-                } else {
-                    scrollMargin = 83;
-                }
-            } else {
-                scrollMargin = 83;
-            }
-        }
-
-        const nextY = window.scrollY + sectionEl.getBoundingClientRect().top - scrollMargin;
-        smoothScrollToY(nextY);
-        return;
-    }
-
     sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-// smooth wheel and keyboard scroll with momentum coasting for desktop browsers
-function enableFloatyWheelScroll() {
-    const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
-
-    if (!hasFinePointer) {
-        return;
-    }
-
-    // turn off native css smooth scroll so each animation frame doesn't restart a transition
-    document.documentElement.classList.add('has-smooth-scroll');
-
-    let targetY = window.scrollY;
-    let currentY = window.scrollY;
-    let velocityY = 0;
-    let lastWheelTime = 0;
-    let lastFrameTime = 0;
-    let animationId = 0;
-
-    // keep wheel scrolling smooth with minimal extra glide
-    const baseEasing = 0.18;
-    const velocityFriction = 0.72;
-    const wheelIntensity = 0.95;
-    const velocityImpulse = 0.06;
-    const maxVelocity = 45;
-    const stopThreshold = 0.25;
-
-    // convert line/page wheel units into pixels and cap huge trackpad spikes
-    function normalizeWheelDelta(event) {
-        let delta = event.deltaY;
-
-        if (event.deltaMode === 1) {
-            delta *= 40;
-        } else if (event.deltaMode === 2) {
-            delta *= window.innerHeight * 0.85;
-        }
-
-        return Math.min(Math.max(delta, -240), 240);
-    }
-
-    function getMaxScroll() {
-        return Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
-    }
-
-    function clampTarget(nextValue) {
-        return Math.min(Math.max(nextValue, 0), getMaxScroll());
-    }
-
-    function animateScroll(now) {
-        if (!lastFrameTime) {
-            lastFrameTime = now;
-        }
-
-        // keep the same glide feel on 60hz and 120hz+ displays
-        const elapsed = Math.min(Math.max((now - lastFrameTime) / 16.667, 0.25), 3.0);
-        lastFrameTime = now;
-
-        // bleed remaining wheel velocity into the target so stopping slows down naturally
-        if (Math.abs(velocityY) > stopThreshold) {
-            const maxScroll = getMaxScroll();
-            const nextTarget = clampTarget(targetY + velocityY * elapsed);
-
-            if ((nextTarget <= 0 && velocityY < 0) || (nextTarget >= maxScroll && velocityY > 0)) {
-                velocityY *= 0.4;
-            }
-
-            targetY = nextTarget;
-            velocityY *= Math.pow(velocityFriction, elapsed);
-        }
-
-        const easeStep = 1 - Math.pow(1 - baseEasing, elapsed);
-        currentY += (targetY - currentY) * easeStep;
-
-        if (Math.abs(targetY - currentY) <= stopThreshold && Math.abs(velocityY) <= stopThreshold) {
-            currentY = targetY;
-            velocityY = 0;
-        }
-
-        window.scrollTo(0, currentY);
-
-        if (currentY !== targetY || Math.abs(velocityY) > stopThreshold) {
-            animationId = requestAnimationFrame(animateScroll);
-            return;
-        }
-
-        velocityY = 0;
-        lastFrameTime = 0;
-        animationId = 0;
-    }
-
-    smoothScrollToY = (nextY) => {
-        if (!animationId) {
-            currentY = window.scrollY;
-        }
-        velocityY = 0;
-        targetY = clampTarget(nextY);
-
-        if (targetY !== currentY && !animationId) {
-            lastFrameTime = performance.now();
-            animationId = requestAnimationFrame(animateScroll);
-        }
-    };
-
-    window.addEventListener(
-        'wheel',
-        (event) => {
-            if (event.ctrlKey) {
-                return;
-            }
-
-            if ((photoLightbox && !photoLightbox.hidden) || (videoLightbox && !videoLightbox.hidden) || (jobSlideshow && !jobSlideshow.hidden) || (titleGate && !titleGate.hidden)) {
-                return;
-            }
-
-            event.preventDefault();
-            const delta = normalizeWheelDelta(event);
-            if (delta === 0) {
-                return;
-            }
-
-            const now = performance.now();
-
-            // drop old coasting velocity right away if i reverse direction
-            if ((delta > 0 && targetY < currentY - 2) || (delta < 0 && targetY > currentY + 2)) {
-                targetY = currentY;
-                velocityY = 0;
-            }
-
-            const wheelGap = now - lastWheelTime;
-            lastWheelTime = now;
-
-            let boost = 1.0;
-            if (wheelGap > 0 && wheelGap < 140) {
-                boost = 1.08;
-            }
-
-            targetY = clampTarget(targetY + delta * wheelIntensity * boost);
-            velocityY = Math.min(Math.max(velocityY + delta * velocityImpulse * boost, -maxVelocity), maxVelocity);
-
-            if (!animationId) {
-                lastFrameTime = now;
-                animationId = requestAnimationFrame(animateScroll);
-            }
-        },
-        { passive: false }
-    );
-
-    // route keyboard scrolling through the same glide loop
-    window.addEventListener('keydown', (event) => {
-        if (event.altKey || event.ctrlKey || event.metaKey) {
-            return;
-        }
-
-        if ((photoLightbox && !photoLightbox.hidden) || (videoLightbox && !videoLightbox.hidden) || (jobSlideshow && !jobSlideshow.hidden) || (titleGate && !titleGate.hidden)) {
-            return;
-        }
-
-        let activeTag = '';
-        if (document.activeElement && document.activeElement.tagName) {
-            activeTag = document.activeElement.tagName.toLowerCase();
-        }
-
-        if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select' || (document.activeElement && document.activeElement.isContentEditable)) {
-            return;
-        }
-
-        if (event.key === 'Home') {
-            event.preventDefault();
-            smoothScrollToY(0);
-            return;
-        }
-
-        if (event.key === 'End') {
-            event.preventDefault();
-            smoothScrollToY(getMaxScroll());
-            return;
-        }
-
-        let keyDelta = 0;
-        if (event.key === 'ArrowDown') {
-            keyDelta = 95;
-        } else if (event.key === 'ArrowUp') {
-            keyDelta = -95;
-        } else if (event.key === 'PageDown') {
-            keyDelta = window.innerHeight * 0.85;
-        } else if (event.key === 'PageUp') {
-            keyDelta = -window.innerHeight * 0.85;
-        } else if (event.key === ' ') {
-            if (activeTag === 'button' || activeTag === 'a') {
-                return;
-            }
-            if (event.shiftKey) {
-                keyDelta = -window.innerHeight * 0.85;
-            } else {
-                keyDelta = window.innerHeight * 0.85;
-            }
-        } else {
-            return;
-        }
-
-        event.preventDefault();
-        if ((keyDelta > 0 && targetY < currentY - 2) || (keyDelta < 0 && targetY > currentY + 2)) {
-            targetY = currentY;
-            velocityY = 0;
-        }
-
-        targetY = clampTarget(targetY + keyDelta);
-        velocityY = Math.min(Math.max(velocityY + keyDelta * 0.05, -maxVelocity), maxVelocity);
-
-        if (!animationId) {
-            lastFrameTime = performance.now();
-            animationId = requestAnimationFrame(animateScroll);
-        }
-    });
-
-    window.addEventListener(
-        'scroll',
-        () => {
-            if (!animationId) {
-                currentY = window.scrollY;
-                targetY = currentY;
-                velocityY = 0;
-            }
-        },
-        { passive: true }
-    );
-}
-
-function markVisibleReveals(extraEl) {
-    if (extraEl && extraEl.classList.contains('reveal')) {
-        extraEl.classList.add('is-visible');
-    }
-    const viewH = window.innerHeight || document.documentElement.clientHeight || 0;
-    revealItems.forEach((item) => {
-        const rect = item.getBoundingClientRect();
-        if (rect.top < viewH && rect.bottom > 0) {
-            item.classList.add('is-visible');
-        }
-    });
 }
 
 // opening the site once with ?motion=full keeps the full cut in this browser, ?motion=auto undoes it
@@ -1279,7 +1004,8 @@ navLinks.forEach((link) => {
 const revealObserver = new IntersectionObserver(
     (entries, observer) => {
         entries.forEach((entry) => {
-            if (entry.isIntersecting) {
+            // the first call reports every section, so one already peeking in shows right away
+            if (entry.boundingClientRect.top < window.innerHeight && entry.boundingClientRect.bottom > 0) {
                 entry.target.classList.add('is-visible');
                 observer.unobserve(entry.target);
             }
@@ -1290,37 +1016,15 @@ const revealObserver = new IntersectionObserver(
         rootMargin: '0px 0px -12% 0px'
     }
 );
+revealItems.forEach((item) => revealObserver.observe(item));
 
-if ('IntersectionObserver' in window) {
-    revealItems.forEach((item) => revealObserver.observe(item));
-} else {
-    revealItems.forEach((item) => item.classList.add('is-visible'));
-}
-
-window.addEventListener('scroll', () => {
-    updateHeaderScrollState();
-    requestSectionUpdate();
-}, { passive: true });
-window.addEventListener('resize', () => {
-    requestSectionUpdate();
-    updateProjectList();
-});
-enableFloatyWheelScroll();
-
-// highlight whatever section the initial url hash points to
-let initialSectionId = (window.location.hash || '').replace('#', '');
+// start on whatever section the url hash points to
+let initialSectionId = window.location.hash.slice(1);
 if (initialSectionId === 'photos') {
     // old links from before the photos section became the gallery
     initialSectionId = 'gallery';
 }
-const hasInitialSection = sections.some((section) => section.id === initialSectionId);
-
-if (hasInitialSection) {
-    setCurrentSection(initialSectionId);
-} else {
-    setCurrentSection('about');
-}
-updateHeaderScrollState();
+const initialSection = sections.find((section) => section.id === initialSectionId);
 
 if (lightboxClose) {
     lightboxClose.addEventListener('click', () => {
@@ -1714,18 +1418,10 @@ updateProjectList();
 updateWorkTotalTooltips();
 syncJobPhotoButtons();
 
-if (hasInitialSection && initialSectionId !== 'about') {
-    const initialTarget = document.getElementById(initialSectionId);
-    if (initialTarget) {
-        setCurrentSection(initialSectionId);
-        initialTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
-        markVisibleReveals(initialTarget);
-        setCurrentSection(initialSectionId);
-        updateHeaderScrollState();
-    }
-} else {
-    markVisibleReveals(null);
-    updateCurrentSectionByScroll();
+setCurrentSection(initialSection ? initialSection.id : 'about');
+if (initialSection && initialSection.id !== 'about') {
+    initialSection.scrollIntoView({ behavior: 'instant', block: 'start' });
+    initialSection.classList.add('is-visible');
 }
-
+watchCurrentSection();
 initTitleGate();
