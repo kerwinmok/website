@@ -1767,41 +1767,13 @@ window.addEventListener('keydown', (event) => {
     }
 });
 
-// format years and months old between two dates
-function formatAgeInYearsAndMonths(birthDate, targetDate) {
-    let years = targetDate.getFullYear() - birthDate.getFullYear();
-    let months = targetDate.getMonth() - birthDate.getMonth();
+// show how long i've been working since my first job on the "present" end of the timeline
+function updateWorkTotalTooltips() {
+    const now = new Date();
+    const months = (now.getFullYear() - 2021) * 12 + now.getMonth() - 7;
 
-    if (targetDate.getDate() < birthDate.getDate()) {
-        months -= 1;
-    }
-
-    if (months < 0) {
-        years -= 1;
-        months += 12;
-    }
-
-    return `${years} yrs ${months} mos old`;
-}
-
-// update my age tooltips on the timeline endpoints
-function updateTimelineAgeTooltips() {
-    const birthDate = new Date(2006, 11, 21);
-    const startWorkDate = new Date(2021, 7, 30);
-    const nowDate = new Date();
-
-    const startAgeText = formatAgeInYearsAndMonths(birthDate, startWorkDate);
-    const currentAgeText = formatAgeInYearsAndMonths(birthDate, nowDate);
-
-    const startTips = Array.from(document.querySelectorAll('[data-age-start]'));
-    const nowTips = Array.from(document.querySelectorAll('[data-age-now]'));
-
-    startTips.forEach((tip) => {
-        tip.textContent = startAgeText;
-    });
-
-    nowTips.forEach((tip) => {
-        tip.textContent = currentAgeText;
+    document.querySelectorAll('[data-work-total]').forEach((tip) => {
+        tip.textContent = `${Math.floor(months / 12)} yrs ${months % 12} mos since then`;
     });
 }
 
@@ -1809,7 +1781,7 @@ renderPhotoAlbum();
 renderClips();
 loadHeroImageIfPresent();
 updateProjectList();
-updateTimelineAgeTooltips();
+updateWorkTotalTooltips();
 syncJobPhotoButtons();
 
 if (hasInitialSection && initialSectionId !== 'about') {
