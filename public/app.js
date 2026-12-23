@@ -1039,6 +1039,43 @@ function wantsFullMotion() {
     }
 }
 
+// keep the part of a convex shape on the side of a line the normal points to
+function clipShape(points, lineX, lineY, normalX, normalY) {
+    const kept = [];
+    points.forEach((from, i) => {
+        const to = points[(i + 1) % points.length];
+        const fromSide = (from.x - lineX) * normalX + (from.y - lineY) * normalY;
+        const toSide = (to.x - lineX) * normalX + (to.y - lineY) * normalY;
+        if (fromSide >= 0) {
+            kept.push(from);
+        }
+        if (fromSide * toSide < 0) {
+            const along = fromSide / (fromSide - toSide);
+            kept.push({
+                x: from.x + (to.x - from.x) * along,
+                y: from.y + (to.y - from.y) * along,
+                // the side leaving this corner runs along a slash, so it gets an ink line
+                isCut: fromSide > 0 || from.isCut
+            });
+        }
+    });
+    return kept;
+}
+
+function shapeArea(points) {
+    return Math.abs(points.reduce((sum, a, i) => {
+        const b = points[(i + 1) % points.length];
+        return sum + a.x * b.y - b.x * a.y;
+    }, 0)) / 2;
+}
+
+function turnPoint(x, y, angle) {
+    return {
+        x: x * Math.cos(angle) - y * Math.sin(angle),
+        y: x * Math.sin(angle) + y * Math.cos(angle)
+    };
+}
+
 // slash the title screen in two at a random angle, flash, then slide the halves apart
 function playGateCut(onReveal, onDone, withFlashes) {
     const total = 860;
