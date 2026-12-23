@@ -1354,6 +1354,24 @@
             box-shadow: 0 6px 18px rgba(18, 20, 22, 0.07), 0 1px 3px rgba(18, 20, 22, 0.04);
         }
 
+        .gallery-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.7rem 1.5rem;
+            margin-bottom: 0.95rem;
+        }
+
+        .content-section .gallery-header h2 {
+            margin-bottom: 0;
+        }
+
+        .gallery-body {
+            display: grid;
+            gap: 0.85rem;
+        }
+
         .photo-lightbox {
             position: fixed;
             inset: 0;
@@ -2151,9 +2169,13 @@
             </ul>
         </section>
 
-        <section id="photos" class="section content-section reveal">
-            <h2>photos</h2>
-            <div id="photo-album" class="album-grid"></div>
+        <section id="gallery" class="section content-section reveal">
+            <div class="gallery-header">
+                <h2>gallery</h2>
+            </div>
+            <div class="gallery-body">
+                <div id="photo-album" class="album-grid"></div>
+            </div>
         </section>
     </main>
 

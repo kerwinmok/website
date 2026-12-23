@@ -951,7 +951,11 @@ window.addEventListener('resize', () => {
 enableFloatyWheelScroll();
 
 // highlight whatever section the initial url hash points to
-const initialSectionId = (window.location.hash || '').replace('#', '');
+let initialSectionId = (window.location.hash || '').replace('#', '');
+if (initialSectionId === 'photos') {
+    // old links from before the photos section became the gallery
+    initialSectionId = 'gallery';
+}
 const hasInitialSection = sections.some((section) => section.id === initialSectionId);
 
 if (hasInitialSection) {
