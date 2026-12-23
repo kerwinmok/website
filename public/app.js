@@ -1747,13 +1747,37 @@ window.addEventListener('keydown', (event) => {
     }
 });
 
-// show how long i've been working since my first job on the "present" end of the timeline
-function updateWorkTotalTooltips() {
-    const now = new Date();
-    const months = (now.getFullYear() - 2021) * 12 + now.getMonth() - 7;
+// stretch the work timeline to this month, a bar without data-to is a job i still have
+function updateWorkTimeline() {
+    const toMonths = (text) => {
+        const [year, month] = text.split('-').map(Number);
+        return year * 12 + month - 1;
+    };
+    const today = new Date();
+    const thisMonth = today.getFullYear() * 12 + today.getMonth();
+    const firstMonth = Math.min(...Array.from(document.querySelectorAll('.work-bar'), (bar) => toMonths(bar.dataset.from)));
+    const percent = (months) => `${months / (thisMonth - firstMonth) * 100}%`;
 
+    document.querySelectorAll('.work-track').forEach((track) => {
+        const jobs = Array.from(track.querySelectorAll('.work-bar'), (bar) => {
+            const from = toMonths(bar.dataset.from);
+            const to = bar.dataset.to ? toMonths(bar.dataset.to) : thisMonth;
+            return { bar, from, length: to - from };
+        });
+        const total = jobs.reduce((sum, job) => sum + job.length, 0);
+
+        jobs.forEach(({ bar, from, length }) => {
+            bar.style.left = percent(from - firstMonth);
+            bar.style.width = percent(length);
+            bar.querySelector('.work-tip').textContent = jobs.length > 1
+                ? `${length} mos (${total} mos total)`
+                : `${total} mos total`;
+        });
+    });
+
+    const sinceFirst = thisMonth - firstMonth;
     document.querySelectorAll('[data-work-total]').forEach((tip) => {
-        tip.textContent = `${Math.floor(months / 12)} yrs ${months % 12} mos since then`;
+        tip.textContent = `${Math.floor(sinceFirst / 12)} yrs ${sinceFirst % 12} mos since then`;
     });
 }
 
@@ -1766,7 +1790,7 @@ function whenIdle(callback) {
 }
 
 whenIdle(async () => {
-    updateWorkTotalTooltips();
+    updateWorkTimeline();
     loadContactPage().catch((err) => {
         console.warn('could not get the contact page ready:', err);
     });
