@@ -19,7 +19,7 @@ import java.util.zip.GZIPOutputStream;
 public class ResumeServer {
     // doubles as the allowlist, anything not in here (like .tex or .pdf) is a 404
     private static final Map<String, String> CONTENT_TYPES = new HashMap<>();
-    private static final Set<String> COMPRESSED = Set.of(".html", ".css", ".js", ".json", ".svg", ".txt");
+    private static final Set<String> COMPRESSED = Set.of(".html", ".css", ".js", ".json", ".svg", ".txt", ".xml");
     private static final int WORKER_THREADS = 4;
 
     static {
@@ -33,6 +33,7 @@ public class ResumeServer {
         CONTENT_TYPES.put(".webp", "image/webp");
         CONTENT_TYPES.put(".avif", "image/avif");
         CONTENT_TYPES.put(".svg", "image/svg+xml");
+        CONTENT_TYPES.put(".xml", "application/xml; charset=utf-8");
         CONTENT_TYPES.put(".mp4", "video/mp4");
         CONTENT_TYPES.put(".woff2", "font/woff2");
         CONTENT_TYPES.put(".txt", "text/plain; charset=utf-8");

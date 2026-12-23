@@ -2,3 +2,5 @@ User-agent: *
 Disallow: /assets/photos/
 Disallow: /api/
 Disallow: /*.pdf$
+
+Sitemap: https://kerwin.dev/sitemap.xml
