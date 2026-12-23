@@ -1241,19 +1241,37 @@ function isPlainClick(event) {
     return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
 }
 
-function swapPage(showContact, getScrollY) {
+let pageFade = null;
+let pendingSwap = null;
+
+function fadePage(parts, from, to, duration) {
+    const fades = parts.map((part) => part.animate({ opacity: [from, to] }, { duration, easing: 'ease-out', fill: 'both' }));
+    return {
+        done: Promise.all(fades.map((fade) => fade.finished)),
+        cancel: () => fades.forEach((fade) => fade.cancel())
+    };
+}
+
+// jump to the end of a fade that is still going
+function finishSwap() {
+    const swap = pendingSwap;
+    const wasFading = pageFade !== null;
+    pendingSwap = null;
+    if (pageFade) {
+        pageFade.cancel();
+        pageFade = null;
+    }
+    if (swap) {
+        swap();
+    }
+    return wasFading;
+}
+
+// fade one page all the way out before the other fades in, so there is never a trace of both
+async function swapPage(showContact, getScrollY, withFade) {
     stopGlide();
     clearTimeout(hashTimer);
     isContactOpen = showContact;
-
-    // swap everything in one go without fades, so no trace of the other page is left behind
-    document.documentElement.classList.add('skip-gate');
-    topNav.classList.add('is-swapping');
-    homeMain.hidden = showContact;
-    contactParts.forEach((part) => {
-        part.hidden = !showContact;
-    });
-    document.body.classList.toggle('contact-page', showContact);
     document.title = showContact ? contactTitle : homeTitle;
     navLinks.forEach((link) => {
         if (link.hash) {
@@ -1261,36 +1279,73 @@ function swapPage(showContact, getScrollY) {
         }
     });
 
-    window.scrollTo({ top: getScrollY(), behavior: 'instant' });
-    topNav.classList.toggle('is-scrolled', window.scrollY > 0);
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-        topNav.classList.remove('is-swapping');
-    }));
+    const oldParts = showContact ? [homeMain] : contactParts;
+    const newParts = showContact ? contactParts : [homeMain];
+    const swap = () => {
+        document.documentElement.classList.add('skip-gate');
+        oldParts.forEach((part) => {
+            part.hidden = true;
+        });
+        newParts.forEach((part) => {
+            part.hidden = false;
+        });
+        document.body.classList.toggle('contact-page', showContact);
+        window.scrollTo({ top: getScrollY(), behavior: 'instant' });
+        topNav.classList.toggle('is-scrolled', window.scrollY > 0);
+    };
+    if (!withFade) {
+        swap();
+        return;
+    }
+
+    try {
+        const fadeOut = fadePage(oldParts, 1, 0, 100);
+        pageFade = fadeOut;
+        pendingSwap = swap;
+        await fadeOut.done;
+
+        pendingSwap = null;
+        swap();
+        const fadeIn = fadePage(newParts, 0, 1, 180);
+        fadeOut.cancel();
+        pageFade = fadeIn;
+        await fadeIn.done;
+
+        fadeIn.cancel();
+        pageFade = null;
+    } catch (err) {
+        // another click cut it short and finishSwap already cleaned up
+        if (err.name !== 'AbortError') {
+            throw err;
+        }
+    }
 }
 
-function showContactPage() {
-    swapPage(true, () => 0);
+function showContactPage(withFade) {
+    swapPage(true, () => 0, withFade);
     markCurrentTab('contact');
 }
 
-function showHomePage(sectionId, getScrollY) {
-    swapPage(false, getScrollY);
+function showHomePage(sectionId, getScrollY, withFade) {
+    swapPage(false, getScrollY, withFade);
     currentSectionId = '';
     setCurrentSection(sectionId);
 }
 
 function openContact() {
+    const withFade = !finishSwap();
     // remember the spot for the back button, the browser's own guess can be a bit behind
     history.scrollRestoration = 'manual';
     history.replaceState({ homeY: window.scrollY, sectionId: currentSectionId }, '');
     history.pushState(null, '', 'contact.html');
-    showContactPage();
+    showContactPage(withFade);
 }
 
 function goHome(section) {
+    const withFade = !finishSwap();
     history.pushState(null, '', `${homeUrl}#${section.id}`);
     history.scrollRestoration = 'auto';
-    showHomePage(section.id, () => getSectionY(section));
+    showHomePage(section.id, () => getSectionY(section), withFade);
 }
 
 window.addEventListener('popstate', (event) => {
@@ -1300,11 +1355,14 @@ window.addEventListener('popstate', (event) => {
     }
     if (!contactParts) {
         window.location.reload();
-    } else if (isContactUrl) {
-        showContactPage();
+        return;
+    }
+    const withFade = !finishSwap();
+    if (isContactUrl) {
+        showContactPage(withFade);
     } else {
         const { homeY = 0, sectionId = 'about' } = event.state || {};
-        showHomePage(sectionId, () => homeY);
+        showHomePage(sectionId, () => homeY, withFade);
     }
 });
 
@@ -1332,6 +1390,7 @@ navLinks.forEach((link) => {
             goHome(targetSection);
             return;
         }
+        finishSwap();
         scrollToSectionElement(targetSection);
         setCurrentSection(targetSection.id);
         syncUrlHash(targetSection.id);

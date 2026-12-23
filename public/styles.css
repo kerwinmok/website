@@ -174,14 +174,6 @@ html.skip-gate .title-gate {
     display: none;
 }
 
-/* no sliding underline or background fade while one page replaces the other */
-.top-nav.is-swapping,
-.top-nav.is-swapping a,
-.top-nav.is-swapping a::before,
-.top-nav.is-swapping a::after {
-    transition: none;
-}
-
 .gate-center {
     display: flex;
     flex-direction: column;
@@ -374,9 +366,9 @@ html.skip-gate .title-gate {
     }
 }
 
-/* contact is too short to scroll, so leave room for the scrollbar or the menu jumps sideways */
+/* contact is too short to scroll, so keep an empty scrollbar or the menu jumps sideways */
 html:has(> .contact-page) {
-    scrollbar-gutter: stable;
+    overflow-y: scroll;
 }
 
 /* invisible marker, the nav gets its background once this scrolls away */
