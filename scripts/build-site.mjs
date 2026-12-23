@@ -57,6 +57,12 @@ function dropMissingMedia(media) {
 
 async function buildMedia() {
     const media = JSON.parse(await readPublic('media.json'));
+    const photos = [media.hero, ...media.gallery, ...Object.values(media.jobs).flat()].filter((entry) => entry && !entry.video);
+    const unsized = photos.filter((photo) => !photo.widths);
+    if (unsized.length > 0) {
+        throw new Error(`run "npm run images" first, no sizes for ${unsized.map((photo) => photo.name).join(', ')}`);
+    }
+
     if (mediaBaseUrl) {
         media.baseUrl = mediaBaseUrl;
     } else {
