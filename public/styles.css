@@ -122,19 +122,18 @@ h2 {
     padding: 2rem;
     background: radial-gradient(circle at 50% 42%, rgba(235, 227, 213, 0.72), rgba(245, 245, 239, 0.96) 52%), var(--bg);
     cursor: pointer;
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 540ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 540ms;
+    transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
     user-select: none;
 }
 
-.title-gate.is-done {
-    opacity: 0;
-    visibility: hidden;
+.title-gate.is-open {
     pointer-events: none;
 }
 
-.title-gate[hidden],
+.title-gate.is-exiting {
+    opacity: 0;
+}
+
 html.no-js .title-gate,
 html.skip-gate .title-gate {
     display: none;
@@ -146,11 +145,10 @@ html.skip-gate .title-gate {
     align-items: center;
     gap: 1.5rem;
     text-align: center;
-    transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .title-gate.is-exiting .gate-center {
-    opacity: 0;
     transform: translateY(-10px) scale(1.025);
 }
 
@@ -207,11 +205,6 @@ html.skip-gate .title-gate {
     color: var(--muted);
     opacity: 0.55;
     white-space: nowrap;
-    transition: opacity 320ms ease;
-}
-
-.title-gate.is-exiting .gate-foot {
-    opacity: 0;
 }
 
 /* the cut that opens the title screen */
@@ -338,33 +331,35 @@ html.skip-gate .title-gate {
     }
 }
 
-.page-veil {
-    position: fixed;
-    inset: 0;
-    z-index: 80;
-    background: radial-gradient(circle at 18% 0%, rgba(235, 227, 213, 0.65), transparent 44%), var(--bg);
-    opacity: 0;
-    visibility: hidden;
+/* native crossfade between the two pages, nothing waits on javascript */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 140ms;
+}
+
+/* short fade for browsers that can't do page view transitions yet */
+.page-fade main,
+.page-fade .site-footer {
+    animation: pageFade 140ms ease-out;
+}
+
+@keyframes pageFade {
+    from {
+        opacity: 0;
+    }
+}
+
+/* invisible marker, the nav gets its background once this scrolls away */
+.page-top {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 12px;
     pointer-events: none;
-    transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 560ms;
-}
-
-html.no-js .page-veil {
-    display: none;
-}
-
-html.skip-gate.is-entering .page-veil {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition: none;
-}
-
-body.is-leaving .page-veil {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 0ms;
 }
 
 .hero-copy {
@@ -383,19 +378,6 @@ html.js.is-entering .content-section {
     opacity: 0;
     transform: translateY(16px);
     transition: none;
-}
-
-html.js body.is-leaving .hero-copy,
-html.js body.is-leaving .content-section.reveal,
-html.js body.is-leaving .content-section {
-    opacity: 0;
-    transform: translateY(-10px);
-    transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html.js body.is-leaving .top-nav {
-    opacity: 0;
-    transition: opacity 320ms ease;
 }
 
 .section {
@@ -1690,6 +1672,173 @@ body.has-hero-image .hero-copy p {
     transform: scale(1.03);
 }
 
+/* contact page */
+.contact-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+}
+
+.contact-main {
+    flex: 1;
+    width: min(680px, 92vw);
+    margin-inline: auto;
+    padding: clamp(6.4rem, 12vw, 8.8rem) 0 clamp(3.2rem, 6vw, 4.5rem);
+}
+
+.contact-main h1 {
+    font-family: "Instrument Serif", serif;
+    font-weight: 400;
+    font-size: clamp(2.8rem, 6.6vw, 4.8rem);
+    line-height: 1.08;
+    letter-spacing: 0.012em;
+    margin: 0 0 clamp(1.6rem, 3.2vw, 2.2rem);
+    text-transform: lowercase;
+}
+
+.contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+.contact-card {
+    padding: clamp(1.35rem, 2.8vw, 1.9rem);
+    border-radius: 1rem;
+    border: 1px solid var(--line);
+    background: #fafaf7;
+    box-shadow: 0 6px 18px rgba(18, 20, 22, 0.06), 0 1px 3px rgba(18, 20, 22, 0.04);
+}
+
+.detail-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--line);
+    flex-wrap: wrap;
+}
+
+.detail-row:first-child {
+    border-top: none;
+    padding-top: 0.15rem;
+}
+
+.detail-row:last-child {
+    padding-bottom: 0.15rem;
+}
+
+.detail-label {
+    font-size: 0.76rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.detail-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    text-align: right;
+    font-size: 0.95rem;
+    color: var(--ink);
+    max-width: 100%;
+}
+
+.detail-link {
+    color: #1c365a;
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(28, 54, 90, 0.3);
+    transition: color 180ms ease, border-color 180ms ease;
+    overflow-wrap: anywhere;
+}
+
+.detail-link:hover {
+    color: #10233f;
+    border-bottom-color: rgba(16, 35, 63, 0.7);
+}
+
+.copy-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    flex-shrink: 0;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.copy-icon-btn:hover {
+    background: rgba(18, 20, 22, 0.06);
+    border-color: rgba(18, 20, 22, 0.14);
+    color: var(--ink);
+}
+
+.copy-icon-btn.is-copied {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #f7f7f5;
+}
+
+.copy-icon-btn svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+}
+
+.copy-icon-btn .icon-check {
+    display: none;
+}
+
+.copy-icon-btn.is-copied .icon-copy {
+    display: none;
+}
+
+.copy-icon-btn.is-copied .icon-check {
+    display: block;
+}
+
+.site-footer {
+    width: min(680px, 92vw);
+    margin-inline: auto;
+    padding: 1.35rem 0 2rem;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-transform: lowercase;
+}
+
+.site-footer a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(18, 20, 22, 0.28);
+    padding-bottom: 1px;
+}
+
+.site-footer a:hover {
+    border-bottom-color: var(--ink);
+}
+
 .reveal {
     opacity: 1;
     transform: translateY(0);
@@ -1785,6 +1934,22 @@ body.has-hero-image .hero-copy p {
 
     .album-item img {
         height: auto;
+    }
+
+    .contact-main {
+        padding-top: 5.2rem;
+    }
+
+    .detail-value {
+        justify-content: flex-start;
+        text-align: left;
+        font-size: 0.88rem;
+    }
+
+    .site-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.45rem;
     }
 }
 
