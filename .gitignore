@@ -1,3 +1,8 @@
 out/
 *.class
 *.log
+
+# resume files stay on my computer only
+*.pdf
+*.tex
+*.docx
