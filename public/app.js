@@ -436,7 +436,7 @@ function showHeroImage(photo) {
     heroImage.src = heroUrl;
 }
 
-// follow the scroll position with observers so scrolling never runs any of my code per frame
+// follow the scroll position with observers so scrolling never has to measure sections
 function watchCurrentSection() {
     let sectionAtLine = currentSectionId;
     let isAtPageEnd = false;
@@ -763,8 +763,211 @@ projectMore.addEventListener('click', () => {
     }, { passive: true });
 });
 
+// set once the wheel glide is on, phones and tablets keep their own scrolling
+let glideToSection = null;
+
 function scrollToSectionElement(sectionEl) {
+    if (glideToSection) {
+        glideToSection(sectionEl);
+        return;
+    }
     sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// mouse wheels move in fixed notches of 120, trackpads already glide on their own
+function isMouseWheel(event) {
+    if (event.deltaMode !== 0) {
+        return true;
+    }
+    return event.wheelDeltaY % 120 === 0 && event.wheelDeltaY !== event.deltaY * -3;
+}
+
+// glide mouse wheel, keyboard, and nav scrolling to a soft stop on desktop
+function enableScrollGlide() {
+    if (!window.matchMedia('(pointer: fine)').matches) {
+        return;
+    }
+
+    const easing = 0.18;
+    const friction = 0.72;
+    const maxVelocity = 45;
+    const stopThreshold = 0.25;
+
+    let currentY = 0;
+    let targetY = 0;
+    let velocityY = 0;
+    let targetSection = null;
+    let maxScroll = 0;
+    let lastWheelTime = 0;
+    let lastFrameTime = 0;
+    let frameId = 0;
+
+    function clampY(y) {
+        return Math.min(Math.max(y, 0), maxScroll);
+    }
+
+    function getSectionY(sectionEl) {
+        const margin = parseFloat(getComputedStyle(sectionEl).scrollMarginTop) || 0;
+        // offsetTop leaves out the small shift sections have before they fade in
+        return sectionEl.offsetTop - margin;
+    }
+
+    // measure the page only when its size changes, so the frames below never have to
+    function measurePage() {
+        const wasGoingToEnd = targetY >= maxScroll;
+        maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+        if (!frameId) {
+            return;
+        }
+        // sections passed on the way can turn out taller or shorter than guessed
+        if (targetSection) {
+            targetY = clampY(getSectionY(targetSection));
+        } else {
+            targetY = wasGoingToEnd ? maxScroll : clampY(targetY);
+        }
+    }
+
+    function stopGlide() {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+        velocityY = 0;
+        targetSection = null;
+    }
+
+    function drawFrame(now) {
+        // same feel on 60hz and faster screens
+        const elapsed = Math.min(Math.max((now - lastFrameTime) / 16.667, 0.25), 3);
+        lastFrameTime = now;
+
+        if (Math.abs(velocityY) > stopThreshold) {
+            targetY = clampY(targetY + velocityY * elapsed);
+            velocityY *= Math.pow(friction, elapsed);
+        } else {
+            velocityY = 0;
+        }
+
+        currentY += (targetY - currentY) * (1 - Math.pow(1 - easing, elapsed));
+        const isDone = !velocityY && Math.abs(targetY - currentY) <= stopThreshold;
+        if (isDone) {
+            currentY = targetY;
+        }
+        window.scrollTo({ top: currentY, behavior: 'instant' });
+
+        if (isDone) {
+            stopGlide();
+        } else {
+            frameId = requestAnimationFrame(drawFrame);
+        }
+    }
+
+    function startGlide() {
+        if (!frameId) {
+            lastFrameTime = performance.now();
+            frameId = requestAnimationFrame(drawFrame);
+        }
+    }
+
+    function syncIdlePosition() {
+        if (!frameId) {
+            currentY = window.scrollY;
+            targetY = currentY;
+        }
+    }
+
+    function push(distance, impulse) {
+        syncIdlePosition();
+        // drop the old glide right away when the direction flips
+        if (targetSection || (targetY - currentY) * distance < 0) {
+            targetY = currentY;
+            velocityY = 0;
+            targetSection = null;
+        }
+        targetY = clampY(targetY + distance);
+        velocityY = Math.min(Math.max(velocityY + impulse, -maxVelocity), maxVelocity);
+        startGlide();
+    }
+
+    function isPageLocked() {
+        return document.body.style.overflow === 'hidden';
+    }
+
+    glideToSection = (sectionEl) => {
+        syncIdlePosition();
+        velocityY = 0;
+        targetSection = sectionEl;
+        targetY = clampY(getSectionY(sectionEl));
+        startGlide();
+    };
+
+    window.addEventListener('wheel', (event) => {
+        if (event.ctrlKey || event.shiftKey || !event.deltaY || isPageLocked()) {
+            return;
+        }
+        if (!isMouseWheel(event)) {
+            stopGlide();
+            return;
+        }
+        event.preventDefault();
+
+        let delta = event.deltaY;
+        if (event.deltaMode === 1) {
+            delta *= 40;
+        } else if (event.deltaMode === 2) {
+            delta *= window.innerHeight * 0.85;
+        }
+        delta = Math.min(Math.max(delta, -240), 240);
+
+        // quick notches in a row carry a little further
+        const now = performance.now();
+        const boost = now - lastWheelTime < 140 ? 1.08 : 1;
+        lastWheelTime = now;
+        push(delta * 0.95 * boost, delta * 0.06 * boost);
+    }, { passive: false });
+
+    window.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isPageLocked()) {
+            return;
+        }
+        const focused = document.activeElement;
+        if (focused && focused.matches('input, textarea, select, video, [contenteditable]')) {
+            return;
+        }
+        if (event.key === ' ' && focused && focused.matches('button, a, [role="button"]')) {
+            return;
+        }
+
+        const pageStep = window.innerHeight * 0.85;
+        const steps = {
+            ArrowDown: 95,
+            ArrowUp: -95,
+            PageDown: pageStep,
+            PageUp: -pageStep,
+            ' ': event.shiftKey ? -pageStep : pageStep,
+            Home: -maxScroll,
+            End: maxScroll
+        };
+        const distance = steps[event.key];
+        if (distance === undefined) {
+            return;
+        }
+        event.preventDefault();
+        const isWholePage = event.key === 'Home' || event.key === 'End';
+        push(distance, isWholePage ? 0 : distance * 0.05);
+    });
+
+    // the browser can move the page mid-glide, like when a section above finishes rendering
+    window.addEventListener('scroll', () => {
+        const moved = window.scrollY - currentY;
+        if (frameId && Math.abs(moved) > 2) {
+            currentY += moved;
+            targetY = clampY(targetY + moved);
+        }
+    }, { passive: true });
+
+    // clicking or grabbing the scrollbar takes over from the glide
+    window.addEventListener('pointerdown', stopGlide, { passive: true });
+    window.addEventListener('resize', measurePage, { passive: true });
+    new ResizeObserver(measurePage).observe(document.body);
 }
 
 // opening the site once with ?motion=full keeps the full cut in this browser, ?motion=auto undoes it
@@ -1394,4 +1597,5 @@ if (initialSection && initialSection.id !== 'about') {
     initialSection.classList.add('is-visible');
 }
 watchCurrentSection();
+enableScrollGlide();
 initTitleGate();
