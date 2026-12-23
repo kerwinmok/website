@@ -60,8 +60,11 @@ const jobPhotos = window.jobPhotos = {
         { src: 'assets/photos/jobs/aw-fryers.jpg', meta: 'dec 2021' },
         { src: 'assets/photos/jobs/aw-kitchen-line.jpg', meta: 'feb 2022' },
         { src: 'assets/photos/jobs/aw-breakfast.jpg', meta: 'aug 2025' },
+        { src: 'assets/photos/jobs/aw-uniform.mp4', meta: 'jun 2026' },
         { src: 'assets/photos/jobs/aw-headset-2026.jpg', meta: 'jun 2026' },
-        { src: 'assets/photos/jobs/aw-pickles.jpg', meta: 'jun 2026' }
+        { src: 'assets/photos/jobs/aw-pickles.jpg', meta: 'jun 2026' },
+        { src: 'assets/photos/jobs/aw-uniform-change-1.mp4', meta: 'jul 2026' },
+        { src: 'assets/photos/jobs/aw-uniform-change-2.mp4', meta: 'jul 2026' }
     ]
 };
 

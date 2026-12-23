@@ -37,7 +37,7 @@ my personal resume and portfolio website hosted at **https://kerwinmok.github.io
 ## photos & clips
 
 - **bottom gallery:** drop images into `public/assets/photos/` and list their filenames inside `photoFiles` in `public/app.js`.
-- **job proof slideshows:** drop images into `public/assets/photos/jobs/` and add `{ src: 'assets/photos/jobs/...', caption: '...', meta: '...' }` entries inside `jobPhotos` (`bmw`, `staples`, `supervalu`, `aw`) in `public/app.js`. until a job array has entries, clicking `view photos` opens the slideshow popup showing `no photos`.
+- **job proof slideshows:** drop images into `public/assets/photos/jobs/` and add `{ src: 'assets/photos/jobs/...', caption: '...', meta: '...' }` entries inside `jobPhotos` (`bmw`, `staples`, `supervalu`, `aw`) in `public/app.js`. until a job array has entries, clicking `view photos` opens the slideshow popup showing `no photos`. clips under 10 seconds can go in the same way as an `.mp4`, and play muted on a loop.
 - **video clips:** upload the clip to youtube (`unlisted` works well, since it keeps it off your channel but still lets it play here; `private` won't play) and add one object to `videoClips` in `public/app.js`:
   ```js
   { url: 'https://youtu.be/...', title: 'ace on ascent', category: 'gaming', meta: 'valorant · 2026' },
