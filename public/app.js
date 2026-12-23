@@ -9,6 +9,7 @@ const lightboxImg = document.getElementById('lightbox-img');
 const lightboxClose = document.getElementById('lightbox-close');
 const galleryFilters = document.getElementById('gallery-filters');
 const clipGrid = document.getElementById('clip-grid');
+const galleryMore = document.getElementById('gallery-more');
 const videoLightbox = document.getElementById('video-lightbox');
 const clipDialog = document.getElementById('clip-dialog');
 const clipPlayer = document.getElementById('clip-player');
@@ -117,7 +118,7 @@ function syncUrlHash(sectionId) {
 }
 
 // build a clickable card for one gallery photo
-function createAlbumItem(photo) {
+function createAlbumItem(photo, index) {
     const item = document.createElement('figure');
     item.className = 'album-item';
 
@@ -130,10 +131,13 @@ function createAlbumItem(photo) {
     image.height = photo.height;
     image.alt = photo.alt || '';
     picture.append(image);
-    fillPicture(image, photo, '(max-width: 768px) 92vw, (max-width: 980px) 46vw, min(31vw, 460px)');
+    // phones show the first photo big and the rest two in a row
+    const phoneSize = index === 0 ? '92vw' : '46vw';
+    fillPicture(image, photo, `(max-width: 768px) ${phoneSize}, (max-width: 980px) 46vw, min(31vw, 460px)`);
 
     image.addEventListener('error', () => {
         item.remove();
+        updateGallery();
     });
 
     item.addEventListener('click', () => {
@@ -373,17 +377,47 @@ function setGalleryFilter(category) {
         chip.setAttribute('aria-pressed', String(active));
     });
 
-    photoAlbum.hidden = category !== 'all' && category !== 'photos';
-
-    let visibleClips = 0;
-    Array.from(clipGrid.children).forEach((item) => {
-        item.hidden = category !== 'all' && item.dataset.category !== category;
-        if (!item.hidden) {
-            visibleClips += 1;
-        }
-    });
-    clipGrid.hidden = visibleClips === 0;
+    galleryCategory = category;
+    updateGallery();
 }
+
+// show the first few photos and clips of the picked category, hidden photos don't download
+const galleryLimit = 3;
+let galleryMinimized = true;
+let galleryCategory = 'all';
+
+function updateGallery() {
+    const showsAll = galleryCategory === 'all';
+    const photos = showsAll || galleryCategory === 'photos' ? Array.from(photoAlbum.children) : [];
+    const clips = Array.from(clipGrid.children).filter((item) => showsAll || item.dataset.category === galleryCategory);
+
+    [[photoAlbum, photos], [clipGrid, clips]].forEach(([grid, matches]) => {
+        const shown = new Set(galleryMinimized ? matches.slice(0, galleryLimit) : matches);
+        Array.from(grid.children).forEach((item) => {
+            item.hidden = !shown.has(item);
+        });
+        grid.hidden = matches.length === 0;
+    });
+
+    let noun = 'photos and clips';
+    if (clips.length === 0) {
+        noun = 'photos';
+    } else if (photos.length === 0) {
+        noun = 'clips';
+    }
+    galleryMore.hidden = photos.length <= galleryLimit && clips.length <= galleryLimit;
+    galleryMore.setAttribute('aria-expanded', String(!galleryMinimized));
+    galleryMore.textContent = galleryMinimized ? `show all ${photos.length + clips.length} ${noun}` : `minimize ${noun}`;
+}
+
+galleryMore.addEventListener('click', () => {
+    galleryMinimized = !galleryMinimized;
+    updateGallery();
+
+    if (galleryMinimized) {
+        scrollToSectionElement(document.getElementById('gallery'));
+    }
+});
 
 // add the photos and clip cards, plus one filter pill for each category that has something in it
 function renderGallery(media) {
@@ -393,7 +427,7 @@ function renderGallery(media) {
     clips.forEach((clip) => {
         clipGrid.append(createClipItem(clip));
     });
-    clipGrid.hidden = clips.length === 0;
+    updateGallery();
 
     const used = new Set(clips.map((clip) => clip.category));
     if (media.gallery.length > 0) {
@@ -1366,7 +1400,8 @@ window.addEventListener('popstate', (event) => {
     }
 });
 
-navLinks.forEach((link) => {
+// the menu, plus the back to top and contact links at the bottom of the page
+[...navLinks, ...homeMain.querySelectorAll('.site-footer a')].forEach((link) => {
     const targetSection = link.hash && document.getElementById(link.hash.slice(1));
 
     link.addEventListener('click', (event) => {

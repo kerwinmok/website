@@ -1469,6 +1469,7 @@ body.has-hero-image .hero-copy p {
 .gallery-filters[hidden],
 .album-grid[hidden],
 .clip-grid[hidden],
+.album-item[hidden],
 .clip-item[hidden] {
     display: none;
 }
@@ -1860,6 +1861,20 @@ body.has-hero-image .hero-copy p {
     border-bottom-color: var(--ink);
 }
 
+.footer-links {
+    display: flex;
+    gap: 1.4rem;
+}
+
+/* line the home footer up with the sections above it */
+.content-section.home-footer {
+    padding-block: 0;
+}
+
+.home-footer .site-footer {
+    width: auto;
+}
+
 /* sections only fade, moving them too makes the text smear while the page scrolls */
 .js .reveal {
     opacity: 0;
@@ -1925,11 +1940,6 @@ body.has-hero-image .hero-copy p {
         padding: 1.7rem 1.1rem 2.2rem;
     }
 
-    #projects { --likely-height: 1620px; }
-    #awards { --likely-height: 730px; }
-    #experience { --likely-height: 1345px; }
-    #gallery { --likely-height: 1485px; }
-
     .projects-header {
         align-items: stretch;
     }
@@ -1952,9 +1962,17 @@ body.has-hero-image .hero-copy p {
     }
 
     .card-grid,
-    .album-grid,
     .clip-grid {
         grid-template-columns: 1fr;
+    }
+
+    /* one big photo with the rest two in a row under it, so the gallery isn't endless to scroll */
+    .album-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .album-item:first-child {
+        grid-column: 1 / -1;
     }
 
     .work-axis,
