@@ -354,7 +354,7 @@
 
     <div class="photo-lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
         <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close photo">close</button>
-        <img id="lightbox-img" src="" alt="Expanded photo" />
+        <picture><img id="lightbox-img" alt="" decoding="async" /></picture>
     </div>
 
     <div class="vsco-modal" id="video-lightbox" role="dialog" aria-modal="true" aria-labelledby="clip-title" hidden>
@@ -382,8 +382,8 @@
             </div>
             <div class="vsco-stage" id="vsco-stage">
                 <button type="button" class="vsco-nav vsco-prev" id="vsco-prev" aria-label="Previous photo">&#8249;</button>
-                <img id="vsco-img" src="" alt="" />
-                <video id="vsco-video" muted loop playsinline preload="auto" hidden></video>
+                <picture><img id="vsco-img" alt="" decoding="async" /></picture>
+                <video id="vsco-video" muted loop playsinline hidden></video>
                 <div class="vsco-empty" id="vsco-empty" hidden>no photos</div>
                 <button type="button" class="vsco-nav vsco-next" id="vsco-next" aria-label="Next photo">&#8250;</button>
             </div>

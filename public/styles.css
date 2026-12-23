@@ -70,6 +70,11 @@ main {
     background: transparent;
 }
 
+/* only there to offer image formats, layout should not see it */
+picture {
+    display: contents;
+}
+
 h1,
 h2,
 h3 {
@@ -449,7 +454,7 @@ body.has-hero-image .about-hero {
 }
 
 body.has-hero-image .about-hero::before {
-    background-image: var(--overlay), url("assets/photos/AboutMe.jpg");
+    background-image: var(--overlay), var(--hero-image);
     opacity: 1;
 }
 
@@ -1121,15 +1126,6 @@ body.has-hero-image .hero-copy p {
     object-fit: contain;
     display: block;
     border-radius: 0.18rem;
-    opacity: 1;
-    transform: translateX(0);
-    transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-#vsco-img.is-transitioning,
-#vsco-video.is-transitioning {
-    opacity: 0;
-    transform: translateX(var(--slide-shift, 14px));
 }
 
 .vsco-nav {
@@ -1174,11 +1170,6 @@ body.has-hero-image .hero-copy p {
     justify-items: center;
     text-align: center;
     padding: 0.15rem 0.5rem 0;
-    transition: opacity 200ms ease;
-}
-
-.vsco-caption-bar.is-transitioning {
-    opacity: 0;
 }
 
 .vsco-caption {
