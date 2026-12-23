@@ -1057,6 +1057,121 @@ function markVisibleReveals(extraEl) {
     });
 }
 
+// slash the title screen in two at a random angle, flash, then slide the halves apart
+function playGateCut(onReveal, onDone) {
+    const total = 860;
+    const maxAngle = 14;
+    const degrees = (Math.random() * 2 - 1) * maxAngle;
+    const direction = Math.random() < 0.5 ? 1 : -1;
+    const turn = `rotate(${degrees}deg)`;
+    const alongX = Math.cos(degrees * Math.PI / 180);
+    const alongY = Math.sin(degrees * Math.PI / 180);
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const far = (width + height) * 2;
+
+    // aim the blade through the name
+    const nameRect = titleGate.querySelector('.gate-wordmark').getBoundingClientRect();
+    const centerX = width / 2;
+    const centerY = nameRect.top + nameRect.height * 0.56;
+
+    const face = document.createElement('div');
+    face.className = 'gate-face';
+    face.append(...titleGate.childNodes);
+    titleGate.classList.add('is-cutting');
+
+    function addLayer(parent, className) {
+        const layer = document.createElement('div');
+        layer.className = className;
+        parent.append(layer);
+        return layer;
+    }
+
+    // place a line parallel to the cut, some pixels above or below it
+    function addLine(parent, className, offset = 0) {
+        const line = addLayer(parent, className);
+        line.style.left = `${centerX - alongY * offset}px`;
+        line.style.top = `${centerY + alongX * offset}px`;
+        line.style.transform = turn;
+        return line;
+    }
+
+    // each frame is [milliseconds, styles, easing to the next frame]
+    function play(element, frames) {
+        const keyframes = frames.map(([time, styles, easing]) => ({
+            offset: time / total,
+            easing: easing || 'linear',
+            ...styles
+        }));
+        return element.animate(keyframes, { duration: total, fill: 'both' });
+    }
+
+    function flash(element, start, end, fade) {
+        play(element, [
+            [0, { opacity: 0 }],
+            [start - 1, { opacity: 0 }],
+            [start, { opacity: 1 }],
+            [end, { opacity: 1 }],
+            [end + fade, { opacity: 0 }],
+            [total, { opacity: 0 }]
+        ]);
+    }
+
+    function cutPoint(along, down) {
+        return `${centerX + alongX * along - alongY * down}px ${centerY + alongY * along + alongX * down}px`;
+    }
+
+    const travel = height * 0.62 + width * Math.abs(alongY);
+    [-1, 1].forEach((side) => {
+        const half = addLayer(titleGate, 'gate-half');
+        half.append(face.cloneNode(true));
+        half.style.clipPath = `polygon(${cutPoint(-far, 0)}, ${cutPoint(far, 0)}, ${cutPoint(far, side * far)}, ${cutPoint(-far, side * far)})`;
+        play(addLine(half, 'gate-edge'), [
+            [0, { opacity: 0 }],
+            [175, { opacity: 0 }],
+            [176, { opacity: 1 }],
+            [total, { opacity: 1 }]
+        ]);
+
+        const shift = (along, away) => {
+            const a = along * side * direction;
+            const d = away * side;
+            return { transform: `translate(${alongX * a - alongY * d}px, ${alongY * a + alongX * d}px)` };
+        };
+        play(half, [
+            [0, shift(0, 0)],
+            [175, shift(0, 0)],
+            [176, shift(9, 1), 'cubic-bezier(0.2, 0.8, 0.3, 1)'],
+            [310, shift(15, 2), 'cubic-bezier(0.6, 0, 0.25, 1)'],
+            [total, shift(width * 0.12, travel)]
+        ]);
+    });
+
+    play(addLine(titleGate, 'gate-slash'), [
+        [0, { transform: `${turn} translateX(${-direction * 130}vmax)`, opacity: 1 }, 'cubic-bezier(0.3, 0, 0.2, 1)'],
+        [60, { transform: `${turn} translateX(0)`, opacity: 1 }],
+        [175, { transform: `${turn} translateX(0)`, opacity: 1 }],
+        [270, { transform: `${turn} scaleY(0.1)`, opacity: 0 }],
+        [total, { transform: `${turn} scaleY(0.1)`, opacity: 0 }]
+    ]);
+
+    // impact frames: inverted with speed lines, then solid white
+    const dark = addLayer(titleGate, 'gate-impact is-dark');
+    dark.append(face);
+    addLine(dark, 'gate-slash');
+    for (let i = 0; i < 6; i += 1) {
+        const offset = (i % 2 ? 1 : -1) * height * (0.1 + Math.random() * 0.34);
+        const streak = addLine(dark, 'gate-streak', offset);
+        streak.style.transform = `${turn} translateX(${(Math.random() - 0.5) * 90}vmax) scaleX(${0.25 + Math.random() * 0.25})`;
+    }
+    flash(dark, 60, 115, 1);
+    flash(addLayer(titleGate, 'gate-impact'), 115, 175, 70);
+
+    // the page gets ready behind the white flash
+    setTimeout(onReveal, 130);
+    setTimeout(onDone, total);
+}
+
 function initTitleGate() {
     const root = document.documentElement;
     if (root.classList.contains('skip-gate') || !titleGate || titleGate.hidden) {
@@ -1105,16 +1220,27 @@ function initTitleGate() {
             return;
         }
         gateDismissed = true;
-        detachGateListeners();
-        titleGate.classList.add('is-exiting');
-        setTimeout(() => {
-            titleGate.classList.add('is-done');
-            root.classList.remove('is-entering');
-        }, 120);
-        setTimeout(() => {
+
+        const showPage = () => root.classList.remove('is-entering');
+        const finish = () => {
+            detachGateListeners();
             titleGate.hidden = true;
             document.body.style.overflow = '';
-        }, 680);
+        };
+
+        // plain fade without flashes for anyone who asked for less motion
+        const wantsLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (wantsLessMotion || typeof titleGate.animate !== 'function') {
+            titleGate.classList.add('is-exiting');
+            setTimeout(() => {
+                titleGate.classList.add('is-done');
+                showPage();
+            }, 120);
+            setTimeout(finish, 680);
+            return;
+        }
+
+        playGateCut(showPage, finish);
     }
 
     function onGateKeydown(event) {
@@ -1126,7 +1252,10 @@ function initTitleGate() {
         }
         event.preventDefault();
         event.stopImmediatePropagation();
-        dismissGate();
+        // a key still held down from the last page should not count
+        if (!event.repeat) {
+            dismissGate();
+        }
     }
 
     function onGateClick() {
