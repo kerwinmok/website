@@ -1,9 +1,45 @@
+/* latin subsets served from this site, no google fonts request */
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("assets/fonts/space-grotesk.woff2") format("woff2");
+    font-weight: 300 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Instrument Serif";
+    src: url("assets/fonts/instrument-serif.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+/* system fonts stretched to the same size, so nothing moves when the real ones load */
+@font-face {
+    font-family: "Space Grotesk Fallback";
+    src: local("Arial"), local("Liberation Sans");
+    size-adjust: 110.9%;
+    ascent-override: 88.7%;
+    descent-override: 26.3%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: "Instrument Serif Fallback";
+    src: local("Times New Roman"), local("Liberation Serif");
+    size-adjust: 84.3%;
+    ascent-override: 117.5%;
+    descent-override: 36.8%;
+    line-gap-override: 0%;
+}
+
 :root {
     --bg: #f5f5ef;
     --surface: #efefe8;
     --ink: #121416;
     --muted: #5d6269;
     --line: rgba(18, 20, 22, 0.14);
+    --sans: "Space Grotesk", "Space Grotesk Fallback", sans-serif;
+    --serif: "Instrument Serif", "Instrument Serif Fallback", serif;
     --overlay: linear-gradient(160deg, rgba(10, 10, 10, 0.56), rgba(10, 10, 10, 0.35));
 }
 
@@ -30,7 +66,7 @@ html.has-smooth-scroll body {
 }
 
 body {
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--sans);
     color: var(--ink);
     background: radial-gradient(circle at 18% 0%, rgba(235, 227, 213, 0.65), transparent 44%), var(--bg);
 }
@@ -47,7 +83,7 @@ h3 {
 
 h1,
 h2 {
-    font-family: "Instrument Serif", serif;
+    font-family: var(--serif);
     font-weight: 400;
     line-height: 1.12;
     letter-spacing: 0.015em;
@@ -153,7 +189,7 @@ html.skip-gate .title-gate {
 }
 
 .gate-wordmark {
-    font-family: "Instrument Serif", serif;
+    font-family: var(--serif);
     font-weight: 400;
     font-size: clamp(3.1rem, 10vw, 6.6rem);
     line-height: 1.04;
@@ -165,7 +201,7 @@ html.skip-gate .title-gate {
 }
 
 .gate-prompt {
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--sans);
     font-size: 0.78rem;
     font-weight: 500;
     letter-spacing: 0.24em;
@@ -1006,7 +1042,7 @@ body.has-hero-image .hero-copy p {
 }
 
 .vsco-title {
-    font-family: "Instrument Serif", serif;
+    font-family: var(--serif);
     font-weight: 400;
     font-size: clamp(1.3rem, 2.4vw, 1.75rem);
     letter-spacing: 0.01em;
@@ -1067,7 +1103,7 @@ body.has-hero-image .hero-copy p {
 }
 
 .vsco-empty {
-    font-family: "Instrument Serif", serif;
+    font-family: var(--serif);
     font-size: clamp(1.35rem, 2.4vw, 1.8rem);
     color: rgba(245, 245, 239, 0.58);
     letter-spacing: 0.02em;
@@ -1687,7 +1723,7 @@ body.has-hero-image .hero-copy p {
 }
 
 .contact-main h1 {
-    font-family: "Instrument Serif", serif;
+    font-family: var(--serif);
     font-weight: 400;
     font-size: clamp(2.8rem, 6.6vw, 4.8rem);
     line-height: 1.08;
