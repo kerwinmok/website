@@ -1459,7 +1459,11 @@ function initTitleGate() {
 
     document.body.style.overflow = 'hidden';
     const fullMotion = wantsFullMotion();
-    let gateDismissed = false;
+    const canCut = typeof titleGate.animate === 'function';
+    let cut = null;
+    let isOpen = false;
+    let fadeTimer = 0;
+    let tookPress = false;
 
     const ignoredKeys = new Set([
         'Shift',
@@ -1474,6 +1478,7 @@ function initTitleGate() {
 
     // the page shows and scrolls right away while the title screen finishes on top of it
     function openPage() {
+        isOpen = true;
         // keep the title screen from shifting when the scrollbar comes back
         titleGate.style.width = `${window.innerWidth}px`;
         titleGate.classList.add('is-open');
@@ -1481,27 +1486,41 @@ function initTitleGate() {
         document.body.style.overflow = '';
     }
 
+    // window sees presses first, even once they go through the title screen to the page
+    const listeners = [
+        ['keydown', onGateKeydown],
+        ['pointerdown', onGatePress],
+        ['mousedown', onGateMouseDown],
+        ['click', onGateClick]
+    ];
+
     function removeGate() {
-        window.removeEventListener('keydown', onGateKeydown, true);
+        clearTimeout(fadeTimer);
+        listeners.forEach(([type, listener]) => window.removeEventListener(type, listener, true));
         titleGate.remove();
     }
 
-    function dismissGate(withCut) {
-        if (gateDismissed) {
-            return;
-        }
-        gateDismissed = true;
+    function fadeGate() {
+        titleGate.classList.add('is-exiting');
+        openPage();
+        fadeTimer = setTimeout(removeGate, 340);
+    }
 
-        if (!withCut || typeof titleGate.animate !== 'function') {
-            titleGate.classList.add('is-exiting');
-            openPage();
-            setTimeout(removeGate, 340);
-            return;
+    // clear everything at once, whatever the title screen is in the middle of
+    function skipGate() {
+        openPage();
+        if (cut) {
+            cut.finish();
+        } else {
+            removeGate();
         }
+    }
 
-        // cut without the flashes for anyone who asked for less motion
-        const wantsLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        playGateCut({ withFlashes: fullMotion || !wantsLessMotion, onOpen: openPage, onDone: removeGate }).slash();
+    function slashGate(x, y) {
+        // another slash takes presses back from the page
+        if (cut.slash(x, y)) {
+            titleGate.classList.remove('is-open');
+        }
     }
 
     function onGateKeydown(event) {
@@ -1511,25 +1530,70 @@ function initTitleGate() {
         if (ignoredKeys.has(event.key) || /^F\d{1,2}$/.test(event.key)) {
             return;
         }
+        // the page has the keyboard back once it shows, except for a key still held down from before
+        const isEscape = event.key === 'Escape' && !event.repeat;
+        if (isOpen && !isEscape && !event.repeat) {
+            return;
+        }
         event.preventDefault();
         event.stopImmediatePropagation();
-        // a key still held down from the last page should not count
-        if (!event.repeat) {
-            dismissGate(false);
+        if (isEscape && (cut || isOpen)) {
+            skipGate();
+        } else if (event.repeat) {
+            return;
+        } else if (cut) {
+            slashGate(window.innerWidth * Math.random(), window.innerHeight / 2);
+        } else {
+            fadeGate();
         }
     }
 
-    // the name gets the cut, anywhere else just fades
-    function onGateClick(event) {
+    function isOnName(event) {
         const slack = 16;
         const nameRect = titleGate.querySelector('.gate-wordmark').getBoundingClientRect();
-        const onName = event.clientX >= nameRect.left - slack && event.clientX <= nameRect.right + slack
+        return event.clientX >= nameRect.left - slack && event.clientX <= nameRect.right + slack
             && event.clientY >= nameRect.top - slack && event.clientY <= nameRect.bottom + slack;
-        dismissGate(onName);
     }
 
-    window.addEventListener('keydown', onGateKeydown, true);
-    titleGate.addEventListener('click', onGateClick);
+    // pressing the name slashes it, and every press after that slashes the pieces again
+    function onGatePress(event) {
+        tookPress = false;
+        if (event.button !== 0) {
+            return;
+        }
+        if (!cut) {
+            if (isOpen || !canCut || !isOnName(event)) {
+                return;
+            }
+            // cut without the flashes for anyone who asked for less motion
+            const wantsLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            cut = playGateCut({ withFlashes: fullMotion || !wantsLessMotion, onOpen: openPage, onDone: removeGate });
+        } else if (titleGate.classList.contains('is-open') && event.target.closest('a, button, input')) {
+            // the page is back underneath, so its links and buttons work
+            return;
+        }
+        tookPress = true;
+        slashGate(event.clientX, event.clientY);
+    }
+
+    // a press that slashed should not also select text or click something on the page
+    function onGateMouseDown(event) {
+        if (tookPress) {
+            event.preventDefault();
+        }
+    }
+
+    function onGateClick(event) {
+        if (tookPress) {
+            tookPress = false;
+            event.preventDefault();
+            event.stopPropagation();
+        } else if (!cut && !isOpen && titleGate.contains(event.target)) {
+            fadeGate();
+        }
+    }
+
+    listeners.forEach(([type, listener]) => window.addEventListener(type, listener, true));
 }
 
 // the contact page stays ready inside this one, so opening it only swaps what is showing
