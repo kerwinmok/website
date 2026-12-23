@@ -4,8 +4,10 @@
 //   PRIVATE_FILES  r2 bucket binding holding resume.pdf
 const privateHeaders = {
     'Cache-Control': 'private, no-store',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'self'",
     'Referrer-Policy': 'no-referrer',
     'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
     'X-Robots-Tag': 'noindex, nofollow'
 };
 
