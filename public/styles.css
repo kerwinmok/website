@@ -245,34 +245,30 @@ html.skip-gate .title-gate {
 /* the cut that opens the title screen */
 .title-gate {
     -webkit-tap-highlight-color: transparent;
+    /* quick taps slash instead of zooming */
+    touch-action: manipulation;
 }
 
 .title-gate.is-cutting {
     background: none;
-    cursor: default;
     overflow: hidden;
 }
 
-.gate-half,
-.gate-face,
-.gate-impact {
+.gate-shard {
     position: absolute;
-    inset: 0;
+    overflow: hidden;
+    will-change: transform, opacity;
 }
 
-.gate-half {
-    will-change: transform;
-}
-
+/* a full copy of the title screen, lined up behind the piece that shows part of it */
 .gate-face {
+    position: absolute;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 2rem;
     background: radial-gradient(circle at 50% 42%, rgba(235, 227, 213, 0.72), rgba(245, 245, 239, 0.96) 52%), var(--bg);
-    /* no gap at the sides while a half slides away */
-    box-shadow: 0 0 0 60vmax var(--bg);
 }
 
 .title-gate.is-cutting .gate-wordmark,
@@ -284,53 +280,38 @@ html.skip-gate .title-gate {
 .gate-slash,
 .gate-streak {
     position: absolute;
-    width: 260vmax;
-    margin-left: -130vmax;
     background: var(--ink);
 }
 
 .gate-edge {
     height: 2px;
     margin-top: -1px;
+    transform-origin: 0 50%;
 }
 
 .gate-slash,
 .gate-streak {
+    width: 260vmax;
     height: 14px;
-    margin-top: -7px;
+    margin: -7px 0 0 -130vmax;
     clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%);
 }
 
-.gate-impact {
-    opacity: 0;
-    overflow: hidden;
-    background: #fff;
-}
-
-.gate-impact.is-dark,
-.gate-impact.is-dark .gate-face {
-    background: var(--ink);
-}
-
-.gate-impact.is-dark .gate-wordmark,
-.gate-impact.is-dark .gate-prompt {
-    color: #fff;
-}
-
-.gate-impact.is-dark .gate-foot {
-    display: none;
-}
-
-.gate-impact .gate-slash {
-    height: 46px;
-    margin-top: -23px;
-    background: #fff;
-}
-
-.gate-impact .gate-streak {
+.gate-streak {
     height: 5px;
     margin-top: -2px;
+}
+
+.gate-impact {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
     background: #fff;
+}
+
+/* flips every colour under it, so the pieces turn dark exactly where they are */
+.gate-impact.is-dark {
+    mix-blend-mode: difference;
 }
 
 @keyframes gateIn {

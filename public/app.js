@@ -1076,26 +1076,41 @@ function turnPoint(x, y, angle) {
     };
 }
 
-// slash the title screen in two at a random angle, flash, then slide the halves apart
-function playGateCut(onReveal, onDone, withFlashes) {
-    const total = 860;
-    const maxAngle = 14;
-    const degrees = (Math.random() * 2 - 1) * maxAngle;
-    const direction = Math.random() < 0.5 ? 1 : -1;
-    const turn = `rotate(${degrees}deg)`;
-    const alongX = Math.cos(degrees * Math.PI / 180);
-    const alongY = Math.sin(degrees * Math.PI / 180);
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    const far = (width + height) * 2;
+// slash the title screen into pieces, once per press, until the presses stop and the pieces fly off
+function playGateCut({ withFlashes, onOpen, onDone }) {
+    const config = {
+        COMBO_HOLD_MS: 180, // how long the pieces hang waiting for another press
+        ALLOW_MID_SCATTER_CHAIN: true, // presses still count while the pieces fly off
+        MAX_SHARDS: 24,
+        MAX_COMBO_SLASHES: 10
+    };
+    const scatterMs = 550;
+    const minShardArea = 400;
+    // milliseconds after a press. the first slash hits harder than the ones that follow
+    const firstBeat = { sweep: 60, dark: 60, white: 115, land: 175, glow: 1, end: 270 };
+    const nextBeat = { sweep: 30, dark: 0, white: 36, land: 36, glow: 0.4, end: 170 };
+    // follow-up slashes go through these angles so no two in a row look alike. the second number
+    // spreads the cuts along the name, as a share of its width, when the presses stay in one spot
+    const nextCuts = [[38, -0.24], [-42, 0.26], [84, -0.1], [-18, 0.36], [52, 0.1], [-6, 0], [-55, -0.36], [24, 0.2], [-82, 0.3]];
 
-    // aim the blade through the name
+    const width = titleGate.clientWidth;
+    const height = titleGate.clientHeight;
     const nameRect = titleGate.querySelector('.gate-wordmark').getBoundingClientRect();
-    const centerX = width / 2;
-    const centerY = nameRect.top + nameRect.height * 0.56;
+    const lean = Math.random() < 0.5 ? 1 : -1;
+    let direction = Math.random() < 0.5 ? 1 : -1;
+    let slashes = 0;
+    let isScattering = false;
+    let timer = 0;
+    let shards = [];
+    let effects = [];
+    let darkTimes = [];
+    let cutIndex = 0;
+    let lastPressX = 0;
 
     const face = document.createElement('div');
     face.className = 'gate-face';
+    face.style.width = `${width}px`;
+    face.style.height = `${height}px`;
     face.append(...titleGate.childNodes);
     titleGate.classList.add('is-cutting');
 
@@ -1106,91 +1121,330 @@ function playGateCut(onReveal, onDone, withFlashes) {
         return layer;
     }
 
-    // place a line parallel to the cut, some pixels above or below it
-    function addLine(parent, className, offset = 0) {
-        const line = addLayer(parent, className);
-        line.style.left = `${centerX - alongY * offset}px`;
-        line.style.top = `${centerY + alongX * offset}px`;
-        line.style.transform = turn;
-        return line;
+    // each piece is a box just big enough for its shape, with the whole title screen lined up behind it
+    function makeShard(points, push) {
+        const xs = points.map((point) => point.x);
+        const ys = points.map((point) => point.y);
+        const left = Math.floor(Math.min(...xs));
+        const top = Math.floor(Math.min(...ys));
+        const centerX = xs.reduce((sum, x) => sum + x, 0) / xs.length;
+        const centerY = ys.reduce((sum, y) => sum + y, 0) / ys.length;
+
+        const el = document.createElement('div');
+        el.className = 'gate-shard';
+        el.setAttribute('aria-hidden', 'true');
+        el.style.left = `${left}px`;
+        el.style.top = `${top}px`;
+        el.style.width = `${Math.ceil(Math.max(...xs)) - left}px`;
+        el.style.height = `${Math.ceil(Math.max(...ys)) - top}px`;
+        el.style.transformOrigin = `${centerX - left}px ${centerY - top}px`;
+        el.style.clipPath = `polygon(${points.map((point) => `${point.x - left}px ${point.y - top}px`).join(', ')})`;
+
+        const view = face.cloneNode(true);
+        view.style.left = `${-left}px`;
+        view.style.top = `${-top}px`;
+        el.append(view);
+
+        points.forEach((from, i) => {
+            if (!from.isCut) {
+                return;
+            }
+            const to = points[(i + 1) % points.length];
+            const edge = addLayer(el, 'gate-edge');
+            edge.style.left = `${from.x - left}px`;
+            edge.style.top = `${from.y - top}px`;
+            edge.style.width = `${Math.hypot(to.x - from.x, to.y - from.y)}px`;
+            edge.style.transform = `rotate(${Math.atan2(to.y - from.y, to.x - from.x)}rad)`;
+        });
+        return { points, centerX, centerY, el, push, at: null, from: null, to: null, motion: null };
     }
 
-    // each frame is [milliseconds, styles, easing to the next frame]
-    function play(element, frames) {
-        const keyframes = frames.map(([time, styles, easing]) => ({
+    // a new piece turns around its own middle, so work out the offset that leaves it exactly where it was
+    function rebase(state, parent, piece) {
+        const x = parent.centerX - piece.centerX;
+        const y = parent.centerY - piece.centerY;
+        const turned = turnPoint(x, y, state.turn);
+        return { ...state, x: state.x + x - turned.x, y: state.y + y - turned.y };
+    }
+
+    // where a piece is right now, from the animation clock so nothing has to be measured
+    function findShard(shard) {
+        if (!shard.motion) {
+            return shard.at;
+        }
+        const { progress } = shard.motion.effect.getComputedTiming();
+        const done = progress === null ? 1 : progress;
+        const mix = (key, amount) => shard.from[key] + (shard.to[key] - shard.from[key]) * amount;
+        return {
+            x: mix('x', done),
+            y: mix('y', done),
+            turn: mix('turn', done),
+            opacity: mix('opacity', Math.max(0, (done - 0.4) / 0.6))
+        };
+    }
+
+    function freeze(shard) {
+        shard.at = findShard(shard);
+        if (shard.motion) {
+            shard.motion.cancel();
+            shard.motion = null;
+        }
+    }
+
+    // trim a piece to the four sides of the screen and see if anything worth cutting is left
+    function isInView(shard) {
+        const at = findShard(shard);
+        const placed = shard.points.map((point) => {
+            const turned = turnPoint(point.x - shard.centerX, point.y - shard.centerY, at.turn);
+            return { x: turned.x + shard.centerX + at.x, y: turned.y + shard.centerY + at.y };
+        });
+        const sides = [[0, 0, 1, 0], [0, 0, 0, 1], [width, height, -1, 0], [width, height, 0, -1]];
+        const visible = sides.reduce((points, side) => clipShape(points, ...side), placed);
+        return at.opacity > 0.4 && shapeArea(visible) > minShardArea;
+    }
+
+    // the two halves of a piece, or null when the line misses it or would only shave off a sliver
+    function splitShard(shard, { x, y, angle }) {
+        // move the line to where this piece started out, since the piece has drifted and turned since then
+        const at = findShard(shard);
+        const line = turnPoint(x - shard.centerX - at.x, y - shard.centerY - at.y, -at.turn);
+        const normal = turnPoint(-Math.sin(angle), Math.cos(angle), -at.turn);
+        const halves = [-1, 1].map((side) => clipShape(
+            shard.points, shard.centerX + line.x, shard.centerY + line.y, normal.x * side, normal.y * side
+        ));
+        return halves.every((points) => shapeArea(points) > minShardArea) ? halves : null;
+    }
+
+    // the first slash goes through the middle, the rest land near the press but always inside the name
+    function aimSlash(pressX, pressY) {
+        const jitter = Math.random() * 2 - 1;
+        if (slashes === 0) {
+            return { x: width / 2, y: nameRect.top + nameRect.height * 0.56, angle: jitter * 14 * Math.PI / 180 };
+        }
+        const [degrees, spread] = nextCuts[cutIndex % nextCuts.length];
+        cutIndex += 1;
+        const isSameSpot = Math.abs(pressX - lastPressX) < nameRect.width * 0.12;
+        const shift = (isSameSpot ? spread * lean : 0) + jitter * 0.04;
+        const within = (value, start, size) => Math.min(Math.max(value, start), start + size);
+        return {
+            x: within(pressX + shift * nameRect.width, nameRect.left + nameRect.width * 0.08, nameRect.width * 0.84),
+            y: within(pressY + jitter * nameRect.height * 0.15, nameRect.top + nameRect.height * 0.34, nameRect.height * 0.44),
+            angle: (degrees * lean + jitter * 5) * Math.PI / 180
+        };
+    }
+
+    function move(shard, to, timing) {
+        const place = (state) => `translate(${state.x}px, ${state.y}px) rotate(${state.turn}rad)`;
+        shard.from = shard.at;
+        shard.to = to;
+        shard.el.style.transform = place(to);
+        shard.el.style.opacity = to.opacity;
+        shard.motion = shard.el.animate([
+            { transform: place(shard.from), opacity: shard.from.opacity },
+            { offset: 0.4, opacity: shard.from.opacity },
+            { transform: place(to), opacity: to.opacity }
+        ], { ...timing, fill: 'backwards' });
+    }
+
+    // each frame is [milliseconds, styles, easing to the next frame]. the layer goes away after the last one
+    function playEffect(element, frames) {
+        const total = frames[frames.length - 1][0];
+        const motion = element.animate(frames.map(([time, styles, easing]) => ({
             offset: time / total,
             easing: easing || 'linear',
             ...styles
-        }));
-        return element.animate(keyframes, { duration: total, fill: 'both' });
+        })), { duration: total, fill: 'both' });
+        motion.onfinish = () => element.remove();
+        effects.push({ element, motion });
     }
 
-    function flash(element, start, end, fade) {
-        play(element, [
-            [0, { opacity: 0 }],
-            [start - 1, { opacity: 0 }],
-            [start, { opacity: 1 }],
-            [end, { opacity: 1 }],
-            [end + fade, { opacity: 0 }],
-            [total, { opacity: 0 }]
+    function clearEffects() {
+        effects.forEach(({ element, motion }) => {
+            motion.cancel();
+            if (element) {
+                element.remove();
+            }
+        });
+        effects = [];
+    }
+
+    function flash(element, start, end, fade, opacity) {
+        playEffect(element, [
+            ...(start ? [[0, { opacity: 0 }], [start - 1, { opacity: 0 }]] : []),
+            [start, { opacity }],
+            [end, { opacity }],
+            [end + fade, { opacity: 0 }]
         ]);
     }
 
-    function cutPoint(along, down) {
-        return `${centerX + alongX * along - alongY * down}px ${centerY + alongY * along + alongX * down}px`;
-    }
-
-    const travel = height * 0.62 + width * Math.abs(alongY);
-    [-1, 1].forEach((side) => {
-        const half = addLayer(titleGate, 'gate-half');
-        half.append(face.cloneNode(true));
-        half.style.clipPath = `polygon(${cutPoint(-far, 0)}, ${cutPoint(far, 0)}, ${cutPoint(far, side * far)}, ${cutPoint(-far, side * far)})`;
-        play(addLine(half, 'gate-edge'), [
-            [0, { opacity: 0 }],
-            [175, { opacity: 0 }],
-            [176, { opacity: 1 }],
-            [total, { opacity: 1 }]
-        ]);
-
-        const shift = (along, away) => {
-            const a = along * side * direction;
-            const d = away * side;
-            return { transform: `translate(${alongX * a - alongY * d}px, ${alongY * a + alongX * d}px)` };
+    function playStrike(x, y, angle, beat) {
+        const turn = `rotate(${angle}rad)`;
+        const addLine = (className, offset) => {
+            const line = addLayer(titleGate, className);
+            line.style.left = `${x - Math.sin(angle) * offset}px`;
+            line.style.top = `${y + Math.cos(angle) * offset}px`;
+            return line;
         };
-        play(half, [
-            [0, shift(0, 0)],
-            [175, shift(0, 0)],
-            [176, shift(9, 1), 'cubic-bezier(0.2, 0.8, 0.3, 1)'],
-            [310, shift(15, 2), 'cubic-bezier(0.6, 0, 0.25, 1)'],
-            [total, shift(width * 0.12, travel)]
+
+        // no more than three dark frames in any second, however fast the presses come
+        const now = performance.now();
+        darkTimes = darkTimes.filter((time) => now - time < 1000);
+        const isDark = withFlashes && darkTimes.length < 3;
+        const thick = isDark ? 3.2 : 1;
+
+        playEffect(addLine('gate-slash', 0), [
+            [0, { transform: `${turn} translateX(${-direction * 130}vmax) scaleY(${thick})`, opacity: 1 }, 'cubic-bezier(0.3, 0, 0.2, 1)'],
+            [beat.sweep, { transform: `${turn} scaleY(${thick})`, opacity: 1 }],
+            [beat.white, { transform: `${turn} scaleY(${thick})`, opacity: 1 }],
+            [beat.white + 1, { transform: turn, opacity: 1 }],
+            [beat.land + 1, { transform: turn, opacity: 1 }],
+            [beat.end, { transform: `${turn} scaleY(0.1)`, opacity: 0 }]
         ]);
-    });
-
-    play(addLine(titleGate, 'gate-slash'), [
-        [0, { transform: `${turn} translateX(${-direction * 130}vmax)`, opacity: 1 }, 'cubic-bezier(0.3, 0, 0.2, 1)'],
-        [60, { transform: `${turn} translateX(0)`, opacity: 1 }],
-        [175, { transform: `${turn} translateX(0)`, opacity: 1 }],
-        [270, { transform: `${turn} scaleY(0.1)`, opacity: 0 }],
-        [total, { transform: `${turn} scaleY(0.1)`, opacity: 0 }]
-    ]);
-
-    // impact frames: inverted with speed lines, then solid white
-    if (withFlashes) {
-        const dark = addLayer(titleGate, 'gate-impact is-dark');
-        dark.append(face);
-        addLine(dark, 'gate-slash');
-        for (let i = 0; i < 6; i += 1) {
-            const offset = (i % 2 ? 1 : -1) * height * (0.1 + Math.random() * 0.34);
-            const streak = addLine(dark, 'gate-streak', offset);
-            streak.style.transform = `${turn} translateX(${(Math.random() - 0.5) * 90}vmax) scaleX(${0.25 + Math.random() * 0.25})`;
+        if (!withFlashes) {
+            return;
         }
-        flash(dark, 60, 115, 1);
-        flash(addLayer(titleGate, 'gate-impact'), 115, 175, 70);
+
+        const streaks = beat === firstBeat ? 6 : 4 + Math.floor(Math.random() * 2);
+        for (let i = 0; i < streaks; i += 1) {
+            const streak = addLine('gate-streak', (i % 2 ? 1 : -1) * height * (0.1 + Math.random() * 0.34));
+            const start = (Math.random() - 0.5) * 90;
+            const size = 0.25 + Math.random() * 0.25;
+            const place = (shift) => `${turn} translateX(${start + shift * direction}vmax) scaleX(${size})`;
+            playEffect(streak, [
+                ...(beat.dark ? [[0, { transform: place(0), opacity: 0 }], [beat.dark - 1, { transform: place(0), opacity: 0 }]] : []),
+                [beat.dark, { transform: place(0), opacity: 1 }],
+                [beat.white, { transform: place(5), opacity: 1 }],
+                [beat.white + (beat === firstBeat ? 1 : 80), { transform: place(9), opacity: 0 }]
+            ]);
+        }
+
+        // the dark frame flips every colour on screen, with plain white behind the pieces so the gaps go dark too
+        if (isDark) {
+            darkTimes.push(now);
+            const backing = addLayer(titleGate, 'gate-impact');
+            titleGate.prepend(backing);
+            flash(backing, beat.dark, beat.white, 1, 1);
+            flash(addLayer(titleGate, 'gate-impact is-dark'), beat.dark, beat.white, 1, 1);
+        }
+        flash(addLayer(titleGate, 'gate-impact'), beat.white, beat.white + 20 + beat.glow * 40, 70, beat.glow);
     }
 
-    // the page gets ready before the halves slide apart
-    setTimeout(onReveal, 130);
-    setTimeout(onDone, total);
+    // cut every piece the line crosses, then nudge the two sides apart. false means the combo is over
+    function slash(pressX, pressY) {
+        if (slashes >= config.MAX_COMBO_SLASHES || (isScattering && !config.ALLOW_MID_SCATTER_CHAIN)) {
+            return false;
+        }
+        // once the pieces are flying some angles miss them all, so keep trying until one hits
+        const targets = shards.filter(isInView);
+        let aim = null;
+        for (let tries = 0; !aim && tries < nextCuts.length; tries += 1) {
+            const next = aimSlash(pressX, pressY);
+            aim = targets.some((shard) => splitShard(shard, next)) ? next : null;
+        }
+        if (!aim && (isScattering || !targets.length)) {
+            return false;
+        }
+        aim = aim || aimSlash(pressX, pressY);
+
+        clearTimeout(timer);
+        clearEffects();
+        const isFirst = slashes === 0;
+        const beat = isFirst ? firstBeat : nextBeat;
+        const { x, y, angle } = aim;
+        const alongX = Math.cos(angle);
+        const alongY = Math.sin(angle);
+        slashes += 1;
+        direction = -direction;
+        lastPressX = pressX;
+
+        const distance = (shard) => Math.hypot(shard.centerX + shard.at.x - x, shard.centerY + shard.at.y - y);
+        let room = config.MAX_SHARDS - shards.length;
+        const pieces = [];
+        shards.forEach(freeze);
+        shards.sort((a, b) => distance(a) - distance(b)).forEach((shard) => {
+            const rest = isScattering ? { ...shard.at, opacity: 1 } : shard.to;
+            const halves = room > 0 && targets.includes(shard) ? splitShard(shard, aim) : null;
+            if (!halves) {
+                const away = (shard.centerY + shard.at.y - y) * alongX - (shard.centerX + shard.at.x - x) * alongY;
+                pieces.push({ shard, side: away < 0 ? -1 : 1, rest });
+                return;
+            }
+            room -= 1;
+            const parts = halves.map((points, i) => {
+                const part = makeShard(points, { ...shard.push });
+                part.at = rebase(shard.at, shard, part);
+                pieces.push({ shard: part, side: i ? 1 : -1, rest: rebase(rest, shard, part) });
+                return part;
+            });
+            shard.el.replaceWith(...parts.map((part) => part.el));
+        });
+        shards = pieces.map((piece) => piece.shard);
+        isScattering = false;
+
+        const gap = 4 + Math.random();
+        const shear = 4 * direction;
+        pieces.forEach(({ shard, side, rest }) => {
+            shard.push.x += side * (-alongY + alongX * direction * 0.25);
+            shard.push.y += side * (alongX + alongY * direction * 0.25);
+            move(shard, {
+                ...rest,
+                x: rest.x + side * (alongX * shear - alongY * gap),
+                y: rest.y + side * (alongY * shear + alongX * gap)
+            }, { delay: beat.land, duration: config.COMBO_HOLD_MS, easing: 'cubic-bezier(0.1, 0.9, 0.2, 1)' });
+        });
+
+        // the first cut only shows once the blade has gone through
+        if (isFirst) {
+            titleGate.querySelectorAll('.gate-edge').forEach((edge) => {
+                effects.push({ motion: edge.animate({ opacity: [0, 0] }, beat.land) });
+            });
+        }
+        playStrike(x, y, angle, beat);
+        timer = setTimeout(scatter, beat.land + config.COMBO_HOLD_MS);
+        return true;
+    }
+
+    // open the page and throw every piece the way its slashes pushed it
+    function scatter() {
+        isScattering = true;
+        onOpen();
+        shards.forEach((shard) => {
+            freeze(shard);
+            const outX = shard.centerX + shard.at.x - (nameRect.left + nameRect.width / 2);
+            const outY = shard.centerY + shard.at.y - (nameRect.top + nameRect.height / 2);
+            const outward = slashes > 1 ? 0.8 / (Math.hypot(outX, outY) || 1) : 0;
+            const pushed = 1 / (Math.hypot(shard.push.x, shard.push.y) || 1);
+            const x = shard.push.x * pushed + outX * outward;
+            const y = shard.push.y * pushed + outY * outward;
+            const length = Math.hypot(x, y) || 1;
+            const reach = (Math.abs(x) * width + Math.abs(y) * height) / length * (0.6 + slashes * 0.03);
+            const smallness = 1 - Math.sqrt(shapeArea(shard.points) / (width * height));
+            const spin = (2 + 14 * smallness * smallness) * (0.6 + Math.random() * 0.4) * Math.PI / 180;
+            move(shard, {
+                x: shard.at.x + x / length * reach,
+                y: shard.at.y + y / length * reach,
+                turn: shard.at.turn + (x * direction < 0 ? -spin : spin),
+                opacity: 0
+            }, { duration: scatterMs, easing: 'cubic-bezier(0.6, 0, 0.25, 1)' });
+        });
+        timer = setTimeout(finish, scatterMs);
+    }
+
+    function finish() {
+        clearTimeout(timer);
+        clearEffects();
+        shards.forEach((shard) => shard.motion && shard.motion.cancel());
+        shards = [];
+        onDone();
+    }
+
+    // start as one piece the size of the screen
+    const whole = makeShard([{ x: 0, y: 0 }, { x: width, y: 0 }, { x: width, y: height }, { x: 0, y: height }], { x: 0, y: 0 });
+    whole.at = { x: 0, y: 0, turn: 0, opacity: 1 };
+    whole.to = whole.at;
+    titleGate.append(whole.el);
+    shards.push(whole);
+    return { slash, finish };
 }
 
 function initTitleGate() {
@@ -1247,7 +1501,7 @@ function initTitleGate() {
 
         // cut without the flashes for anyone who asked for less motion
         const wantsLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        playGateCut(openPage, removeGate, fullMotion || !wantsLessMotion);
+        playGateCut({ withFlashes: fullMotion || !wantsLessMotion, onOpen: openPage, onDone: removeGate }).slash();
     }
 
     function onGateKeydown(event) {
