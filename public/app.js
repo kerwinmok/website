@@ -774,12 +774,19 @@ function scrollToSectionElement(sectionEl) {
     sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// mouse wheels move in fixed notches of 120, trackpads already glide on their own
+// mouse wheels move in whole notches of 120, trackpads send small steps and already glide on their own
 function isMouseWheel(event) {
     if (event.deltaMode !== 0) {
         return true;
     }
-    return event.wheelDeltaY % 120 === 0 && event.wheelDeltaY !== event.deltaY * -3;
+    // some browsers scale these numbers along with the display or zoom level
+    const scales = [1, window.devicePixelRatio, 1 / window.devicePixelRatio];
+    const isNear = (a, b) => Math.abs(a - b) < 0.02;
+    const ratio = Math.abs(event.wheelDeltaY / event.deltaY);
+    return scales.some((scale) => {
+        const notches = Math.abs(event.wheelDeltaY * scale / 120);
+        return notches > 0.5 && isNear(notches, Math.round(notches));
+    }) && !scales.some((scale) => isNear(ratio, 3 * scale));
 }
 
 // glide mouse wheel, keyboard, and nav scrolling to a soft stop on desktop
@@ -788,17 +795,16 @@ function enableScrollGlide() {
         return;
     }
 
-    const easing = 0.18;
-    const friction = 0.72;
-    const maxVelocity = 45;
-    const stopThreshold = 0.25;
+    // how fast the page catches up with the wheel, higher is snappier
+    const stiffness = 17;
 
     let currentY = 0;
     let targetY = 0;
-    let velocityY = 0;
+    let speed = 0;
     let targetSection = null;
     let maxScroll = 0;
     let lastWheelTime = 0;
+    let isWheelGesture = false;
     let lastFrameTime = 0;
     let frameId = 0;
 
@@ -807,9 +813,7 @@ function enableScrollGlide() {
     }
 
     function getSectionY(sectionEl) {
-        const margin = parseFloat(getComputedStyle(sectionEl).scrollMarginTop) || 0;
-        // offsetTop leaves out the small shift sections have before they fade in
-        return sectionEl.offsetTop - margin;
+        return sectionEl.offsetTop - (parseFloat(getComputedStyle(sectionEl).scrollMarginTop) || 0);
     }
 
     // measure the page only when its size changes, so the frames below never have to
@@ -819,7 +823,6 @@ function enableScrollGlide() {
         if (!frameId) {
             return;
         }
-        // sections passed on the way can turn out taller or shorter than guessed
         if (targetSection) {
             targetY = clampY(getSectionY(targetSection));
         } else {
@@ -830,61 +833,54 @@ function enableScrollGlide() {
     function stopGlide() {
         cancelAnimationFrame(frameId);
         frameId = 0;
-        velocityY = 0;
+        speed = 0;
         targetSection = null;
     }
 
     function drawFrame(now) {
-        // same feel on 60hz and faster screens
-        const elapsed = Math.min(Math.max((now - lastFrameTime) / 16.667, 0.25), 3);
+        const seconds = lastFrameTime ? Math.min((now - lastFrameTime) / 1000, 0.05) : 1 / 60;
         lastFrameTime = now;
 
-        if (Math.abs(velocityY) > stopThreshold) {
-            targetY = clampY(targetY + velocityY * elapsed);
-            velocityY *= Math.pow(friction, elapsed);
-        } else {
-            velocityY = 0;
-        }
+        // a spring that never overshoots, so the speed builds up and dies down without sudden jumps
+        const distance = currentY - targetY;
+        const pull = speed + stiffness * distance;
+        const decay = Math.exp(-stiffness * seconds);
+        let nextY = targetY + (distance + pull * seconds) * decay;
+        speed = (speed - stiffness * pull * seconds) * decay;
 
-        currentY += (targetY - currentY) * (1 - Math.pow(1 - easing, elapsed));
-        const isDone = !velocityY && Math.abs(targetY - currentY) <= stopThreshold;
-        if (isDone) {
-            currentY = targetY;
+        // finish at one pixel per frame, anything slower stalls and hops and makes text jitter
+        const isSettling = distance * speed <= 0 && Math.abs(speed * seconds) < 1 && Math.abs(distance) < 12;
+        if (isSettling) {
+            nextY = currentY - Math.sign(distance) * Math.min(1, Math.abs(distance));
         }
+        currentY = nextY;
         window.scrollTo({ top: currentY, behavior: 'instant' });
 
-        if (isDone) {
+        if (isSettling && currentY === targetY) {
             stopGlide();
         } else {
             frameId = requestAnimationFrame(drawFrame);
         }
     }
 
-    function startGlide() {
+    function glideTo(y, sectionEl = null) {
+        targetSection = sectionEl;
+        targetY = clampY(Math.round(y));
         if (!frameId) {
-            lastFrameTime = performance.now();
+            lastFrameTime = 0;
             frameId = requestAnimationFrame(drawFrame);
         }
     }
 
-    function syncIdlePosition() {
+    function push(distance) {
         if (!frameId) {
             currentY = window.scrollY;
             targetY = currentY;
-        }
-    }
-
-    function push(distance, impulse) {
-        syncIdlePosition();
-        // drop the old glide right away when the direction flips
-        if (targetSection || (targetY - currentY) * distance < 0) {
+        } else if (targetSection || (targetY - currentY) * distance < 0) {
+            // drop the old glide right away when the direction flips
             targetY = currentY;
-            velocityY = 0;
-            targetSection = null;
         }
-        targetY = clampY(targetY + distance);
-        velocityY = Math.min(Math.max(velocityY + impulse, -maxVelocity), maxVelocity);
-        startGlide();
+        glideTo(targetY + distance);
     }
 
     function isPageLocked() {
@@ -892,18 +888,25 @@ function enableScrollGlide() {
     }
 
     glideToSection = (sectionEl) => {
-        syncIdlePosition();
-        velocityY = 0;
-        targetSection = sectionEl;
-        targetY = clampY(getSectionY(sectionEl));
-        startGlide();
+        if (!frameId) {
+            currentY = window.scrollY;
+        }
+        glideTo(getSectionY(sectionEl), sectionEl);
     };
 
     window.addEventListener('wheel', (event) => {
         if (event.ctrlKey || event.shiftKey || !event.deltaY || isPageLocked()) {
             return;
         }
-        if (!isMouseWheel(event)) {
+
+        // decide once per gesture, swapping between my glide and the browser's halfway feels jumpy
+        const now = performance.now();
+        const gap = now - lastWheelTime;
+        lastWheelTime = now;
+        if (gap > 200) {
+            isWheelGesture = isMouseWheel(event);
+        }
+        if (!isWheelGesture) {
             stopGlide();
             return;
         }
@@ -918,10 +921,7 @@ function enableScrollGlide() {
         delta = Math.min(Math.max(delta, -240), 240);
 
         // quick notches in a row carry a little further
-        const now = performance.now();
-        const boost = now - lastWheelTime < 140 ? 1.08 : 1;
-        lastWheelTime = now;
-        push(delta * 0.95 * boost, delta * 0.06 * boost);
+        push(delta * (gap < 140 ? 1.25 : 1.16));
     }, { passive: false });
 
     window.addEventListener('keydown', (event) => {
@@ -936,10 +936,10 @@ function enableScrollGlide() {
             return;
         }
 
-        const pageStep = window.innerHeight * 0.85;
+        const pageStep = window.innerHeight;
         const steps = {
-            ArrowDown: 95,
-            ArrowUp: -95,
+            ArrowDown: 111,
+            ArrowUp: -111,
             PageDown: pageStep,
             PageUp: -pageStep,
             ' ': event.shiftKey ? -pageStep : pageStep,
@@ -951,11 +951,10 @@ function enableScrollGlide() {
             return;
         }
         event.preventDefault();
-        const isWholePage = event.key === 'Home' || event.key === 'End';
-        push(distance, isWholePage ? 0 : distance * 0.05);
+        push(distance);
     });
 
-    // the browser can move the page mid-glide, like when a section above finishes rendering
+    // the browser can move the page mid-glide, like when something above changes size
     window.addEventListener('scroll', () => {
         const moved = window.scrollY - currentY;
         if (frameId && Math.abs(moved) > 2) {
@@ -968,6 +967,21 @@ function enableScrollGlide() {
     window.addEventListener('pointerdown', stopGlide, { passive: true });
     window.addEventListener('resize', measurePage, { passive: true });
     new ResizeObserver(measurePage).observe(document.body);
+}
+
+// hold the hover effects while the page moves, otherwise every card that passes the mouse lifts and drops
+function pauseHoverWhileScrolling() {
+    let timer = 0;
+    window.addEventListener('scroll', () => {
+        if (!timer) {
+            document.documentElement.classList.add('is-scrolling');
+        }
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            timer = 0;
+            document.documentElement.classList.remove('is-scrolling');
+        }, 120);
+    }, { passive: true });
 }
 
 // opening the site once with ?motion=full keeps the full cut in this browser, ?motion=auto undoes it
@@ -1593,9 +1607,12 @@ whenIdle(async () => {
 
 setCurrentSection(initialSection ? initialSection.id : 'about');
 if (initialSection && initialSection.id !== 'about') {
+    // set before the first paint so the nav background doesn't fade in on arrival
+    topNav.classList.add('is-scrolled');
     initialSection.scrollIntoView({ behavior: 'instant', block: 'start' });
     initialSection.classList.add('is-visible');
 }
 watchCurrentSection();
 enableScrollGlide();
+pauseHoverWhileScrolling();
 initTitleGate();

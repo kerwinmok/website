@@ -424,11 +424,13 @@ html.js.is-entering .top-nav {
 }
 
 html.js.is-entering .hero-copy,
-html.js.is-entering .content-section.reveal,
 html.js.is-entering .content-section {
     opacity: 0;
-    transform: translateY(16px);
     transition: none;
+}
+
+html.js.is-entering .hero-copy {
+    transform: translateY(16px);
 }
 
 .section {
@@ -522,20 +524,10 @@ body.has-hero-image .hero-copy p {
     padding: clamp(2rem, 5vw, 4rem) clamp(1.2rem, 6vw, 5rem) clamp(2.8rem, 7vw, 5rem);
     background: transparent;
     border-bottom: none;
-    /* skip layout and paint until the section is close to the screen */
-    content-visibility: auto;
-    contain-intrinsic-size: auto var(--likely-height, 480px);
 }
 
-/* rough heights for sections that haven't rendered yet, so the scrollbar barely moves */
-#projects { --likely-height: 640px; }
-#awards { --likely-height: 440px; }
-#experience { --likely-height: 870px; }
-#gallery { --likely-height: 600px; }
-
-/* sections clip whatever hangs out of them, so let the filter menu out while it's open */
+/* keep the open filter menu above the section below it */
 .content-section.has-open-menu {
-    content-visibility: visible;
     position: relative;
     z-index: 2;
 }
@@ -1890,20 +1882,34 @@ body.has-hero-image .hero-copy p {
     border-bottom-color: var(--ink);
 }
 
-.reveal {
-    opacity: 1;
-    transform: translateY(0);
-}
-
+/* sections only fade, moving them too makes the text smear while the page scrolls */
 .js .reveal {
     opacity: 0;
-    transform: translateY(18px);
-    transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 450ms ease-out;
 }
 
 .js .reveal.is-visible {
     opacity: 1;
-    transform: translateY(0);
+}
+
+/* coming back from the contact page, everything is already there */
+.js.skip-gate .reveal {
+    opacity: 1;
+    transition: none;
+}
+
+/* cards passing under the mouse stay put until the page stops */
+.is-scrolling .card,
+.is-scrolling .timeline li,
+.is-scrolling .album-item img,
+.is-scrolling .clip-thumb img {
+    transform: none;
+    transition: none;
+}
+
+.is-scrolling .card,
+.is-scrolling .timeline li {
+    box-shadow: 0 6px 18px rgba(18, 20, 22, 0.06), 0 1px 3px rgba(18, 20, 22, 0.04);
 }
 
 @media (max-width: 768px) {
