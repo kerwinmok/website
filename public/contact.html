@@ -14,6 +14,21 @@
         if (!('CSSViewTransitionRule' in window)) {
             document.documentElement.classList.add('page-fade');
         }
+
+        // switching back and forth quickly skips the fade, cutting it off halfway looks jumpy
+        window.addEventListener('pagereveal', function (event) {
+            if (!event.viewTransition) {
+                return;
+            }
+            try {
+                var last = Number(sessionStorage.getItem('kerwin_last_switch'));
+                sessionStorage.setItem('kerwin_last_switch', Date.now());
+                if (Date.now() - last < 700) {
+                    event.viewTransition.ready.catch(function () {});
+                    event.viewTransition.skipTransition();
+                }
+            } catch (_err) {}
+        });
     </script>
     <link rel="stylesheet" href="styles.css" />
     <script src="contact.js" defer></script>

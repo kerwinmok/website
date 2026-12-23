@@ -13,6 +13,21 @@
             var root = document.documentElement;
             root.classList.replace('no-js', 'js');
 
+            // switching back and forth quickly skips the fade, cutting it off halfway looks jumpy
+            window.addEventListener('pagereveal', function (event) {
+                if (!event.viewTransition) {
+                    return;
+                }
+                try {
+                    var last = Number(sessionStorage.getItem('kerwin_last_switch'));
+                    sessionStorage.setItem('kerwin_last_switch', Date.now());
+                    if (Date.now() - last < 700) {
+                        event.viewTransition.ready.catch(function () {});
+                        event.viewTransition.skipTransition();
+                    }
+                } catch (_err) {}
+            });
+
             // coming back from the contact page skips the title screen, a refresh still shows it
             var from = document.referrer ? new URL(document.referrer) : null;
             var fromContact = from && from.origin === location.origin && /\/contact(\.html)?$/.test(from.pathname);

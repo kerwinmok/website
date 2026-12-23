@@ -375,6 +375,16 @@ html.skip-gate .title-gate {
     animation-duration: 140ms;
 }
 
+/* let clicks reach the new page while it is still fading in */
+::view-transition {
+    pointer-events: none;
+}
+
+/* contact is too short to scroll, so leave room for the scrollbar or the menu jumps sideways */
+html:has(> .contact-page) {
+    scrollbar-gutter: stable;
+}
+
 /* short fade for browsers that can't do page view transitions yet */
 .page-fade main,
 .page-fade .site-footer {
