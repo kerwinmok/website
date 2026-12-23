@@ -1376,6 +1376,10 @@ whenIdle(async () => {
         const media = await requestMedia();
         renderGallery(media);
         syncJobPhotoButtons(media.jobs);
+        if (initialSection && initialSection.id === 'gallery' && currentSectionId === 'gallery') {
+            // a link straight to the gallery was scrolled to before it had any height
+            initialSection.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
         if (media.hero) {
             showHeroImage(media.hero);
         }
