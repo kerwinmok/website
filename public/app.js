@@ -49,8 +49,19 @@ const galleryCategoryOrder = ['photos', 'gaming', 'video', 'motorcycle'];
 const jobPhotos = window.jobPhotos = {
     bmw: [],
     staples: [],
-    supervalu: [],
-    aw: []
+    supervalu: [
+        { src: 'assets/photos/jobs/supervalu-schedule-1.jpg', meta: 'aug 2022' },
+        { src: 'assets/photos/jobs/supervalu-schedule-2.jpg', meta: 'aug 2022' }
+    ],
+    aw: [
+        { src: 'assets/photos/jobs/aw-fry-station.jpg', meta: 'oct 2021' },
+        { src: 'assets/photos/jobs/aw-headset-2021.jpg', meta: 'oct 2021' },
+        { src: 'assets/photos/jobs/aw-fryers.jpg', meta: 'dec 2021' },
+        { src: 'assets/photos/jobs/aw-kitchen-line.jpg', meta: 'feb 2022' },
+        { src: 'assets/photos/jobs/aw-breakfast.jpg', meta: 'aug 2025' },
+        { src: 'assets/photos/jobs/aw-headset-2026.jpg', meta: 'jun 2026' },
+        { src: 'assets/photos/jobs/aw-pickles.jpg', meta: 'jun 2026' }
+    ]
 };
 
 // highlight whichever top-right nav tab matches the current section
