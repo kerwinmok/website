@@ -9,26 +9,31 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
     <script>
         (function () {
             var root = document.documentElement;
-            root.classList.remove('no-js');
-            root.classList.add('js');
+            root.classList.replace('no-js', 'js');
 
-            var skipGate = false;
-            try {
-                if (sessionStorage.getItem('kerwin_nav_transition') === '1') {
-                    skipGate = true;
-                    sessionStorage.removeItem('kerwin_nav_transition');
-                }
-            } catch (_err) {}
+            // coming back from the contact page skips the title screen, a refresh still shows it
+            var from = document.referrer ? new URL(document.referrer) : null;
+            var fromContact = from && from.origin === location.origin && /\/contact(\.html)?$/.test(from.pathname);
+            var nav = performance.getEntriesByType('navigation')[0];
 
-            root.classList.add('is-entering');
-            if (skipGate) {
-                root.classList.add('skip-gate');
+            if (!fromContact || (nav && nav.type === 'reload')) {
+                root.classList.add('is-entering');
+                return;
+            }
+            root.classList.add('skip-gate');
+            if (!('CSSViewTransitionRule' in window)) {
+                root.classList.add('page-fade');
             }
         })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+    <link rel="prefetch" href="contact.html" />
+    <script type="speculationrules">
+        { "prerender": [{ "where": { "selector_matches": "a[href='contact.html']" }, "eagerness": "moderate" }] }
     </script>
 </head>
 <body>
@@ -42,7 +47,7 @@
         </div>
         <span class="gate-foot">&copy; 2026 kerwin mok</span>
     </div>
-    <div class="page-veil" id="page-veil" aria-hidden="true"></div>
+    <span class="page-top" id="page-top" aria-hidden="true"></span>
 
     <nav class="top-nav" aria-label="Primary navigation">
         <a href="#about" data-nav="about">about me</a>
@@ -606,6 +611,5 @@
         </div>
     </div>
 
-    <script src="app.js?v=22"></script>
 </body>
 </html>

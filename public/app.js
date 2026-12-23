@@ -26,9 +26,6 @@ if (projectGrid) {
     projectCards = Array.from(projectGrid.querySelectorAll('.card'));
 }
 
-document.documentElement.classList.remove('no-js');
-document.documentElement.classList.add('js');
-
 // photos i show in the gallery at the bottom
 const photoFiles = [
     'gsx250r-road.jpg',
@@ -1030,20 +1027,6 @@ function enableFloatyWheelScroll() {
     );
 }
 
-// route top nav anchor clicks through smooth scrolling or smooth cross-page transitions
-let isNavigating = false;
-
-function waitForFontsReady(maxMs) {
-    const timeout = new Promise((resolve) => setTimeout(resolve, maxMs));
-    if (!document.fonts || !document.fonts.ready) {
-        return timeout;
-    }
-    return Promise.race([
-        document.fonts.ready.catch(() => {}),
-        timeout
-    ]);
-}
-
 function markVisibleReveals(extraEl) {
     if (extraEl && extraEl.classList.contains('reveal')) {
         extraEl.classList.add('is-visible');
@@ -1191,24 +1174,11 @@ function playGateCut(onReveal, onDone, withFlashes) {
 
 function initTitleGate() {
     const root = document.documentElement;
-    if (root.classList.contains('skip-gate') || !titleGate || titleGate.hidden) {
-        if (titleGate) {
-            titleGate.hidden = true;
-        }
-        const veilFailSafe = setTimeout(() => {
-            root.classList.remove('is-entering');
-        }, 1500);
-
-        waitForFontsReady(450).then(() => {
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    setTimeout(() => {
-                        clearTimeout(veilFailSafe);
-                        root.classList.remove('is-entering');
-                    }, 70);
-                });
-            });
-        });
+    if (!titleGate) {
+        return;
+    }
+    if (root.classList.contains('skip-gate')) {
+        titleGate.remove();
         return;
     }
 
@@ -1227,10 +1197,18 @@ function initTitleGate() {
         'Dead'
     ]);
 
-    function detachGateListeners() {
+    // the page shows and scrolls right away while the title screen finishes on top of it
+    function openPage() {
+        // keep the title screen from shifting when the scrollbar comes back
+        titleGate.style.width = `${window.innerWidth}px`;
+        titleGate.classList.add('is-open');
+        root.classList.remove('is-entering');
+        document.body.style.overflow = '';
+    }
+
+    function removeGate() {
         window.removeEventListener('keydown', onGateKeydown, true);
-        titleGate.removeEventListener('click', onGateClick);
-        titleGate.removeEventListener('wheel', onGateWheel);
+        titleGate.remove();
     }
 
     function dismissGate(withCut) {
@@ -1239,26 +1217,16 @@ function initTitleGate() {
         }
         gateDismissed = true;
 
-        const showPage = () => root.classList.remove('is-entering');
-        const finish = () => {
-            detachGateListeners();
-            titleGate.hidden = true;
-            document.body.style.overflow = '';
-        };
-
         if (!withCut || typeof titleGate.animate !== 'function') {
             titleGate.classList.add('is-exiting');
-            setTimeout(() => {
-                titleGate.classList.add('is-done');
-                showPage();
-            }, 120);
-            setTimeout(finish, 680);
+            openPage();
+            setTimeout(removeGate, 340);
             return;
         }
 
         // cut without the flashes for anyone who asked for less motion
         const wantsLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        playGateCut(showPage, finish, fullMotion || !wantsLessMotion);
+        playGateCut(openPage, removeGate, fullMotion || !wantsLessMotion);
     }
 
     function onGateKeydown(event) {
@@ -1285,63 +1253,25 @@ function initTitleGate() {
         dismissGate(onName);
     }
 
-    // scrolling should not open the title screen or move the page behind it
-    function onGateWheel(event) {
-        event.preventDefault();
-    }
-
     window.addEventListener('keydown', onGateKeydown, true);
     titleGate.addEventListener('click', onGateClick);
-    titleGate.addEventListener('wheel', onGateWheel, { passive: false });
 }
 
-window.addEventListener('pageshow', (event) => {
-    isNavigating = false;
-    document.body.classList.remove('is-leaving');
-    if (event.persisted) {
-        document.documentElement.classList.remove('is-entering');
-        if (titleGate) {
-            titleGate.hidden = true;
-        }
-        document.body.style.overflow = '';
-    }
-});
-
+// tabs that point at a section scroll there, the contact tab is a normal link
 navLinks.forEach((link) => {
+    const targetSection = link.hash && document.getElementById(link.hash.slice(1));
+    if (!targetSection) {
+        return;
+    }
+
     link.addEventListener('click', (event) => {
-        const href = link.getAttribute('href') || '';
-        if (!href.startsWith('#')) {
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
-                return;
-            }
-            event.preventDefault();
-            if (isNavigating) {
-                return;
-            }
-            isNavigating = true;
-            try {
-                sessionStorage.setItem('kerwin_nav_transition', '1');
-            } catch (_err) {}
-            document.body.classList.add('is-leaving');
-            setTimeout(() => {
-                window.location.href = href;
-            }, 430);
-            return;
-        }
-
-        const targetId = href.slice(1);
-        const targetSection = document.getElementById(targetId);
-        if (!targetSection) {
-            return;
-        }
-
         event.preventDefault();
-        if (link.getAttribute('data-nav') === 'home' && typeof minimizeProjectsIfUnfiltered === 'function') {
+        if (link.getAttribute('data-nav') === 'home') {
             minimizeProjectsIfUnfiltered();
         }
         scrollToSectionElement(targetSection);
-        setCurrentSection(targetId);
-        syncUrlHash(targetId);
+        setCurrentSection(targetSection.id);
+        syncUrlHash(targetSection.id);
     });
 });
 
