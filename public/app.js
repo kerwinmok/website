@@ -1058,7 +1058,7 @@ function markVisibleReveals(extraEl) {
 }
 
 // slash the title screen in two at a random angle, flash, then slide the halves apart
-function playGateCut(onReveal, onDone) {
+function playGateCut(onReveal, onDone, withFlashes) {
     const total = 860;
     const maxAngle = 14;
     const degrees = (Math.random() * 2 - 1) * maxAngle;
@@ -1156,18 +1156,20 @@ function playGateCut(onReveal, onDone) {
     ]);
 
     // impact frames: inverted with speed lines, then solid white
-    const dark = addLayer(titleGate, 'gate-impact is-dark');
-    dark.append(face);
-    addLine(dark, 'gate-slash');
-    for (let i = 0; i < 6; i += 1) {
-        const offset = (i % 2 ? 1 : -1) * height * (0.1 + Math.random() * 0.34);
-        const streak = addLine(dark, 'gate-streak', offset);
-        streak.style.transform = `${turn} translateX(${(Math.random() - 0.5) * 90}vmax) scaleX(${0.25 + Math.random() * 0.25})`;
+    if (withFlashes) {
+        const dark = addLayer(titleGate, 'gate-impact is-dark');
+        dark.append(face);
+        addLine(dark, 'gate-slash');
+        for (let i = 0; i < 6; i += 1) {
+            const offset = (i % 2 ? 1 : -1) * height * (0.1 + Math.random() * 0.34);
+            const streak = addLine(dark, 'gate-streak', offset);
+            streak.style.transform = `${turn} translateX(${(Math.random() - 0.5) * 90}vmax) scaleX(${0.25 + Math.random() * 0.25})`;
+        }
+        flash(dark, 60, 115, 1);
+        flash(addLayer(titleGate, 'gate-impact'), 115, 175, 70);
     }
-    flash(dark, 60, 115, 1);
-    flash(addLayer(titleGate, 'gate-impact'), 115, 175, 70);
 
-    // the page gets ready behind the white flash
+    // the page gets ready before the halves slide apart
     setTimeout(onReveal, 130);
     setTimeout(onDone, total);
 }
@@ -1215,7 +1217,7 @@ function initTitleGate() {
         titleGate.removeEventListener('wheel', onGateWheel);
     }
 
-    function dismissGate() {
+    function dismissGate(withCut) {
         if (gateDismissed) {
             return;
         }
@@ -1228,9 +1230,7 @@ function initTitleGate() {
             document.body.style.overflow = '';
         };
 
-        // plain fade without flashes for anyone who asked for less motion
-        const wantsLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (wantsLessMotion || typeof titleGate.animate !== 'function') {
+        if (!withCut || typeof titleGate.animate !== 'function') {
             titleGate.classList.add('is-exiting');
             setTimeout(() => {
                 titleGate.classList.add('is-done');
@@ -1240,7 +1240,9 @@ function initTitleGate() {
             return;
         }
 
-        playGateCut(showPage, finish);
+        // cut without the flashes for anyone who asked for less motion
+        const wantsLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        playGateCut(showPage, finish, !wantsLessMotion);
     }
 
     function onGateKeydown(event) {
@@ -1254,12 +1256,17 @@ function initTitleGate() {
         event.stopImmediatePropagation();
         // a key still held down from the last page should not count
         if (!event.repeat) {
-            dismissGate();
+            dismissGate(false);
         }
     }
 
-    function onGateClick() {
-        dismissGate();
+    // the name gets the cut, anywhere else just fades
+    function onGateClick(event) {
+        const slack = 16;
+        const nameRect = titleGate.querySelector('.gate-wordmark').getBoundingClientRect();
+        const onName = event.clientX >= nameRect.left - slack && event.clientX <= nameRect.right + slack
+            && event.clientY >= nameRect.top - slack && event.clientY <= nameRect.bottom + slack;
+        dismissGate(onName);
     }
 
     // scrolling should not open the title screen or move the page behind it
