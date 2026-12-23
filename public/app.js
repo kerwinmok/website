@@ -21,9 +21,19 @@ const titleGate = document.getElementById('title-gate');
 const projectSection = document.getElementById('projects');
 const projectGrid = document.getElementById('project-grid');
 const projectMore = document.getElementById('project-more');
-let projectCards = [];
-if (projectGrid) {
-    projectCards = Array.from(projectGrid.querySelectorAll('.card'));
+
+// load one of my json files. a page opened straight from disk can't fetch, so open-static.ps1 puts the json in the page
+async function loadJson(path) {
+    const inline = document.querySelector(`script[data-json="${path}"]`);
+    if (inline) {
+        return JSON.parse(inline.textContent);
+    }
+
+    const response = await fetch(path);
+    if (!response.ok) {
+        throw new Error(`${path} returned ${response.status}`);
+    }
+    return response.json();
 }
 
 // photos i show in the gallery at the bottom
@@ -489,8 +499,8 @@ const projectMinimizeToggle = document.getElementById('project-minimize-toggle')
 const projectsCount = document.getElementById('projects-count');
 const projectsEmpty = document.getElementById('projects-empty');
 const projectsEmptyReset = document.getElementById('projects-empty-reset');
-const projectSortButtons = projectFilterMenu ? Array.from(projectFilterMenu.querySelectorAll('[data-sort]')) : [];
-const projectTagButtons = projectFilterMenu ? Array.from(projectFilterMenu.querySelectorAll('[data-tag]')) : [];
+const projectSortButtons = Array.from(projectFilterMenu.querySelectorAll('[data-sort]'));
+const projectTagButtons = Array.from(projectFilterMenu.querySelectorAll('[data-tag]'));
 
 let projectsMinimized = true;
 let projectSearchQuery = '';
@@ -501,59 +511,108 @@ function hasActiveProjectFilter() {
     return projectSearchQuery !== '' || projectTag !== 'all';
 }
 
-function getCardTitle(card) {
-    const heading = card.querySelector('h3');
-    return heading ? heading.textContent.trim().toLowerCase() : '';
-}
+// all 20 projects live in data/projects.json, only the first three are in the page to begin with
+let projects = null;
+let projectsRequest = null;
 
-function getCardDateMs(card) {
-    const raw = card.getAttribute('data-date') || '';
-    const parsed = Date.parse(raw);
-    return Number.isNaN(parsed) ? 0 : parsed;
-}
-
-function getCardOrder(card) {
-    const parsed = parseInt(card.getAttribute('data-order') || '0', 10);
-    return Number.isNaN(parsed) ? 0 : parsed;
-}
-
-function cardMatchesFilter(card) {
-    if (projectTag !== 'all') {
-        const tags = (card.getAttribute('data-tags') || '').split(/\s+/).filter(Boolean);
-        if (!tags.includes(projectTag)) {
-            return false;
-        }
+function requestProjects() {
+    if (!projectsRequest) {
+        projectsRequest = loadJson('data/projects.json').catch((err) => {
+            projectsRequest = null;
+            throw err;
+        });
     }
-
-    if (projectSearchQuery !== '') {
-        const descEl = card.querySelector('p');
-        const haystack = [
-            getCardTitle(card),
-            descEl ? descEl.textContent.toLowerCase() : '',
-            (card.getAttribute('data-tags') || '').toLowerCase(),
-            (card.getAttribute('data-date-label') || '').toLowerCase()
-        ].join(' ');
-        if (!haystack.includes(projectSearchQuery)) {
-            return false;
-        }
-    }
-
-    return true;
+    return projectsRequest;
 }
 
-function sortProjectCards(cards) {
-    return cards.slice().sort((a, b) => {
-        if (projectSort === 'recent') {
-            return getCardDateMs(b) - getCardDateMs(a);
-        }
-        if (projectSort === 'oldest') {
-            return getCardDateMs(a) - getCardDateMs(b);
-        }
-        if (projectSort === 'alpha') {
-            return getCardTitle(a).localeCompare(getCardTitle(b));
-        }
-        return getCardOrder(a) - getCardOrder(b);
+function formatProjectDate(date) {
+    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    return `${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
+function createProjectCard(project, dateLabel) {
+    const card = document.createElement('article');
+    card.className = 'card';
+
+    const head = document.createElement('div');
+    head.className = 'card-head';
+    const title = document.createElement('h3');
+    title.textContent = project.title;
+    const date = document.createElement('span');
+    date.className = 'card-date';
+    date.textContent = dateLabel;
+    head.append(title, date);
+
+    const text = document.createElement('p');
+    text.textContent = project.text;
+
+    const links = project.links.map(([label, href]) => {
+        const link = document.createElement('a');
+        link.className = 'project-link';
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = label;
+        return link;
     });
+
+    card.append(head, text);
+    if (links.length > 1) {
+        const row = document.createElement('div');
+        row.className = 'project-links';
+        row.append(...links);
+        card.append(row);
+    } else {
+        card.append(...links);
+    }
+    return card;
+}
+
+// build the missing cards once and keep everything sorting and searching needs next to them
+function buildProjects(list) {
+    const pageCards = Array.from(projectGrid.children);
+
+    projects = list.map((project, order) => {
+        const date = new Date(project.date);
+        const dateLabel = formatProjectDate(date);
+        return {
+            el: pageCards[order] || createProjectCard(project, dateLabel),
+            order,
+            dateMs: date.getTime(),
+            title: project.title.toLowerCase(),
+            tags: new Set(project.tags),
+            haystack: [project.title, project.text, project.tags.join(' '), dateLabel].join(' ').toLowerCase()
+        };
+    });
+    projectGrid.append(...projects.slice(pageCards.length).map((project) => project.el));
+}
+
+function projectMatchesFilter(project) {
+    return (projectTag === 'all' || project.tags.has(projectTag))
+        && project.haystack.includes(projectSearchQuery);
+}
+
+const projectSorts = {
+    featured: (a, b) => a.order - b.order,
+    recent: (a, b) => b.dateMs - a.dateMs,
+    oldest: (a, b) => a.dateMs - b.dateMs,
+    alpha: (a, b) => a.title.localeCompare(b.title)
+};
+
+// the cards only move in the page when the sort order changes
+function setProjectSort(nextSort) {
+    if (nextSort === projectSort) {
+        return;
+    }
+    projectSort = nextSort;
+    if (projects) {
+        sortProjects();
+    }
+}
+
+function sortProjects() {
+    projects.sort(projectSorts[projectSort]);
+    projectGrid.append(...projects.map((project) => project.el));
 }
 
 function updateFilterMenuUi() {
@@ -570,196 +629,150 @@ function updateFilterMenuUi() {
     });
 
     const isNonDefault = projectSort !== 'featured' || projectTag !== 'all';
-    if (projectFilterToggle) {
-        projectFilterToggle.classList.toggle('has-active-filter', isNonDefault);
-    }
-    if (projectFilterReset) {
-        projectFilterReset.disabled = !isNonDefault && projectSearchQuery === '';
-    }
+    projectFilterToggle.classList.toggle('has-active-filter', isNonDefault);
+    projectFilterReset.disabled = !isNonDefault && projectSearchQuery === '';
 }
 
 function setFilterMenuOpen(isOpen) {
-    if (!projectFilterMenu || !projectFilterToggle) {
-        return;
-    }
-
     projectFilterMenu.hidden = !isOpen;
+    projectSection.classList.toggle('has-open-menu', isOpen);
     projectFilterToggle.classList.toggle('is-open', isOpen);
     projectFilterToggle.setAttribute('aria-expanded', String(isOpen));
 }
 
 function resetProjectFilters() {
     projectSearchQuery = '';
-    projectSort = 'featured';
     projectTag = 'all';
-    if (projectSearchInput) {
-        projectSearchInput.value = '';
-    }
-    updateProjectList();
+    setProjectSort('featured');
+    projectSearchInput.value = '';
+    showProjects();
 }
 
 function minimizeProjectsIfUnfiltered() {
-    if (!hasActiveProjectFilter()) {
+    if (projects && !hasActiveProjectFilter()) {
         projectsMinimized = true;
         updateProjectList();
     }
 }
 
+// load the full list the first time it's needed, then apply the current search, filter, and sort
+async function showProjects() {
+    if (!projects) {
+        try {
+            const list = await requestProjects();
+            if (!projects) {
+                buildProjects(list);
+                sortProjects();
+            }
+        } catch (err) {
+            console.warn('could not load the project list:', err);
+            projectsMinimized = true;
+            projectsCount.textContent = 'could not load projects, try again';
+            return;
+        }
+    }
+    updateProjectList();
+}
+
 function updateProjectList() {
-    if (!projectGrid) {
-        return;
-    }
-
-    const totalCount = projectCards.length;
-    const sorted = sortProjectCards(projectCards);
-    const matching = [];
-    const nonMatching = [];
-
-    sorted.forEach((card) => {
-        if (cardMatchesFilter(card)) {
-            matching.push(card);
-        } else {
-            nonMatching.push(card);
-        }
-    });
-
+    const totalCount = projects.length;
     const activeFilter = hasActiveProjectFilter();
-    const shouldMinimize = projectsMinimized && !activeFilter && matching.length > 3;
-    const visibleLimit = shouldMinimize ? 3 : matching.length;
+    const matchCount = activeFilter ? projects.filter(projectMatchesFilter).length : totalCount;
+    const canMinimize = !activeFilter && matchCount > 3;
+    const shouldMinimize = projectsMinimized && canMinimize;
+    const visibleLimit = shouldMinimize ? 3 : matchCount;
 
-    const fragment = document.createDocumentFragment();
-    matching.forEach((card, index) => {
-        card.classList.toggle('is-hidden-card', index >= visibleLimit);
-        fragment.appendChild(card);
+    let shown = 0;
+    projects.forEach((project) => {
+        const isVisible = shown < visibleLimit && projectMatchesFilter(project);
+        shown += isVisible ? 1 : 0;
+        project.el.classList.toggle('is-hidden-card', !isVisible);
     });
-    nonMatching.forEach((card) => {
-        card.classList.add('is-hidden-card');
-        fragment.appendChild(card);
-    });
-    projectGrid.appendChild(fragment);
 
-    if (projectSearchClear) {
-        projectSearchClear.hidden = projectSearchQuery === '';
+    projectSearchClear.hidden = projectSearchQuery === '';
+    projectsEmpty.hidden = matchCount > 0;
+
+    if (activeFilter) {
+        projectsCount.textContent = `${matchCount} matching`;
+    } else if (shouldMinimize) {
+        projectsCount.textContent = `showing ${visibleLimit} of ${totalCount}`;
+    } else {
+        projectsCount.textContent = `${totalCount} projects`;
     }
 
-    if (projectsEmpty) {
-        projectsEmpty.hidden = matching.length > 0;
-    }
+    projectMinimizeToggle.hidden = !canMinimize;
+    projectMinimizeToggle.setAttribute('aria-expanded', String(!shouldMinimize));
+    projectMinimizeToggle.querySelector('[data-minimize-label]').textContent = shouldMinimize ? 'expand' : 'minimize';
+    projectMinimizeToggle.classList.toggle('is-expanded', !shouldMinimize);
 
-    if (projectsCount) {
-        if (matching.length === 0) {
-            projectsCount.textContent = '0 matching';
-        } else if (activeFilter) {
-            projectsCount.textContent = `${matching.length} matching`;
-        } else if (shouldMinimize) {
-            projectsCount.textContent = `showing ${visibleLimit} of ${totalCount}`;
-        } else {
-            projectsCount.textContent = `${totalCount} projects`;
-        }
-    }
-
-    if (projectMinimizeToggle) {
-        const canToggleMinimize = !activeFilter && matching.length > 3;
-        projectMinimizeToggle.hidden = !canToggleMinimize;
-        const expanded = !shouldMinimize;
-        projectMinimizeToggle.setAttribute('aria-expanded', String(expanded));
-        const label = projectMinimizeToggle.querySelector('[data-minimize-label]');
-        if (label) {
-            label.textContent = expanded ? 'minimize' : 'expand';
-        }
-        projectMinimizeToggle.classList.toggle('is-expanded', expanded);
-    }
-
-    if (projectMore) {
-        const canShowMore = !activeFilter && matching.length > 3;
-        projectMore.hidden = !canShowMore;
-        projectMore.setAttribute('aria-expanded', String(!shouldMinimize));
-        projectMore.textContent = shouldMinimize
-            ? `show all ${matching.length} projects`
-            : 'minimize projects';
-    }
+    projectMore.hidden = !canMinimize;
+    projectMore.setAttribute('aria-expanded', String(!shouldMinimize));
+    projectMore.textContent = shouldMinimize ? `show all ${matchCount} projects` : 'minimize projects';
 
     updateFilterMenuUi();
 }
 
-if (projectSearchInput) {
-    projectSearchInput.addEventListener('input', () => {
-        projectSearchQuery = projectSearchInput.value.trim().toLowerCase();
-        updateProjectList();
-    });
-}
+projectSearchInput.addEventListener('input', () => {
+    projectSearchQuery = projectSearchInput.value.trim().toLowerCase();
+    showProjects();
+});
 
-if (projectSearchClear) {
-    projectSearchClear.addEventListener('click', () => {
-        projectSearchQuery = '';
-        if (projectSearchInput) {
-            projectSearchInput.value = '';
-            projectSearchInput.focus();
-        }
-        updateProjectList();
-    });
-}
+projectSearchClear.addEventListener('click', () => {
+    projectSearchQuery = '';
+    projectSearchInput.value = '';
+    projectSearchInput.focus();
+    showProjects();
+});
 
-if (projectFilterToggle && projectFilterMenu) {
-    projectFilterToggle.addEventListener('click', (event) => {
-        event.stopPropagation();
-        setFilterMenuOpen(projectFilterMenu.hidden);
-    });
+projectFilterToggle.addEventListener('click', () => {
+    setFilterMenuOpen(projectFilterMenu.hidden);
+});
 
-    projectFilterMenu.addEventListener('click', (event) => {
-        event.stopPropagation();
-    });
-
-    document.addEventListener('click', (event) => {
-        if (!projectFilterMenu.hidden && projectFilterWrap && !projectFilterWrap.contains(event.target)) {
-            setFilterMenuOpen(false);
-        }
-    });
-}
+document.addEventListener('click', (event) => {
+    if (!projectFilterMenu.hidden && !projectFilterWrap.contains(event.target)) {
+        setFilterMenuOpen(false);
+    }
+});
 
 projectSortButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-        projectSort = btn.getAttribute('data-sort') || 'featured';
-        updateProjectList();
+        setProjectSort(btn.getAttribute('data-sort'));
+        showProjects();
     });
 });
 
 projectTagButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-        projectTag = btn.getAttribute('data-tag') || 'all';
-        updateProjectList();
+        projectTag = btn.getAttribute('data-tag');
+        showProjects();
     });
 });
 
-if (projectFilterReset) {
-    projectFilterReset.addEventListener('click', () => {
-        resetProjectFilters();
-    });
-}
+projectFilterReset.addEventListener('click', resetProjectFilters);
+projectsEmptyReset.addEventListener('click', resetProjectFilters);
 
-if (projectsEmptyReset) {
-    projectsEmptyReset.addEventListener('click', () => {
-        resetProjectFilters();
-    });
-}
+projectMinimizeToggle.addEventListener('click', () => {
+    projectsMinimized = !projectsMinimized;
+    showProjects();
+});
 
-if (projectMinimizeToggle) {
-    projectMinimizeToggle.addEventListener('click', () => {
-        projectsMinimized = !projectsMinimized;
-        updateProjectList();
-    });
-}
+projectMore.addEventListener('click', () => {
+    projectsMinimized = !projectsMinimized;
+    showProjects();
 
-if (projectMore) {
-    projectMore.addEventListener('click', () => {
-        projectsMinimized = !projectsMinimized;
-        updateProjectList();
+    if (projectsMinimized) {
+        scrollToSectionElement(projectSection);
+    }
+});
 
-        if (projectsMinimized && projectSection) {
-            scrollToSectionElement(projectSection);
+// start the download when a project control is pointed at or focused, so the click itself feels instant
+['pointerover', 'focusin'].forEach((type) => {
+    projectSection.addEventListener(type, (event) => {
+        if (!projectsRequest && event.target.closest('.projects-controls, .project-more')) {
+            requestProjects().catch(() => {});
         }
-    });
-}
+    }, { passive: true });
+});
 
 function scrollToSectionElement(sectionEl) {
     sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1391,7 +1404,7 @@ window.addEventListener('keydown', (event) => {
     }
 
     if (event.key === 'Escape') {
-        if (projectFilterMenu && !projectFilterMenu.hidden) {
+        if (!projectFilterMenu.hidden) {
             setFilterMenuOpen(false);
         }
         if (photoLightbox && !photoLightbox.hidden) {
@@ -1414,7 +1427,6 @@ function updateWorkTotalTooltips() {
 renderPhotoAlbum();
 renderClips();
 loadHeroImageIfPresent();
-updateProjectList();
 updateWorkTotalTooltips();
 syncJobPhotoButtons();
 
