@@ -6,3 +6,10 @@ out/
 *.pdf
 *.tex
 *.docx
+
+# original photos and clips, plus the web copies of my job photos
+media-src/
+public/assets/photos/jobs/
+
+node_modules/
+dist/
