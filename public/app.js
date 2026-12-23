@@ -1082,7 +1082,6 @@ function initTitleGate() {
 
     document.body.style.overflow = 'hidden';
     let gateDismissed = false;
-    let gateTouchStartY = null;
 
     const ignoredKeys = new Set([
         'Shift',
@@ -1099,8 +1098,6 @@ function initTitleGate() {
         window.removeEventListener('keydown', onGateKeydown, true);
         titleGate.removeEventListener('click', onGateClick);
         titleGate.removeEventListener('wheel', onGateWheel);
-        titleGate.removeEventListener('touchstart', onGateTouchStart);
-        titleGate.removeEventListener('touchend', onGateTouchEnd);
     }
 
     function dismissGate() {
@@ -1136,36 +1133,14 @@ function initTitleGate() {
         dismissGate();
     }
 
+    // scrolling should not open the title screen or move the page behind it
     function onGateWheel(event) {
-        if (event.deltaY > 18) {
-            event.preventDefault();
-            dismissGate();
-        }
-    }
-
-    function onGateTouchStart(event) {
-        if (event.touches && event.touches.length === 1) {
-            gateTouchStartY = event.touches[0].clientY;
-        }
-    }
-
-    function onGateTouchEnd(event) {
-        if (gateTouchStartY === null || !event.changedTouches || !event.changedTouches.length) {
-            gateTouchStartY = null;
-            return;
-        }
-        const deltaY = event.changedTouches[0].clientY - gateTouchStartY;
-        gateTouchStartY = null;
-        if (deltaY < -36) {
-            dismissGate();
-        }
+        event.preventDefault();
     }
 
     window.addEventListener('keydown', onGateKeydown, true);
     titleGate.addEventListener('click', onGateClick);
     titleGate.addEventListener('wheel', onGateWheel, { passive: false });
-    titleGate.addEventListener('touchstart', onGateTouchStart, { passive: true });
-    titleGate.addEventListener('touchend', onGateTouchEnd, { passive: true });
 }
 
 window.addEventListener('pageshow', (event) => {
