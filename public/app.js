@@ -142,26 +142,31 @@ function loadHeroImageIfPresent() {
     heroImage.src = 'assets/photos/AboutMe.jpg';
 }
 
-// find the section closest to the upper viewport marker
+// find the section under the upper viewport marker, or the last one at the page bottom
 function updateCurrentSectionByScroll() {
     if (!sections.length) {
         return;
     }
 
     const markerY = window.innerHeight * 0.38;
+    const isAtBottom = window.scrollY > 0
+        && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
     let closestSection = sections[0];
     let closestDistance = Number.POSITIVE_INFINITY;
 
     sections.forEach((section) => {
         const rect = section.getBoundingClientRect();
-        const sectionCenter = rect.top + rect.height / 2;
-        const distance = Math.abs(sectionCenter - markerY);
+        const distance = Math.max(rect.top - markerY, markerY - rect.bottom, 0);
 
         if (distance < closestDistance) {
             closestDistance = distance;
             closestSection = section;
         }
     });
+
+    if (isAtBottom) {
+        closestSection = sections[sections.length - 1];
+    }
 
     setCurrentSection(closestSection.id);
     syncUrlHash(closestSection.id);
@@ -924,7 +929,8 @@ const revealObserver = new IntersectionObserver(
         });
     },
     {
-        threshold: 0.15
+        // use a screen offset instead of a ratio so a very tall section on a phone still fades in
+        rootMargin: '0px 0px -12% 0px'
     }
 );
 
