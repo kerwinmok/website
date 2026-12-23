@@ -1,0 +1,30 @@
+{
+  "baseUrl": "assets/photos/",
+  "hero": null,
+  "gallery": [
+    { "name": "gsx250r-road", "alt": "black gsx250r parked on a wet road at night with traffic blurring past", "width": 768, "height": 1024, "widths": [ 480, 768 ] },
+    { "name": "gsx250r-cat-1", "alt": "white cat sitting on the seat of a gsx250r in an empty parking lot", "width": 768, "height": 1024, "widths": [ 480, 768 ] },
+    { "name": "gsx250r-cat-2", "alt": "white cat looking off to the side from the seat of a gsx250r", "width": 768, "height": 1024, "widths": [ 480, 768 ] }
+  ],
+  "clips": [],
+  "jobs": {
+    "bmw": [],
+    "staples": [],
+    "supervalu": [
+      { "name": "jobs/supervalu-schedule-1", "meta": "aug 2022", "width": 1050, "height": 1400, "widths": [ 480, 800, 1050 ] },
+      { "name": "jobs/supervalu-schedule-2", "meta": "aug 2022", "width": 1400, "height": 1357, "widths": [ 480, 800, 1400 ] }
+    ],
+    "aw": [
+      { "name": "jobs/aw-fry-station", "meta": "oct 2021", "width": 1050, "height": 1400, "widths": [ 480, 800, 1050 ] },
+      { "name": "jobs/aw-headset-2021", "meta": "oct 2021", "width": 1050, "height": 1400, "widths": [ 480, 800, 1050 ] },
+      { "name": "jobs/aw-fryers", "meta": "dec 2021", "width": 1050, "height": 1400, "widths": [ 480, 800, 1050 ] },
+      { "name": "jobs/aw-kitchen-line", "meta": "feb 2022", "width": 1050, "height": 1400, "widths": [ 480, 800, 1050 ] },
+      { "name": "jobs/aw-breakfast", "meta": "aug 2025", "width": 1050, "height": 1400, "widths": [ 480, 800, 1050 ] },
+      { "video": "jobs/aw-uniform.mp4", "meta": "jun 2026" },
+      { "name": "jobs/aw-headset-2026", "meta": "jun 2026", "width": 1050, "height": 1400, "widths": [ 480, 800, 1050 ] },
+      { "name": "jobs/aw-pickles", "meta": "jun 2026", "width": 1050, "height": 1400, "widths": [ 480, 800, 1050 ] },
+      { "video": "jobs/aw-uniform-change-1.mp4", "meta": "jul 2026" },
+      { "video": "jobs/aw-uniform-change-2.mp4", "meta": "jul 2026" }
+    ]
+  }
+}
