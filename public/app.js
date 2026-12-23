@@ -46,6 +46,7 @@ const galleryCategoryOrder = ['photos', 'gaming', 'video', 'motorcycle'];
 
 // job proof photos for the "view photos" slideshow popup on each experience card
 // example entry: { src: 'assets/photos/jobs/bmw-1.jpg', caption: 'front desk morning shift', meta: 'vancouver · 2026' }
+// short clips work too, use an .mp4 src and it plays muted on a loop
 const jobPhotos = window.jobPhotos = {
     bmw: [],
     staples: [],
@@ -1302,6 +1303,8 @@ const vscoCounter = document.getElementById('vsco-counter');
 const vscoClose = document.getElementById('vsco-close');
 const vscoStage = document.getElementById('vsco-stage');
 const vscoImg = document.getElementById('vsco-img');
+const vscoVideo = document.getElementById('vsco-video');
+const vscoMedia = [vscoImg, vscoVideo].filter(Boolean);
 const vscoPrev = document.getElementById('vsco-prev');
 const vscoNext = document.getElementById('vsco-next');
 const vscoCaptionBar = document.getElementById('vsco-caption-bar');
@@ -1372,10 +1375,47 @@ function renderSlideshowDots() {
     });
 }
 
+// stop the slideshow clip and drop its file so nothing keeps playing in the background
+function clearSlideVideo() {
+    if (!vscoVideo) {
+        return;
+    }
+
+    vscoVideo.hidden = true;
+    vscoVideo.controls = false;
+    if (vscoVideo.hasAttribute('src')) {
+        vscoVideo.pause();
+        vscoVideo.removeAttribute('src');
+        vscoVideo.load();
+    }
+}
+
+function showSlideVideo(slide) {
+    vscoVideo.src = slide.src;
+    vscoVideo.muted = true;
+    vscoVideo.setAttribute('aria-label', slide.caption || `${vscoTitle ? vscoTitle.textContent : 'job'} clip`);
+    vscoVideo.hidden = false;
+    vscoVideo.play().catch((err) => {
+        // low power mode can block autoplay, so give a play button instead
+        if (err.name === 'NotAllowedError') {
+            vscoVideo.controls = true;
+        }
+    });
+}
+
 function applySlideContent(slide) {
+    const isVideo = Boolean(vscoVideo) && /\.mp4$/i.test(slide.src);
+
+    clearSlideVideo();
+    if (isVideo) {
+        showSlideVideo(slide);
+    }
     if (vscoImg) {
-        vscoImg.src = slide.src;
-        vscoImg.alt = slide.caption || (vscoTitle ? `${vscoTitle.textContent} photo` : 'Job photo');
+        vscoImg.hidden = isVideo;
+        if (!isVideo) {
+            vscoImg.src = slide.src;
+            vscoImg.alt = slide.caption || (vscoTitle ? `${vscoTitle.textContent} photo` : 'Job photo');
+        }
     }
     if (vscoCaption) {
         vscoCaption.textContent = slide.caption || '';
@@ -1405,17 +1445,21 @@ function showJobSlide(nextIndex, direction) {
 
     clearTimeout(slideSwapTimer);
 
-    vscoImg.style.setProperty('--slide-shift', `${dir * -14}px`);
-    vscoImg.classList.add('is-transitioning');
+    vscoMedia.forEach((media) => {
+        media.style.setProperty('--slide-shift', `${dir * -14}px`);
+        media.classList.add('is-transitioning');
+    });
     if (vscoCaptionBar) {
         vscoCaptionBar.classList.add('is-transitioning');
     }
 
     slideSwapTimer = setTimeout(() => {
         applySlideContent(activeJobSlides[wrapped]);
-        vscoImg.style.setProperty('--slide-shift', `${dir * 14}px`);
-        void vscoImg.offsetWidth;
-        vscoImg.classList.remove('is-transitioning');
+        vscoMedia.forEach((media) => {
+            media.style.setProperty('--slide-shift', `${dir * 14}px`);
+            void media.offsetWidth;
+            media.classList.remove('is-transitioning');
+        });
         if (vscoCaptionBar) {
             vscoCaptionBar.classList.remove('is-transitioning');
         }
@@ -1432,6 +1476,7 @@ function openJobSlideshow(jobKey, jobLabel) {
     clearTimeout(slideSwapTimer);
     activeJobSlides = slides;
     activeSlideIndex = 0;
+    vscoMedia.forEach((media) => media.classList.remove('is-transitioning'));
 
     if (vscoTitle) {
         vscoTitle.textContent = jobLabel || jobKey;
@@ -1451,8 +1496,8 @@ function openJobSlideshow(jobKey, jobLabel) {
             vscoImg.hidden = true;
             vscoImg.src = '';
             vscoImg.alt = '';
-            vscoImg.classList.remove('is-transitioning');
         }
+        clearSlideVideo();
         if (vscoCaptionBar) {
             vscoCaptionBar.hidden = true;
             vscoCaptionBar.classList.remove('is-transitioning');
@@ -1479,7 +1524,6 @@ function openJobSlideshow(jobKey, jobLabel) {
         }
         if (vscoImg) {
             vscoImg.hidden = false;
-            vscoImg.classList.remove('is-transitioning');
         }
         if (vscoCaptionBar) {
             vscoCaptionBar.hidden = false;
@@ -1511,6 +1555,7 @@ function closeJobSlideshow() {
         if (vscoImg) {
             vscoImg.src = '';
         }
+        clearSlideVideo();
         activeJobSlides = [];
     }, 250);
 }

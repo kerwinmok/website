@@ -23,6 +23,7 @@ public class ResumeServer {
         CONTENT_TYPES.put(".jpeg", "image/jpeg");
         CONTENT_TYPES.put(".webp", "image/webp");
         CONTENT_TYPES.put(".svg", "image/svg+xml");
+        CONTENT_TYPES.put(".mp4", "video/mp4");
         CONTENT_TYPES.put(".txt", "text/plain; charset=utf-8");
         CONTENT_TYPES.put(".ico", "image/x-icon");
     }
