@@ -676,17 +676,6 @@ body.has-hero-image .hero-copy {
     transition-delay: 0s;
 }
 
-.bike .dash {
-    stroke-width: 3;
-    stroke-dasharray: 14 11;
-    opacity: 0.55;
-    transition: opacity 260ms ease-out;
-}
-
-.bike.has-pick .dash {
-    opacity: 0.25;
-}
-
 .bike .lead {
     display: none;
     stroke-width: 3.4;
