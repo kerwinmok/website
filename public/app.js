@@ -1761,8 +1761,8 @@ window.addEventListener('popstate', (event) => {
     }
 });
 
-// the menu, the labels on the motorcycle, and the links at the bottom of the page
-[...navLinks, ...homeMain.querySelectorAll('.bike-labels a, .site-footer a')].forEach((link) => {
+// the menu, plus the back to top and contact links at the bottom of the page
+[...navLinks, ...homeMain.querySelectorAll('.site-footer a')].forEach((link) => {
     const targetSection = link.hash && document.getElementById(link.hash.slice(1));
 
     link.addEventListener('click', (event) => {

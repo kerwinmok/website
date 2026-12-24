@@ -81,18 +81,54 @@
             <div class="bike" id="bike">
                 <div class="bike-stage" id="bike-stage">
                     <div class="bike-body" id="bike-body"></div>
-                    <div class="bike-labels" id="bike-labels">
-                        <a href="contact.html" data-parts="seat"><span>seat </span>contact</a>
-                        <a href="#awards" data-parts="tank"><span>tank </span>awards</a>
-                        <a href="#gallery" data-parts="back-wheel front-wheel fork"><span>wheels </span>gallery</a>
-                        <a href="#experience" data-parts="side nose"><span>fairing </span>experience</a>
-                        <a href="#projects" data-parts="engine"><span>engine </span>projects</a>
-                    </div>
                 </div>
                 <p class="bike-caption">
-                    <span>dream bike: daytona 675r</span>
+                    <span>triumph daytona 675r, 2016</span>
                     <button type="button" id="bike-toggle">take it apart</button>
                 </p>
+                <div class="bike-details" id="bike-details">
+                    <div class="bike-details-inner">
+                        <div class="bike-labels" id="bike-labels">
+                            <button type="button" data-spec="engine" aria-expanded="false" aria-controls="spec-engine">engine</button>
+                            <button type="button" data-spec="suspension" aria-expanded="false" aria-controls="spec-suspension">suspension</button>
+                            <button type="button" data-spec="brakes" aria-expanded="false" aria-controls="spec-brakes">brakes</button>
+                            <button type="button" data-spec="tires" aria-expanded="false" aria-controls="spec-tires">tires</button>
+                            <button type="button" data-spec="exhaust" aria-expanded="false" aria-controls="spec-exhaust">exhaust</button>
+                        </div>
+                        <div class="bike-specs" id="bike-specs">
+                            <p class="bike-hint">pick a part to see its specs</p>
+                            <dl id="spec-engine" data-spec="engine">
+                                <div><dt>layout</dt><dd>675cc inline triple, 12 valves</dd></div>
+                                <div><dt>power</dt><dd>126 hp at 12,500 rpm</dd></div>
+                                <div><dt>torque</dt><dd>74 Nm at 11,900 rpm</dd></div>
+                                <div><dt>redline</dt><dd>14,400 rpm</dd></div>
+                                <div><dt>bore and stroke</dt><dd>76.0 × 49.6 mm</dd></div>
+                                <div><dt>clutch</dt><dd>slip-assist, with quickshifter</dd></div>
+                            </dl>
+                            <dl id="spec-suspension" data-spec="suspension">
+                                <div><dt>front</dt><dd>Öhlins NIX30 43 mm upside-down fork</dd></div>
+                                <div><dt>front travel</dt><dd>120 mm</dd></div>
+                                <div><dt>rear</dt><dd>Öhlins TTX36 shock</dd></div>
+                                <div><dt>rear travel</dt><dd>133 mm</dd></div>
+                            </dl>
+                            <dl id="spec-brakes" data-spec="brakes">
+                                <div><dt>front discs</dt><dd>two, 310 mm</dd></div>
+                                <div><dt>front calipers</dt><dd>Brembo 4-piston radial monobloc</dd></div>
+                                <div><dt>rear</dt><dd>220 mm disc, Brembo single-piston caliper</dd></div>
+                                <div><dt>abs</dt><dd>can be switched off</dd></div>
+                            </dl>
+                            <dl id="spec-tires" data-spec="tires">
+                                <div><dt>type</dt><dd>Pirelli Diablo Supercorsa SP</dd></div>
+                                <div><dt>front</dt><dd>120/70 ZR17</dd></div>
+                                <div><dt>rear</dt><dd>180/55 ZR17</dd></div>
+                            </dl>
+                            <dl id="spec-exhaust" data-spec="exhaust">
+                                <div><dt>system</dt><dd>stainless steel 3-into-1</dd></div>
+                                <div><dt>silencer</dt><dd>under the engine, to keep the weight central</dd></div>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
