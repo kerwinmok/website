@@ -27,7 +27,10 @@ async function initBike() {
     const stage = document.getElementById('bike-stage');
     const body = document.getElementById('bike-body');
     const toggle = document.getElementById('bike-toggle');
-    const labels = Array.from(document.querySelectorAll('#bike-labels a'));
+    const details = document.getElementById('bike-details');
+    const labelBox = document.getElementById('bike-labels');
+    const specs = document.getElementById('bike-specs');
+    const labels = Array.from(labelBox.children);
 
     const drawing = await loadDrawing('assets/bike.svg');
     const page = drawing.getAttribute('viewBox').split(' ').map(Number);
@@ -60,6 +63,9 @@ async function initBike() {
 
         part.className = 'bike-part';
         part.dataset.part = group.id;
+        if (group.dataset.spec) {
+            part.dataset.spec = group.dataset.spec;
+        }
         part.style.left = `${(box[0] - page[0]) / page[2] * 100}%`;
         part.style.top = `${(box[1] - page[1]) / page[3] * 100}%`;
         part.style.width = `${box[2] / page[2] * 100}%`;
@@ -208,6 +214,8 @@ async function initBike() {
                 // bring all the parts and labels back into view
                 scrollToSectionElement(hero);
             }
+        } else {
+            pick('');
         }
         if (isInstant) {
             sharpen();
@@ -227,11 +235,23 @@ async function initBike() {
         }
     });
 
-    function findLabel(name) {
-        return labels.find((label) => label.dataset.parts.split(' ').includes(name));
+    // ---- the specs of one part, while the rest of the bike fades back
+    function pick(name) {
+        bike.classList.toggle('has-pick', name !== '');
+        bike.querySelectorAll('[data-spec]').forEach((element) => {
+            element.classList.toggle('is-picked', element.dataset.spec === name);
+        });
+        labels.forEach((label) => label.setAttribute('aria-expanded', String(label.dataset.spec === name)));
+    }
+
+    // some parts hold more than one thing, like the brake disc in a wheel
+    function findSpec(target) {
+        const element = target.closest('[data-spec]');
+        return element && body.contains(element) ? element.dataset.spec : '';
     }
 
     toggle.addEventListener('click', () => setApart(!isApart));
+    labels.forEach((label) => label.addEventListener('click', () => pick(label.dataset.spec)));
 
     // ---- press and hold to rev
     let holdTimer = 0;
@@ -305,34 +325,36 @@ async function initBike() {
             return;
         }
         const part = event.target.closest('.bike-part');
-        if (didRev || !(part || isApart) || event.target.closest('a, button')) {
+        if (didRev || !(part || isApart) || event.target.closest('a, button, .bike-details')) {
             return;
         }
 
         // the parts move after a click, so the rest of a double click would land on something else
         const isRepeat = event.timeStamp - lastClick < 450;
-        lastClick = event.timeStamp;
-        if (isRepeat) {
+        const spec = findSpec(event.target);
+        if (isApart && spec && !isRepeat) {
+            pick(spec);
             return;
         }
-        const label = isApart && part && findLabel(part.dataset.part);
-        if (label) {
-            label.click();
-        } else {
-            // the empty space around the parts puts the bike back together too
+        lastClick = event.timeStamp;
+        // the empty space around the parts puts the bike back together too
+        if (!isRepeat && !(isApart && part)) {
             setApart(!isApart);
         }
     });
     window.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && isApart) {
-            setApart(false);
+            if (bike.classList.contains('has-pick')) {
+                pick('');
+            } else {
+                setApart(false);
+            }
         }
     });
 
     ['pointerover', 'pointerout'].forEach((type) => {
         body.addEventListener(type, (event) => {
-            const part = event.target.closest('.bike-part');
-            const label = part && findLabel(part.dataset.part);
+            const label = labels.find((item) => item.dataset.spec === findSpec(event.target));
             if (label) {
                 label.classList.toggle('is-hot', type === 'pointerover');
             }
