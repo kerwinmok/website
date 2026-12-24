@@ -558,6 +558,13 @@ body.has-hero-image .hero-copy {
     fill-rule: evenodd;
 }
 
+.bike .f,
+.bike .h {
+    pointer-events: fill;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
 /* every line starts as one long gap that slides away */
 .bike.is-drawing [data-len] {
     stroke-dasharray: var(--len);

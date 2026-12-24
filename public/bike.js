@@ -27,6 +27,7 @@ async function initBike() {
     const stage = document.getElementById('bike-stage');
     const body = document.getElementById('bike-body');
     const toggle = document.getElementById('bike-toggle');
+    const labels = Array.from(document.querySelectorAll('#bike-labels a'));
 
     const fullMotion = wantsFullMotion();
     const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -195,7 +196,47 @@ async function initBike() {
         }
     });
 
+    function findLabel(name) {
+        return labels.find((label) => label.dataset.parts.split(' ').includes(name));
+    }
+
     toggle.addEventListener('click', () => setApart(!isApart));
+
+    // ---- clicks
+    body.addEventListener('click', (event) => {
+        const part = event.target.closest('.bike-part');
+        if (!part) {
+            return;
+        }
+        const label = isApart && findLabel(part.dataset.part);
+        if (label) {
+            label.click();
+        } else {
+            setApart(!isApart);
+        }
+    });
+
+    // a click on the empty space around the parts puts the bike back together
+    hero.addEventListener('click', (event) => {
+        if (isApart && !event.target.closest('.bike-part, a, button')) {
+            setApart(false);
+        }
+    });
+    window.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && isApart) {
+            setApart(false);
+        }
+    });
+
+    ['pointerover', 'pointerout'].forEach((type) => {
+        body.addEventListener(type, (event) => {
+            const part = event.target.closest('.bike-part');
+            const label = part && findLabel(part.dataset.part);
+            if (label) {
+                label.classList.toggle('is-hot', type === 'pointerover');
+            }
+        });
+    });
 
     hero.addEventListener('pointermove', (event) => {
         if (event.pointerType === 'mouse' && isDrawn && !isCalm()) {
