@@ -990,6 +990,11 @@ body.has-hero-image .hero-copy {
         --top: 97.6%;
     }
 
+    .bike-labels [data-spec="tank"] {
+        --left: 63.2%;
+        --top: 14.2%;
+    }
+
     .about-hero:not(.is-stacked) .bike-specs {
         position: absolute;
         top: 100%;
