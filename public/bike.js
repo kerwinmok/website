@@ -106,7 +106,7 @@ async function initBike() {
         return place(button, 3408, 824);
     }
 
-    // ---- rolling, following the mouse, and spinning all share one loop that stops once everything settles
+    // ---- rolling away with the scroll, plus one loop for the mouse and the spinning that stops once they settle
     let frame = 0;
     let lastTime = 0;
     let rideEnd = 0;
@@ -122,12 +122,15 @@ async function initBike() {
     const shifts = new Map(Array.from(parts.keys(), (name) => [name, { x: 0, y: 0 }]));
     const roundToPixel = (value) => Math.round(value * window.devicePixelRatio) / window.devicePixelRatio;
 
-    // where the bike should be for this much scrolling, so it has just left when its spot scrolls away
-    function rideGoal() {
-        if (isApart || rideEnd === 0) {
-            return 0;
+    // the scroll position alone decides where the bike is, so it can't lag behind or rush to catch up.
+    // it has just left when its spot scrolls away
+    function roll() {
+        const share = rideEnd && Math.min(Math.max(window.scrollY, 0) / rideEnd, 1);
+        const next = roundToPixel(rideWidth * share ** 1.6);
+        if (next !== ride) {
+            ride = next;
+            moveBike();
         }
-        return roundToPixel(rideWidth * Math.min(Math.max(window.scrollY, 0) / rideEnd, 1) ** 1.6);
     }
 
     function moveBike() {
@@ -161,20 +164,15 @@ async function initBike() {
         const time = Math.min(now - lastTime, 50);
         lastTime = now;
         const follow = 1 - Math.exp(-time / 70);
-        let isMoving = isRevving;
-
-        const goal = rideGoal();
-        const rideLeft = goal - ride;
-        ride = Math.abs(rideLeft) < 0.2 ? goal : ride + rideLeft * follow;
-        spinSpeed += ((isRevving ? 21 : 0) - spinSpeed) * (1 - Math.exp(-time / (isRevving ? 180 : 420)));
-        if (!isRevving && spinSpeed < 0.05) {
-            spinSpeed = 0;
+        if (isRevving || spinSpeed > 0) {
+            spinSpeed += ((isRevving ? 21 : 0) - spinSpeed) * (1 - Math.exp(-time / (isRevving ? 180 : 420)));
+            if (!isRevving && spinSpeed < 0.05) {
+                spinSpeed = 0;
+            }
+            spin = (spin + spinSpeed * time / 1000) % (Math.PI * 2);
+            moveBike();
         }
-        spin = (spin + spinSpeed * time / 1000) % (Math.PI * 2);
-        moveBike();
-        isMoving ||= ride !== goal || spinSpeed > 0;
-
-        isMoving = shiftParts(follow) || isMoving;
+        const isMoving = shiftParts(follow) || isRevving || spinSpeed > 0;
         frame = isMoving && isOnScreen ? requestAnimationFrame(step) : 0;
     }
 
@@ -191,7 +189,7 @@ async function initBike() {
         rideWidth = hero.clientWidth - left + 8;
         wheelRadius = stage.offsetWidth * 0.145 || 1;
         lookScale = stage.offsetWidth / 800;
-        wake();
+        roll();
     }
 
     // ---- taking it apart
@@ -341,7 +339,7 @@ async function initBike() {
         lookY = 0;
         wake();
     });
-    window.addEventListener('scroll', wake, { passive: true });
+    window.addEventListener('scroll', roll, { passive: true });
     new ResizeObserver(measure).observe(hero);
 
     // ---- first appearance
