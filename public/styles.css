@@ -501,6 +501,13 @@ body.has-hero-image .hero-copy {
     overflow: visible;
 }
 
+/* only parts that are about to move get a layer of their own */
+.bike.is-live .bike-stage,
+.bike.is-live .bike-part,
+.bike.is-live [data-part$="wheel"] svg {
+    will-change: transform;
+}
+
 .bike path,
 .bike circle {
     fill: none;

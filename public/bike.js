@@ -17,6 +17,7 @@ async function loadDrawing(path) {
 async function initBike() {
     const hero = document.getElementById('about');
     const bike = document.getElementById('bike');
+    const stage = document.getElementById('bike-stage');
     const body = document.getElementById('bike-body');
 
     const fullMotion = wantsFullMotion();
@@ -27,6 +28,7 @@ async function initBike() {
     const page = drawing.getAttribute('viewBox').split(' ').map(Number);
     const parts = new Map();
     drawing.querySelectorAll('g').forEach(addPart);
+    const wheels = [parts.get('back-wheel'), parts.get('front-wheel')].map((part) => part.querySelector('svg'));
 
     let isOnScreen = false;
     let isDrawn = false;
@@ -73,6 +75,62 @@ async function initBike() {
         body.append(part);
     }
 
+    // ---- rolling, following the mouse, and spinning all share one loop that stops once everything settles
+    let frame = 0;
+    let lastTime = 0;
+    let rideEnd = 0;
+    let rideWidth = 0;
+    let wheelRadius = 1;
+    let ride = 0;
+    const roundToPixel = (value) => Math.round(value * window.devicePixelRatio) / window.devicePixelRatio;
+
+    // where the bike should be for this much scrolling, so it has just left when its spot scrolls away
+    function rideGoal() {
+        if (isCalm() || rideEnd === 0) {
+            return 0;
+        }
+        return roundToPixel(rideWidth * Math.min(Math.max(window.scrollY, 0) / rideEnd, 1) ** 1.6);
+    }
+
+    function moveBike() {
+        stage.style.transform = ride ? `translateX(${ride.toFixed(2)}px)` : '';
+        const roll = ride / wheelRadius;
+        wheels[0].style.transform = `rotate(${roll.toFixed(4)}rad)`;
+        wheels[1].style.transform = `rotate(${roll.toFixed(4)}rad)`;
+    }
+
+    function step(now) {
+        const time = Math.min(now - lastTime, 50);
+        lastTime = now;
+        const follow = 1 - Math.exp(-time / 70);
+        let isMoving = false;
+
+        const goal = rideGoal();
+        const rideLeft = goal - ride;
+        ride = Math.abs(rideLeft) < 0.2 ? goal : ride + rideLeft * follow;
+        moveBike();
+        isMoving ||= ride !== goal;
+
+        frame = isMoving && isOnScreen ? requestAnimationFrame(step) : 0;
+    }
+
+    function wake() {
+        if (frame === 0 && isOnScreen) {
+            lastTime = performance.now();
+            frame = requestAnimationFrame(step);
+        }
+    }
+
+    function measure() {
+        const left = bike.offsetLeft + stage.offsetLeft;
+        rideEnd = bike.offsetTop + stage.offsetTop + stage.offsetHeight;
+        rideWidth = hero.clientWidth - left + 8;
+        wheelRadius = stage.offsetWidth * 0.145 || 1;
+        wake();
+    }
+
+    window.addEventListener('scroll', wake, { passive: true });
+    new ResizeObserver(measure).observe(hero);
 
     // ---- first appearance
     async function draw() {
@@ -97,6 +155,7 @@ async function initBike() {
             if (!isDrawn) {
                 draw();
             }
+            wake();
         }
     }).observe(hero);
 }
