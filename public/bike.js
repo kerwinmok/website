@@ -201,10 +201,16 @@ async function initBike() {
         toggle.textContent = next ? bikeText.apart : bikeText.together;
         bike.classList.toggle('is-still', isInstant);
         bike.classList.toggle('is-apart', next);
-        wake();
-        if (bike.classList.contains('is-still')) {
+        if (next) {
+            if (window.scrollY > 0) {
+                // bring all the parts and labels back into view
+                scrollToSectionElement(hero);
+            }
+        }
+        if (isInstant) {
             sharpen();
         }
+        wake();
     }
 
     // a layer keeps the sharpness it started with, so remake them once the parts stop changing size
