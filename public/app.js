@@ -1502,6 +1502,8 @@ function initTitleGate() {
         clearTimeout(fadeTimer);
         listeners.forEach(([type, listener]) => window.removeEventListener(type, listener, true));
         titleGate.remove();
+        // the motorcycle waits for this before it draws itself
+        window.dispatchEvent(new Event('titlegone'));
     }
 
     function fadeGate() {

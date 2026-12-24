@@ -110,7 +110,7 @@ await cp(publicDir, distDir, {
 });
 
 const versioned = Object.fromEntries(await Promise.all(
-    ['styles.css', 'app.js', 'contact.js', 'copy.js'].map(async (file) => [file, await buildAsset(file)])
+    ['styles.css', 'app.js', 'bike.js', 'contact.js', 'copy.js'].map(async (file) => [file, await buildAsset(file)])
 ));
 for (const page of pages) {
     let html = await readPublic(page);

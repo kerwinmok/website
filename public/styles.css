@@ -489,6 +489,58 @@ body.has-hero-image .hero-copy {
     inset: 0;
 }
 
+    position: absolute;
+    transition: translate 720ms cubic-bezier(0.22, 1, 0.36, 1), scale 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bike-part svg,
+.bike-guides svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.bike path,
+.bike circle {
+    fill: none;
+    stroke: #1c2023;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.bike circle {
+    stroke-linecap: butt;
+}
+
+.bike .w0 {
+    stroke-width: 3.4;
+}
+
+.bike .w1 {
+    stroke-width: 6;
+}
+
+.bike .w2 {
+    stroke-width: 9.6;
+}
+
+.bike .f,
+.bike .h,
+.bike .b,
+.bike .lens {
+    stroke: none;
+}
+
+.bike .b {
+    fill: #1c2023;
+}
+
+.bike .f {
+    fill: var(--bg);
+    fill-rule: evenodd;
+}
+
 .bike-caption {
     display: flex;
     justify-content: center;
