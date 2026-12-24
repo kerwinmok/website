@@ -541,6 +541,42 @@ body.has-hero-image .hero-copy {
     fill-rule: evenodd;
 }
 
+/* every line starts as one long gap that slides away */
+.bike.is-drawing [data-len] {
+    stroke-dasharray: var(--len);
+    animation: bikeInk var(--time) cubic-bezier(0.5, 0.05, 0.3, 1) var(--wait) backwards;
+}
+
+.bike.is-drawing .is-detail {
+    stroke-dasharray: none;
+    animation: bikeFade var(--time) ease-out var(--wait) backwards;
+}
+
+.bike.is-drawing .f {
+    animation: bikeFade 260ms ease-out backwards;
+}
+
+.bike.is-drawing circle,
+.bike.is-drawing .b {
+    animation: bikeFade 320ms ease-out 760ms backwards;
+}
+
+.bike.is-drawing .bike-caption {
+    animation: bikeFade 420ms ease-out 900ms backwards;
+}
+
+@keyframes bikeInk {
+    from {
+        stroke-dashoffset: var(--len);
+    }
+}
+
+@keyframes bikeFade {
+    from {
+        opacity: 0;
+    }
+}
+
 .bike-caption {
     display: flex;
     justify-content: center;

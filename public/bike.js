@@ -19,6 +19,10 @@ async function initBike() {
     const bike = document.getElementById('bike');
     const body = document.getElementById('bike-body');
 
+    const fullMotion = wantsFullMotion();
+    const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const isCalm = () => !fullMotion && lessMotion.matches;
+
     const drawing = await loadDrawing('assets/bike.svg');
     const page = drawing.getAttribute('viewBox').split(' ').map(Number);
     const parts = new Map();
@@ -55,6 +59,16 @@ async function initBike() {
         part.style.setProperty('--y', y);
         part.style.setProperty('--scale', scale);
 
+        // the ink runs from the tail to the nose, outlines first, then small details fade in
+        const partWait = (box[0] - page[0]) / page[2] * 260;
+        svg.querySelectorAll('[data-len]').forEach((line) => {
+            const length = Number(line.dataset.len);
+            const [time, wait] = length > 440 ? [880, 0] : length > 130 ? [480, 300] : [340, 520];
+            line.classList.toggle('is-detail', length <= 130);
+            line.style.setProperty('--len', length);
+            line.style.setProperty('--time', `${time}ms`);
+            line.style.setProperty('--wait', `${Math.round(partWait + wait)}ms`);
+        });
         parts.set(group.id, part);
         body.append(part);
     }
@@ -64,6 +78,13 @@ async function initBike() {
     async function draw() {
         isDrawn = true;
         bike.classList.add('is-ready');
+        if (isCalm()) {
+            return;
+        }
+        bike.classList.add('is-drawing');
+        const inking = bike.getAnimations({ subtree: true }).map((animation) => animation.finished);
+        await Promise.allSettled(inking);
+        bike.classList.remove('is-drawing');
     }
 
     if (document.getElementById('title-gate')) {
