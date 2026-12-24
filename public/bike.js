@@ -39,6 +39,7 @@ async function initBike() {
     let isApart = false;
     let isOnScreen = false;
     let isDrawn = false;
+    let inking = [];
 
     // every part gets a box of its own, so moving one never redraws the others
     function addPart(group) {
@@ -202,6 +203,7 @@ async function initBike() {
         bike.classList.toggle('is-still', isInstant);
         bike.classList.toggle('is-apart', next);
         if (next) {
+            hurryInk();
             if (window.scrollY > 0) {
                 // bring all the parts and labels back into view
                 scrollToSectionElement(hero);
@@ -260,6 +262,7 @@ async function initBike() {
         if (!isOnScreen || isApart) {
             return;
         }
+        hurryInk();
         didRev = true;
         isRevving = true;
         bike.classList.add('is-revving');
@@ -355,27 +358,41 @@ async function initBike() {
     async function draw() {
         isDrawn = true;
         bike.classList.add('is-ready', 'is-drawing');
-        const inking = bike.getAnimations({ subtree: true }).map((animation) => animation.finished);
-        await Promise.allSettled(inking);
+        inking = bike.getAnimations({ subtree: true });
+        await Promise.allSettled(inking.map((animation) => animation.finished));
+        inking = [];
         bike.classList.remove('is-drawing');
+    }
+
+    // finish the lines quickly when someone is already playing with the bike
+    function hurryInk() {
+        inking.filter((animation) => animation.playState === 'running').forEach((animation) => animation.updatePlaybackRate(6));
     }
 
     if (document.getElementById('title-gate')) {
         await new Promise((resolve) => window.addEventListener('titlegone', resolve, { once: true }));
     }
-    new IntersectionObserver(([entry]) => {
+    // it only draws itself once most of it can be seen, and rests while its spot is off screen
+    new IntersectionObserver((entries) => {
+        const entry = entries.at(-1);
         isOnScreen = entry.isIntersecting;
         bike.classList.toggle('is-live', isOnScreen);
         if (isOnScreen) {
-            if (!isDrawn) {
+            if (!isDrawn && entry.intersectionRatio >= 0.75) {
                 draw();
             }
             wake();
         } else {
+            if (inking.length > 0) {
+                // left before it was finished, so start over next time
+                inking.forEach((animation) => animation.cancel());
+                bike.classList.remove('is-ready');
+                isDrawn = false;
+            }
             stopRev();
             setApart(false, true);
         }
-    }).observe(hero);
+    }, { threshold: [0, 0.75] }).observe(bike);
 }
 
 whenIdle(() => {
