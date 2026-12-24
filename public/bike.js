@@ -193,7 +193,89 @@ async function initBike() {
         }
     }
 
+    // ---- finding room for it
+    const words = hero.querySelector('.hero-copy');
+    let isHeld = false;
+    let placedFor = '';
+
+    // only the window and the words matter, not the specs sliding open
+    function getRoom() {
+        return [window.innerWidth, hero.clientWidth, window.innerHeight, words.offsetWidth, words.offsetHeight].join();
+    }
+
+    function resetPlace() {
+        bike.classList.remove('is-placed');
+        bike.style.width = '';
+        bike.style.top = '';
+        bike.style.marginTop = '';
+    }
+
+    function place() {
+        hero.classList.remove('is-stacked');
+        if (getComputedStyle(bike).position === 'absolute') {
+            isHeld = false;
+            resetPlace();
+            if (fitBesideText()) {
+                return;
+            }
+            hero.classList.add('is-stacked');
+        }
+        if (isHeld && details.offsetHeight > 0) {
+            return;
+        }
+        // above the text. hold it where it is, or it would move when the specs open below it
+        resetPlace();
+        bike.style.marginTop = `${bike.offsetTop - parseFloat(getComputedStyle(hero).paddingTop)}px`;
+        bike.classList.add('is-placed');
+        isHeld = true;
+    }
+
+    // shrink the bike until it and the specs fit around the words, or give up when it gets too small
+    function fitBesideText() {
+        const heroBox = hero.getBoundingClientRect();
+        const range = document.createRange();
+        const lines = Array.from(words.children).flatMap((element) => {
+            range.selectNodeContents(element);
+            return Array.from(range.getClientRects());
+        });
+        const isFree = (left, top, right, bottom) => lines.every((line) => (
+            line.right - heroBox.left + 12 < left || line.left - heroBox.left > right
+            || line.bottom - heroBox.top < top || line.top - heroBox.top > bottom
+        ));
+        const right = bike.offsetLeft + bike.offsetWidth;
+        const middle = bike.offsetTop + bike.offsetHeight / 2;
+        const highest = document.querySelector('.top-nav').offsetHeight + 24;
+
+        for (let width = bike.offsetWidth; width >= 400; width -= 16) {
+            bike.style.width = `${width}px`;
+            const height = bike.offsetHeight;
+            const stageHeight = stage.offsetHeight;
+            const card = specs.offsetHeight + (getComputedStyle(labelBox).position === 'absolute' ? 0 : labelBox.offsetHeight);
+            const top = Math.min(middle - height / 2, hero.clientHeight - 12 - height - card);
+            const center = right - width / 2;
+            if (
+                top >= highest
+                && isFree(right - width, top, right, top + stageHeight)
+                && isFree(center - 140, top + stageHeight, center + 140, top + height)
+                && isFree(right - specs.offsetWidth, top + height, right, top + height + card)
+            ) {
+                bike.style.top = `${top}px`;
+                bike.classList.add('is-placed');
+                return true;
+            }
+        }
+        return false;
+    }
+
     function measure() {
+        // everything is 0 wide while contact is open, so keep the last fit
+        if (hero.clientWidth === 0) {
+            return;
+        }
+        if (placedFor !== getRoom()) {
+            place();
+            placedFor = getRoom();
+        }
         const left = bike.offsetLeft + stage.offsetLeft;
         rideEnd = bike.offsetTop + stage.offsetTop + stage.offsetHeight;
         rideWidth = hero.clientWidth - left + 8;
@@ -379,7 +461,10 @@ async function initBike() {
         wake();
     });
     window.addEventListener('scroll', roll, { passive: true });
-    new ResizeObserver(measure).observe(hero);
+    // the words change size when their font loads
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(hero);
+    sizes.observe(words);
 
     // ---- first appearance
     async function draw() {
