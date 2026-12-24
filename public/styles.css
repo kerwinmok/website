@@ -609,21 +609,34 @@ body.has-hero-image .hero-copy {
 }
 
 .bike-guides,
-.bike-labels a {
+.bike-labels button,
+.bike-specs > * {
     opacity: 0;
     visibility: hidden;
+}
+
+.bike-guides,
+.bike-labels button {
     transition: opacity 160ms ease-out, visibility 160ms;
 }
 
 .bike.is-apart .bike-guides,
-.bike.is-apart .bike-labels a {
+.bike.is-apart .bike-labels button,
+.bike.is-apart:not(.has-pick) .bike-hint {
     opacity: 1;
     visibility: visible;
     transition: opacity 320ms ease-out 380ms, visibility 0s 380ms;
 }
 
+/* the last specs are gone right away, so two lists never show on top of each other */
+.bike.is-apart .bike-specs .is-picked {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 220ms ease-out;
+}
+
 .bike.is-apart.is-still .bike-guides,
-.bike.is-apart.is-still .bike-labels a {
+.bike.is-apart.is-still .bike-labels button {
     transition-delay: 0s;
 }
 
@@ -638,54 +651,96 @@ body.has-hero-image .hero-copy {
     stroke-width: 3.4;
 }
 
-.bike-labels a {
-    position: absolute;
-    padding: 0.7rem 0.5rem;
-    margin-left: -0.5rem;
-    translate: 0 -50%;
+/* on phones the labels and specs open below the bike and move the text down */
+.bike-details {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bike.is-apart .bike-details {
+    grid-template-rows: 1fr;
+}
+
+.bike.is-still .bike-details {
+    transition: none;
+}
+
+.bike-details-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.bike-labels {
+    display: flex;
+    justify-content: space-between;
+}
+
+.bike-labels button {
+    padding: 0.7rem 0.35rem;
+    border: 0;
+    background: none;
     color: var(--ink);
+    font: inherit;
     font-size: 0.82rem;
     font-weight: 600;
     line-height: 1.2;
     white-space: nowrap;
-    text-decoration: none;
-    text-underline-offset: 0.28em;
+    text-underline-offset: 0.36em;
+    cursor: pointer;
     pointer-events: auto;
+    touch-action: manipulation;
 }
 
-.bike-labels span {
-    display: none;
-    font-weight: 400;
+.bike.has-pick .bike-labels button {
+    color: var(--muted);
 }
 
-.bike-labels a:hover,
-.bike-labels a.is-hot {
+.bike .bike-labels button:hover,
+.bike .bike-labels button.is-hot,
+.bike .bike-labels button.is-picked {
+    color: var(--ink);
     text-decoration: underline;
 }
 
-.bike-labels [data-parts="seat"] {
-    left: 27.5%;
-    top: 7.4%;
+/* every list sits in the same spot, so switching never moves the page */
+.bike-specs {
+    display: grid;
+    padding: 0.35rem;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    pointer-events: auto;
+    container-type: inline-size;
 }
 
-.bike-labels [data-parts="tank"] {
-    left: 49%;
-    top: 2.6%;
+.bike-specs > * {
+    grid-area: 1 / 1;
+    margin: 0;
 }
 
-.bike-labels [data-parts~="fork"] {
-    left: 82%;
-    top: 98%;
+.bike-hint,
+.bike-specs dt {
+    color: var(--muted);
 }
 
-.bike-labels [data-parts~="side"] {
-    left: 57%;
-    top: 87.5%;
+.bike-hint {
+    text-align: center;
 }
 
-.bike-labels [data-parts="engine"] {
-    left: 57%;
-    top: 98%;
+.bike-specs dl {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: start;
+    align-content: start;
+    gap: 0.5rem 1.4rem;
+}
+
+.bike-specs dt {
+    font-size: 0.74rem;
+}
+
+.bike-specs dd {
+    margin: 0;
 }
 
 .bike-caption {
