@@ -699,11 +699,22 @@ body.has-hero-image .hero-copy {
 .bike-details-inner {
     min-height: 0;
     overflow: hidden;
+    container-type: inline-size;
 }
 
 .bike-labels {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, auto);
     justify-content: space-between;
+}
+
+/* line the two rows up with both sides of the bike */
+.bike-labels button:nth-child(3n + 1) {
+    text-align: left;
+}
+
+.bike-labels button:nth-child(3n) {
+    text-align: right;
 }
 
 .bike-labels button {
@@ -720,6 +731,7 @@ body.has-hero-image .hero-copy {
     cursor: pointer;
     pointer-events: auto;
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .bike.has-pick .bike-labels button {
@@ -771,6 +783,7 @@ body.has-hero-image .hero-copy {
 
 .bike-specs dd {
     margin: 0;
+    text-wrap: balance;
 }
 
 .bike-caption {
@@ -895,6 +908,13 @@ body.has-hero-image .hero-copy {
     border-radius: 50%;
     background: var(--bg);
     pointer-events: none;
+}
+
+/* one row of labels once all of them fit */
+@container (min-width: 25rem) {
+    .bike-labels {
+        display: flex;
+    }
 }
 
 @container (min-width: 29rem) {
