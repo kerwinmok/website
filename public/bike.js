@@ -1,12 +1,6 @@
 // the motorcycle in the about section. it loads after the page and only runs while it is on screen
 const bikeText = { together: 'take it apart', apart: 'put it back' };
 
-// how far each part shifts with the mouse, from the back of the bike to the front
-const bikeDepth = {
-    chain: -3, 'back-wheel': -2, 'front-wheel': -2, engine: -2, frame: 0, exhaust: 2,
-    fork: 1, tank: 2, seat: 1.5, side: 3, nose: 4
-};
-
 async function loadDrawing(path) {
     // open-static.ps1 puts the drawing in the page, since a page opened straight from disk can't fetch
     const inline = document.querySelector(`script[data-svg="${path}"]`);
@@ -113,21 +107,17 @@ async function initBike() {
         return place(button, 3408, 824);
     }
 
-    // ---- rolling away with the scroll, plus one loop for the mouse and the spinning that stops once they settle
+    // ---- rolling away with the scroll, plus one loop for the spinning that stops once it settles
     let frame = 0;
     let lastTime = 0;
     let rideEnd = 0;
     let rideWidth = 0;
     let wheelRadius = 1;
     let areLabelsOnBike = false;
-    let lookScale = 1;
     let ride = 0;
     let spin = 0;
     let spinSpeed = 0;
     let isRevving = false;
-    let lookX = 0;
-    let lookY = 0;
-    const shifts = new Map(Array.from(parts.keys(), (name) => [name, { x: 0, y: 0 }]));
     const roundToPixel = (value) => Math.round(value * window.devicePixelRatio) / window.devicePixelRatio;
 
     // the scroll position alone decides where the bike is, so it can't lag behind or rush to catch up.
@@ -150,40 +140,16 @@ async function initBike() {
         wheels[1].style.transform = `rotate(${roll.toFixed(4)}rad)`;
     }
 
-    // parts always come to rest on a whole pixel, anywhere in between makes the lines look soft
-    function shiftParts(follow) {
-        const reach = lookScale * (isApart ? 2.4 : 1);
-        let isMoving = false;
-        parts.forEach((part, name) => {
-            const shift = shifts.get(name);
-            const goalX = roundToPixel(lookX * bikeDepth[name] * reach);
-            const goalY = roundToPixel(lookY * bikeDepth[name] * reach * 0.6);
-            if (shift.x === goalX && shift.y === goalY) {
-                return;
-            }
-            const isClose = Math.abs(goalX - shift.x) + Math.abs(goalY - shift.y) < 0.06;
-            shift.x = isClose ? goalX : shift.x + (goalX - shift.x) * follow;
-            shift.y = isClose ? goalY : shift.y + (goalY - shift.y) * follow;
-            part.style.transform = `translate(${shift.x.toFixed(3)}px, ${shift.y.toFixed(3)}px)`;
-            isMoving ||= !isClose;
-        });
-        return isMoving;
-    }
-
     function step(now) {
         const time = Math.min(now - lastTime, 50);
         lastTime = now;
-        const follow = 1 - Math.exp(-time / 70);
-        if (isRevving || spinSpeed > 0) {
-            spinSpeed += ((isRevving ? 21 : 0) - spinSpeed) * (1 - Math.exp(-time / (isRevving ? 180 : 420)));
-            if (!isRevving && spinSpeed < 0.05) {
-                spinSpeed = 0;
-            }
-            spin = (spin + spinSpeed * time / 1000) % (Math.PI * 2);
-            moveBike();
+        spinSpeed += ((isRevving ? 21 : 0) - spinSpeed) * (1 - Math.exp(-time / (isRevving ? 180 : 420)));
+        if (!isRevving && spinSpeed < 0.05) {
+            spinSpeed = 0;
         }
-        const isMoving = shiftParts(follow) || isRevving || spinSpeed > 0;
-        frame = isMoving && isOnScreen ? requestAnimationFrame(step) : 0;
+        spin = (spin + spinSpeed * time / 1000) % (Math.PI * 2);
+        moveBike();
+        frame = (isRevving || spinSpeed > 0) && isOnScreen ? requestAnimationFrame(step) : 0;
     }
 
     function wake() {
@@ -280,7 +246,6 @@ async function initBike() {
         rideEnd = bike.offsetTop + stage.offsetTop + stage.offsetHeight;
         rideWidth = hero.clientWidth - left + 8;
         wheelRadius = stage.offsetWidth * 0.145 || 1;
-        lookScale = stage.offsetWidth / 800;
         areLabelsOnBike = getComputedStyle(labelBox).position === 'absolute';
         moveBike();
         roll();
@@ -307,7 +272,6 @@ async function initBike() {
         if (isInstant) {
             sharpen();
         }
-        wake();
     }
 
     // a layer keeps the sharpness it started with, so remake them once the parts stop changing size
@@ -448,18 +412,6 @@ async function initBike() {
         });
     });
 
-    hero.addEventListener('pointermove', (event) => {
-        if (event.pointerType === 'mouse' && isDrawn) {
-            lookX = event.clientX / window.innerWidth * 2 - 1;
-            lookY = event.clientY / window.innerHeight * 2 - 1;
-            wake();
-        }
-    }, { passive: true });
-    hero.addEventListener('pointerleave', () => {
-        lookX = 0;
-        lookY = 0;
-        wake();
-    });
     window.addEventListener('scroll', roll, { passive: true });
     // the words change size when their font loads
     const sizes = new ResizeObserver(measure);
