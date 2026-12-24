@@ -624,6 +624,56 @@ body.has-hero-image .hero-copy {
     stroke-width: 3.4;
 }
 
+.bike-labels a {
+    position: absolute;
+    padding: 0.7rem 0.5rem;
+    margin-left: -0.5rem;
+    translate: 0 -50%;
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+    text-underline-offset: 0.28em;
+    pointer-events: auto;
+}
+
+.bike-labels span {
+    display: none;
+    font-weight: 400;
+}
+
+.bike-labels a:hover,
+.bike-labels a.is-hot {
+    text-decoration: underline;
+}
+
+.bike-labels [data-parts="seat"] {
+    left: 27.5%;
+    top: 7.4%;
+}
+
+.bike-labels [data-parts="tank"] {
+    left: 49%;
+    top: 2.6%;
+}
+
+.bike-labels [data-parts~="fork"] {
+    left: 82%;
+    top: 98%;
+}
+
+.bike-labels [data-parts~="side"] {
+    left: 57%;
+    top: 87.5%;
+}
+
+.bike-labels [data-parts="engine"] {
+    left: 57%;
+    top: 98%;
+}
+
 .bike-caption {
     display: flex;
     justify-content: center;
@@ -655,6 +705,44 @@ body.has-hero-image .hero-copy {
         right: clamp(2rem, 5.5vw, 5.5rem);
         width: min(56vw, 94svh);
         margin: 0;
+    }
+}
+
+/* room for the full labels and the lines that point at each part */
+@media (min-width: 981px) and (min-aspect-ratio: 14 / 9) {
+    .bike-labels span {
+        display: inline;
+    }
+
+    .bike .lead {
+        display: inline;
+    }
+
+    .bike-labels [data-parts="seat"] {
+        left: 30.4%;
+        top: 8.1%;
+    }
+
+    .bike-labels [data-parts="tank"] {
+        left: 57%;
+        top: 0.8%;
+    }
+
+    .bike-labels [data-parts~="fork"] {
+        left: 89.8%;
+        top: 44.4%;
+    }
+
+    .bike-labels [data-parts~="side"] {
+        left: auto;
+        right: 20.4%;
+        margin: 0 -0.5rem 0 0;
+        top: 90.1%;
+    }
+
+    .bike-labels [data-parts="engine"] {
+        left: 57%;
+        top: 97.5%;
     }
 }
 
