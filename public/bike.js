@@ -119,6 +119,7 @@ async function initBike() {
     let rideEnd = 0;
     let rideWidth = 0;
     let wheelRadius = 1;
+    let areLabelsOnBike = false;
     let lookScale = 1;
     let ride = 0;
     let spin = 0;
@@ -141,7 +142,9 @@ async function initBike() {
     }
 
     function moveBike() {
-        stage.style.transform = ride ? `translateX(${ride.toFixed(2)}px)` : '';
+        const shift = ride ? `translateX(${ride.toFixed(2)}px)` : '';
+        stage.style.transform = shift;
+        labelBox.style.transform = areLabelsOnBike ? shift : '';
         const roll = ride / wheelRadius;
         wheels[0].style.transform = `rotate(${(roll + spin).toFixed(4)}rad)`;
         wheels[1].style.transform = `rotate(${roll.toFixed(4)}rad)`;
@@ -196,6 +199,8 @@ async function initBike() {
         rideWidth = hero.clientWidth - left + 8;
         wheelRadius = stage.offsetWidth * 0.145 || 1;
         lookScale = stage.offsetWidth / 800;
+        areLabelsOnBike = getComputedStyle(labelBox).position === 'absolute';
+        moveBike();
         roll();
     }
 
