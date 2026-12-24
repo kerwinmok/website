@@ -29,10 +29,6 @@ async function initBike() {
     const toggle = document.getElementById('bike-toggle');
     const labels = Array.from(document.querySelectorAll('#bike-labels a'));
 
-    const fullMotion = wantsFullMotion();
-    const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const isCalm = () => !fullMotion && lessMotion.matches;
-
     const drawing = await loadDrawing('assets/bike.svg');
     const page = drawing.getAttribute('viewBox').split(' ').map(Number);
     const parts = new Map();
@@ -128,7 +124,7 @@ async function initBike() {
 
     // where the bike should be for this much scrolling, so it has just left when its spot scrolls away
     function rideGoal() {
-        if (isApart || isCalm() || rideEnd === 0) {
+        if (isApart || rideEnd === 0) {
             return 0;
         }
         return roundToPixel(rideWidth * Math.min(Math.max(window.scrollY, 0) / rideEnd, 1) ** 1.6);
@@ -205,12 +201,8 @@ async function initBike() {
         }
         isApart = next;
         toggle.textContent = next ? bikeText.apart : bikeText.together;
-        bike.classList.toggle('is-still', isInstant || isCalm());
+        bike.classList.toggle('is-still', isInstant);
         bike.classList.toggle('is-apart', next);
-        if (!isInstant && isCalm()) {
-            // no flying parts, the other view just fades in
-            body.animate({ opacity: [0, 1] }, { duration: 260, easing: 'ease-out' });
-        }
         wake();
         if (bike.classList.contains('is-still')) {
             sharpen();
@@ -282,7 +274,7 @@ async function initBike() {
 
     body.addEventListener('pointerdown', (event) => {
         didRev = false;
-        if (event.button === 0 && !isApart && !isCalm() && !event.target.closest('.bike-lamp')) {
+        if (event.button === 0 && !isApart && !event.target.closest('.bike-lamp')) {
             clearTimeout(holdTimer);
             holdTimer = setTimeout(startRev, 250);
         }
@@ -338,7 +330,7 @@ async function initBike() {
     });
 
     hero.addEventListener('pointermove', (event) => {
-        if (event.pointerType === 'mouse' && isDrawn && !isCalm()) {
+        if (event.pointerType === 'mouse' && isDrawn) {
             lookX = event.clientX / window.innerWidth * 2 - 1;
             lookY = event.clientY / window.innerHeight * 2 - 1;
             wake();
@@ -355,11 +347,7 @@ async function initBike() {
     // ---- first appearance
     async function draw() {
         isDrawn = true;
-        bike.classList.add('is-ready');
-        if (isCalm()) {
-            return;
-        }
-        bike.classList.add('is-drawing');
+        bike.classList.add('is-ready', 'is-drawing');
         const inking = bike.getAnimations({ subtree: true }).map((animation) => animation.finished);
         await Promise.allSettled(inking);
         bike.classList.remove('is-drawing');
