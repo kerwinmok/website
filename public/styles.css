@@ -448,6 +448,75 @@ body.has-hero-image .hero-copy {
     color: #f7f7f5;
 }
 
+/* the motorcycle, above the text on phones and to the right of it on wide screens */
+.about-hero {
+    grid-template-rows: 1fr auto;
+}
+
+.hero-copy {
+    grid-row: 2;
+    position: relative;
+}
+
+.bike {
+    grid-row: 1;
+    position: relative;
+    z-index: 1;
+    justify-self: center;
+    align-self: center;
+    width: min(100%, 44rem, 82svh);
+    margin-bottom: 1.6rem;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.no-js .bike {
+    display: none;
+}
+
+.bike.is-ready {
+    visibility: visible;
+}
+
+.bike-stage {
+    position: relative;
+    aspect-ratio: 1810 / 1010;
+}
+
+.bike-body,
+.bike-guides {
+    position: absolute;
+    inset: 0;
+}
+
+.bike-caption {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.1rem;
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+@media (min-width: 981px) and (min-aspect-ratio: 5 / 4) {
+    .bike {
+        position: absolute;
+        top: clamp(5.4rem, 12svh, 9rem);
+        right: clamp(2rem, 5.5vw, 5.5rem);
+        width: min(56vw, 94svh);
+        margin: 0;
+    }
+}
+
+/* squarer screens like tablets on their side have less room above the headline */
+@media (min-width: 981px) and (min-aspect-ratio: 5 / 4) and (max-aspect-ratio: 1.555) {
+    .bike {
+        top: 4.9rem;
+        width: min(56vw, 59svh);
+    }
+}
+
 .kicker {
     margin: 0 0 0.75rem;
     text-transform: uppercase;
