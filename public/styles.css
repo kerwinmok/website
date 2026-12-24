@@ -705,6 +705,74 @@ body.has-hero-image .hero-copy {
     touch-action: manipulation;
 }
 
+/* the headlight, its soft beam, and the page getting a little darker around it */
+.bike-lamp {
+    position: absolute;
+    width: 34%;
+    aspect-ratio: 1;
+    min-width: 3.2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    translate: -50% -50%;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+}
+
+.bike .lens {
+    fill: #ffd27a;
+    fill-opacity: 0;
+    transition: fill-opacity 260ms ease-out;
+}
+
+.bike.is-lit .lens {
+    fill-opacity: 0.95;
+}
+
+.bike-beam {
+    position: absolute;
+    width: 260%;
+    aspect-ratio: 1.5;
+    translate: 0 -50%;
+    rotate: 7deg;
+    transform-origin: 0 50%;
+    background: radial-gradient(ellipse 100% 90% at 0 50%, rgba(255, 201, 104, 0.85), rgba(255, 214, 140, 0.4) 42%, rgba(255, 224, 168, 0) 100%);
+    -webkit-mask: conic-gradient(from 64deg at 0 50%, transparent, #000 14deg 38deg, transparent 52deg);
+    mask: conic-gradient(from 64deg at 0 50%, transparent, #000 14deg 38deg, transparent 52deg);
+}
+
+.bike-halo {
+    position: absolute;
+    width: 130%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, rgba(255, 210, 122, 0.8), rgba(255, 214, 140, 0.26) 45%, rgba(255, 224, 168, 0));
+}
+
+.bike-beam,
+.bike-halo,
+.bike-dusk {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 320ms ease-out, visibility 320ms;
+}
+
+.bike.is-lit .bike-beam,
+.bike.is-lit .bike-halo,
+.about-hero.is-dusk .bike-dusk {
+    opacity: 1;
+    visibility: visible;
+}
+
+.bike-dusk {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(46, 36, 26, 0.17) 60%, rgba(46, 36, 26, 0));
+}
+
 @media (min-width: 981px) and (min-aspect-ratio: 5 / 4) {
     .bike {
         position: absolute;

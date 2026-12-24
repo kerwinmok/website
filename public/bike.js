@@ -38,6 +38,7 @@ async function initBike() {
     const parts = new Map();
     drawing.querySelectorAll('g').forEach(addPart);
     const wheels = [parts.get('back-wheel'), parts.get('front-wheel')].map((part) => part.querySelector('svg'));
+    const lamp = addLamp(parts.get('nose'));
 
     let isApart = false;
     let isOnScreen = false;
@@ -83,6 +84,30 @@ async function initBike() {
         });
         parts.set(group.id, part);
         body.append(part);
+    }
+
+    function addLamp(nose) {
+        const box = nose.querySelector('svg').getAttribute('viewBox').split(' ').map(Number);
+        const place = (element, x, y) => {
+            element.style.left = `${(x - box[0]) / box[2] * 100}%`;
+            element.style.top = `${(y - box[1]) / box[3] * 100}%`;
+            nose.append(element);
+            return element;
+        };
+        const makeLight = (name) => {
+            const light = document.createElement('span');
+            light.className = name;
+            return light;
+        };
+        place(makeLight('bike-beam'), 3430, 834);
+        place(makeLight('bike-halo'), 3430, 834);
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'bike-lamp';
+        button.setAttribute('aria-label', 'headlight');
+        button.setAttribute('aria-pressed', 'false');
+        return place(button, 3408, 824);
     }
 
     // ---- rolling, following the mouse, and spinning all share one loop that stops once everything settles
@@ -204,6 +229,12 @@ async function initBike() {
 
     // ---- clicks
     body.addEventListener('click', (event) => {
+        if (event.target.closest('.bike-lamp')) {
+            const isLit = bike.classList.toggle('is-lit');
+            hero.classList.toggle('is-dusk', isLit);
+            lamp.setAttribute('aria-pressed', String(isLit));
+            return;
+        }
         const part = event.target.closest('.bike-part');
         if (!part) {
             return;
