@@ -470,6 +470,10 @@ body.has-hero-image .hero-copy {
     pointer-events: none;
 }
 
+.bike.is-placed {
+    align-self: start;
+}
+
 .no-js .bike {
     display: none;
 }
@@ -904,57 +908,115 @@ body.has-hero-image .hero-copy {
     pointer-events: none;
 }
 
+@container (min-width: 29rem) {
+    .bike-specs dl {
+        column-gap: 3.2rem;
+    }
+
+    .bike-specs [data-spec="engine"] {
+        grid-template-columns: repeat(3, auto);
+        justify-content: space-between;
+        column-gap: 1.2rem;
+    }
+
+    .bike-specs [data-spec="tires"] {
+        grid-template-columns: repeat(3, auto);
+    }
+}
+
+/* beside the text. bike.js finds a size and height that fits, or goes back to the layout above */
 @media (min-width: 981px) and (min-aspect-ratio: 5 / 4) {
-    .bike {
+    .about-hero:not(.is-stacked) .hero-copy p:last-child {
+        text-wrap: balance;
+    }
+
+    .about-hero:not(.is-stacked) .bike {
         position: absolute;
         top: clamp(5.4rem, 12svh, 9rem);
         right: clamp(2rem, 5.5vw, 5.5rem);
         width: min(56vw, 94svh);
         margin: 0;
     }
+
+    .about-hero:not(.is-stacked) .bike.is-placed {
+        grid-row: auto;
+    }
+
+    .about-hero:not(.is-stacked) .bike-details {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        width: 73%;
+        grid-template-rows: 1fr;
+    }
 }
 
-/* room for the full labels and the lines that point at each part */
+/* room for labels right next to the parts, with lines that point at them */
 @media (min-width: 981px) and (min-aspect-ratio: 14 / 9) {
-    .bike-labels span {
+    .about-hero:not(.is-stacked) .bike .lead {
         display: inline;
     }
 
-    .bike .lead {
-        display: inline;
+    .about-hero:not(.is-stacked) .bike-details,
+    .about-hero:not(.is-stacked) .bike-details-inner {
+        display: contents;
     }
 
-    .bike-labels [data-parts="seat"] {
-        left: 30.4%;
-        top: 8.1%;
+    .about-hero:not(.is-stacked) .bike-labels {
+        display: block;
+        position: absolute;
+        inset: 0 0 auto;
+        aspect-ratio: 1810 / 1010;
     }
 
-    .bike-labels [data-parts="tank"] {
-        left: 57%;
-        top: 0.8%;
+    .about-hero:not(.is-stacked) .bike-labels button {
+        position: absolute;
+        left: var(--left);
+        top: var(--top);
+        translate: 0 -50%;
     }
 
-    .bike-labels [data-parts~="fork"] {
-        left: 89.8%;
-        top: 44.4%;
+    .bike-labels [data-spec="engine"] {
+        --left: 54.9%;
+        --top: 60.4%;
     }
 
-    .bike-labels [data-parts~="side"] {
-        left: auto;
-        right: 20.4%;
-        margin: 0 -0.5rem 0 0;
-        top: 90.1%;
+    .bike-labels [data-spec="suspension"] {
+        --left: 88.4%;
+        --top: 45.3%;
     }
 
-    .bike-labels [data-parts="engine"] {
-        left: 57%;
-        top: 97.5%;
+    .bike-labels [data-spec="brakes"] {
+        --left: 94.2%;
+        --top: 56.6%;
+    }
+
+    .bike-labels [data-spec="tires"] {
+        --left: 0.2%;
+        --top: 52.4%;
+    }
+
+    .bike-labels [data-spec="exhaust"] {
+        --left: 17.6%;
+        --top: 97.6%;
+    }
+
+    .about-hero:not(.is-stacked) .bike-specs {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        width: 73%;
+    }
+
+    /* centered under the bike, while the specs line up with its right side */
+    .about-hero:not(.is-stacked) .bike-hint {
+        width: 63%;
     }
 }
 
 /* squarer screens like tablets on their side have less room above the headline */
 @media (min-width: 981px) and (min-aspect-ratio: 5 / 4) and (max-aspect-ratio: 1.555) {
-    .bike {
+    .about-hero:not(.is-stacked) .bike {
         top: 4.9rem;
         width: min(56vw, 59svh);
     }
