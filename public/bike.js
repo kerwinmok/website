@@ -276,9 +276,9 @@ async function initBike() {
         bike.classList.remove('is-revving');
     }
 
-    body.addEventListener('pointerdown', (event) => {
+    hero.addEventListener('pointerdown', (event) => {
         didRev = false;
-        if (event.button === 0 && !isApart && !event.target.closest('.bike-lamp')) {
+        if (event.button === 0 && !isApart && event.target.closest('.bike-part') && !event.target.closest('.bike-lamp')) {
             clearTimeout(holdTimer);
             holdTimer = setTimeout(startRev, 250);
         }
@@ -292,7 +292,9 @@ async function initBike() {
     });
 
     // ---- clicks
-    body.addEventListener('click', (event) => {
+    let lastClick = -1000;
+
+    hero.addEventListener('click', (event) => {
         if (event.target.closest('.bike-lamp')) {
             const isLit = bike.classList.toggle('is-lit');
             hero.classList.toggle('is-dusk', isLit);
@@ -300,21 +302,22 @@ async function initBike() {
             return;
         }
         const part = event.target.closest('.bike-part');
-        if (!part || didRev) {
+        if (didRev || !(part || isApart) || event.target.closest('a, button')) {
             return;
         }
-        const label = isApart && findLabel(part.dataset.part);
+
+        // the parts move after a click, so the rest of a double click would land on something else
+        const isRepeat = event.timeStamp - lastClick < 450;
+        lastClick = event.timeStamp;
+        if (isRepeat) {
+            return;
+        }
+        const label = isApart && part && findLabel(part.dataset.part);
         if (label) {
             label.click();
         } else {
+            // the empty space around the parts puts the bike back together too
             setApart(!isApart);
-        }
-    });
-
-    // a click on the empty space around the parts puts the bike back together
-    hero.addEventListener('click', (event) => {
-        if (isApart && !event.target.closest('.bike-part, a, button')) {
-            setApart(false);
         }
     });
     window.addEventListener('keydown', (event) => {
