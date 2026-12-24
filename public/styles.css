@@ -565,6 +565,13 @@ body.has-hero-image .hero-copy {
     touch-action: manipulation;
 }
 
+.bike-body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
 /* every line starts as one long gap that slides away */
 .bike.is-drawing [data-len] {
     stroke-dasharray: var(--len);
@@ -771,6 +778,38 @@ body.has-hero-image .hero-copy {
     position: absolute;
     inset: 0;
     background: linear-gradient(to bottom, rgba(46, 36, 26, 0.17) 60%, rgba(46, 36, 26, 0));
+}
+
+/* holding the bike down revs it */
+.bike.is-revving .bike-body {
+    animation: bikeShake 110ms linear infinite;
+}
+
+@keyframes bikeShake {
+    0%, 100% {
+        transform: translate(0, 0);
+    }
+    25% {
+        transform: translate(1.2px, -0.8px);
+    }
+    50% {
+        transform: translate(-0.9px, 0.7px);
+    }
+    75% {
+        transform: translate(0.7px, 1px);
+    }
+}
+
+.bike-puff {
+    position: absolute;
+    left: 25.6%;
+    top: 67.8%;
+    width: 4.4%;
+    aspect-ratio: 1;
+    border: 1.5px solid #1c2023;
+    border-radius: 50%;
+    background: var(--bg);
+    pointer-events: none;
 }
 
 @media (min-width: 981px) and (min-aspect-ratio: 5 / 4) {

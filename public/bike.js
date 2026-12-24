@@ -118,6 +118,9 @@ async function initBike() {
     let wheelRadius = 1;
     let lookScale = 1;
     let ride = 0;
+    let spin = 0;
+    let spinSpeed = 0;
+    let isRevving = false;
     let lookX = 0;
     let lookY = 0;
     const shifts = new Map(Array.from(parts.keys(), (name) => [name, { x: 0, y: 0 }]));
@@ -134,7 +137,7 @@ async function initBike() {
     function moveBike() {
         stage.style.transform = ride ? `translateX(${ride.toFixed(2)}px)` : '';
         const roll = ride / wheelRadius;
-        wheels[0].style.transform = `rotate(${roll.toFixed(4)}rad)`;
+        wheels[0].style.transform = `rotate(${(roll + spin).toFixed(4)}rad)`;
         wheels[1].style.transform = `rotate(${roll.toFixed(4)}rad)`;
     }
 
@@ -162,13 +165,18 @@ async function initBike() {
         const time = Math.min(now - lastTime, 50);
         lastTime = now;
         const follow = 1 - Math.exp(-time / 70);
-        let isMoving = false;
+        let isMoving = isRevving;
 
         const goal = rideGoal();
         const rideLeft = goal - ride;
         ride = Math.abs(rideLeft) < 0.2 ? goal : ride + rideLeft * follow;
+        spinSpeed += ((isRevving ? 21 : 0) - spinSpeed) * (1 - Math.exp(-time / (isRevving ? 180 : 420)));
+        if (!isRevving && spinSpeed < 0.05) {
+            spinSpeed = 0;
+        }
+        spin = (spin + spinSpeed * time / 1000) % (Math.PI * 2);
         moveBike();
-        isMoving ||= ride !== goal;
+        isMoving ||= ride !== goal || spinSpeed > 0;
 
         isMoving = shiftParts(follow) || isMoving;
         frame = isMoving && isOnScreen ? requestAnimationFrame(step) : 0;
@@ -227,6 +235,66 @@ async function initBike() {
 
     toggle.addEventListener('click', () => setApart(!isApart));
 
+    // ---- press and hold to rev
+    let holdTimer = 0;
+    let puffTimer = 0;
+    let didRev = false;
+
+    function addPuff() {
+        if (body.querySelectorAll('.bike-puff').length >= 7) {
+            return;
+        }
+        const puff = document.createElement('span');
+        puff.className = 'bike-puff';
+        body.append(puff);
+        const drift = stage.offsetWidth * (0.17 + Math.random() * 0.1);
+        const rise = stage.offsetWidth * (0.07 + Math.random() * 0.06);
+        const size = 1.1 + Math.random() * 0.6;
+        const at = (share, scale) => `translate(-50%, -50%) translate(${-drift * share}px, ${-rise * share}px) scale(${scale})`;
+        const puffing = puff.animate([
+            { transform: at(0, 0.2), opacity: 1 },
+            { transform: at(0.7, size * 0.8), opacity: 1, offset: 0.55 },
+            { transform: at(1, size), opacity: 0 }
+        ], { duration: 780, easing: 'cubic-bezier(0.2, 0.6, 0.5, 1)' });
+        puffing.onfinish = () => puff.remove();
+    }
+
+    function startRev() {
+        holdTimer = 0;
+        if (!isOnScreen || isApart) {
+            return;
+        }
+        didRev = true;
+        isRevving = true;
+        bike.classList.add('is-revving');
+        addPuff();
+        puffTimer = setInterval(addPuff, 130);
+        wake();
+    }
+
+    function stopRev() {
+        clearTimeout(holdTimer);
+        clearInterval(puffTimer);
+        holdTimer = 0;
+        isRevving = false;
+        bike.classList.remove('is-revving');
+    }
+
+    body.addEventListener('pointerdown', (event) => {
+        didRev = false;
+        if (event.button === 0 && !isApart && !isCalm() && !event.target.closest('.bike-lamp')) {
+            clearTimeout(holdTimer);
+            holdTimer = setTimeout(startRev, 250);
+        }
+    });
+    // a phone cancels the press when it turns into a scroll
+    ['pointerup', 'pointercancel', 'blur'].forEach((type) => window.addEventListener(type, stopRev));
+    body.addEventListener('contextmenu', (event) => {
+        if (isRevving || holdTimer) {
+            event.preventDefault();
+        }
+    });
+
     // ---- clicks
     body.addEventListener('click', (event) => {
         if (event.target.closest('.bike-lamp')) {
@@ -236,7 +304,7 @@ async function initBike() {
             return;
         }
         const part = event.target.closest('.bike-part');
-        if (!part) {
+        if (!part || didRev) {
             return;
         }
         const label = isApart && findLabel(part.dataset.part);
@@ -309,6 +377,7 @@ async function initBike() {
             }
             wake();
         } else {
+            stopRev();
             setApart(false, true);
         }
     }).observe(hero);
