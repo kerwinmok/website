@@ -565,6 +565,38 @@ body.has-hero-image .hero-copy {
     touch-action: manipulation;
 }
 
+/* only parts with specs do something once the bike is apart */
+.bike.is-apart [data-part]:not([data-spec]) .f {
+    cursor: default;
+}
+
+/* the picked part stays in ink and the rest fades back */
+.bike [data-len],
+.bike .b,
+.bike circle {
+    transition: stroke 260ms ease-out, fill 260ms ease-out;
+}
+
+.bike.has-pick .bike-part [data-len],
+.bike.has-pick .bike-part circle:not(.h) {
+    stroke: #bfbbae;
+}
+
+.bike.has-pick .bike-part .b {
+    fill: #bfbbae;
+}
+
+.bike.has-pick .bike-part [data-len].is-picked,
+.bike.has-pick .bike-part circle.is-picked:not(.h),
+.bike.has-pick .bike-part.is-picked [data-len]:not([data-spec]) {
+    stroke: #1c2023;
+}
+
+.bike.has-pick .bike-part .b.is-picked,
+.bike.has-pick .bike-part.is-picked .b:not([data-spec]) {
+    fill: #1c2023;
+}
+
 .bike-body {
     -webkit-user-select: none;
     user-select: none;
@@ -644,6 +676,11 @@ body.has-hero-image .hero-copy {
     stroke-width: 3;
     stroke-dasharray: 14 11;
     opacity: 0.55;
+    transition: opacity 260ms ease-out;
+}
+
+.bike.has-pick .dash {
+    opacity: 0.25;
 }
 
 .bike .lead {
