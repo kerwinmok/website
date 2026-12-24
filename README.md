@@ -22,7 +22,8 @@ my personal resume and portfolio website hosted at **https://kerwin.dev/**. buil
 2. **projects search, filter & minimize (`public/data/projects.json`, `public/app.js`):** defaults to a minimized 3-card preview (`showing 3 of 22`) with a live search bar, a filter hamburger menu (sort by `featured`, `most recent`, `oldest`, or `a – z`, plus stack filter chips), and expand/minimize controls. the page only holds the first three cards, and the rest load from `projects.json` the first time they're needed.
 3. **smooth scroll & overlap experience timeline (`public/index.html`, `public/app.js`):** mouse wheel, keyboard, and nav scrolling glide to a soft stop on desktop, while trackpads and phones keep their own scrolling. page sizes are only measured when they change, and observers keep the nav tab and url hash in sync. renders the color-coded august 2021–present timeline with duration tooltips, which work themselves out from the `data-from` and `data-to` months on each bar, and includes right-aligned `view photos` buttons on each job card that open a vsco-style slideshow popup (showing `no photos` until images are added, then smooth transitions, captions, dots, `×` close, keyboard and swipe navigation).
 4. **photo & clip gallery (`public/media.json`, `scripts/optimize-images.mjs`):** loads small avif or webp thumbnails into a clickable lightbox with click-to-zoom and `Esc` close support, and only loads the full size photo once it's opened. shows youtube clips as plain thumbnails that only load the player in a popup after a click, and filters both with category pills. starts with three photos and a `show all` button once there are more, and phones get one big photo with the rest two in a row.
-5. **static java server (`server/ResumeServer.java`):** optional lightweight java `HttpServer` serving `public/` on port `8080` with gzip, etags, and an allowlist of file types. pass a folder like `dist` to serve that instead.
+5. **dream bike (`public/assets/bike.svg`, `public/bike.js`):** a triumph daytona 675r in ink next to the about text. it draws itself after the title screen, follows the mouse a little, and rolls off to the right as you scroll. click it to take it apart, then click a part to jump to a section. the headlight switches on, and holding the bike down revs it. the drawing loads after the page and only runs while it's on screen. with reduced motion on, it just shows up and the views fade.
+6. **static java server (`server/ResumeServer.java`):** optional lightweight java `HttpServer` serving `public/` on port `8080` with gzip, etags, and an allowlist of file types. pass a folder like `dist` to serve that instead.
 
 ## run locally
 
@@ -43,6 +44,16 @@ my personal resume and portfolio website hosted at **https://kerwin.dev/**. buil
 ## projects
 
 add a project to `public/data/projects.json`, one object per line in featured order. if one of the first three changes, update its card in `public/index.html` too. the build stops with a message when they don't match.
+
+## dream bike
+
+every part is a group in `public/assets/bike.svg`, listed from back to front.
+
+- `data-box` is the area the part covers.
+- `data-apart` is how far it moves when the bike comes apart, as a share of its own size, and then how much it shrinks.
+- `data-len` is the longest line in a path, so the ink knows how far to run.
+
+the labels and where they lead are in `public/index.html`, and their positions are in `public/styles.css`.
 
 ## photos & clips
 
