@@ -1,4 +1,5 @@
 // the motorcycle in the about section. it loads after the page and only runs while it is on screen
+const bikeText = { together: 'take it apart', apart: 'put it back' };
 
 // how far each part shifts with the mouse, from the back of the bike to the front
 const bikeDepth = {
@@ -25,6 +26,7 @@ async function initBike() {
     const bike = document.getElementById('bike');
     const stage = document.getElementById('bike-stage');
     const body = document.getElementById('bike-body');
+    const toggle = document.getElementById('bike-toggle');
 
     const fullMotion = wantsFullMotion();
     const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,6 +38,7 @@ async function initBike() {
     drawing.querySelectorAll('g').forEach(addPart);
     const wheels = [parts.get('back-wheel'), parts.get('front-wheel')].map((part) => part.querySelector('svg'));
 
+    let isApart = false;
     let isOnScreen = false;
     let isDrawn = false;
 
@@ -96,7 +99,7 @@ async function initBike() {
 
     // where the bike should be for this much scrolling, so it has just left when its spot scrolls away
     function rideGoal() {
-        if (isCalm() || rideEnd === 0) {
+        if (isApart || isCalm() || rideEnd === 0) {
             return 0;
         }
         return roundToPixel(rideWidth * Math.min(Math.max(window.scrollY, 0) / rideEnd, 1) ** 1.6);
@@ -111,7 +114,7 @@ async function initBike() {
 
     // parts always come to rest on a whole pixel, anywhere in between makes the lines look soft
     function shiftParts(follow) {
-        const reach = lookScale;
+        const reach = lookScale * (isApart ? 2.4 : 1);
         let isMoving = false;
         parts.forEach((part, name) => {
             const shift = shifts.get(name);
@@ -161,6 +164,39 @@ async function initBike() {
         wake();
     }
 
+    // ---- taking it apart
+    function setApart(next, isInstant = false) {
+        if (isApart === next) {
+            return;
+        }
+        isApart = next;
+        toggle.textContent = next ? bikeText.apart : bikeText.together;
+        bike.classList.toggle('is-still', isInstant || isCalm());
+        bike.classList.toggle('is-apart', next);
+        if (!isInstant && isCalm()) {
+            // no flying parts, the other view just fades in
+            body.animate({ opacity: [0, 1] }, { duration: 260, easing: 'ease-out' });
+        }
+        wake();
+        if (bike.classList.contains('is-still')) {
+            sharpen();
+        }
+    }
+
+    // a layer keeps the sharpness it started with, so remake them once the parts stop changing size
+    function sharpen() {
+        bike.classList.remove('is-live');
+        requestAnimationFrame(() => requestAnimationFrame(() => bike.classList.toggle('is-live', isOnScreen)));
+    }
+
+    body.addEventListener('transitionend', (event) => {
+        if (event.propertyName === 'scale' && event.target.dataset.part === 'frame') {
+            sharpen();
+        }
+    });
+
+    toggle.addEventListener('click', () => setApart(!isApart));
+
     hero.addEventListener('pointermove', (event) => {
         if (event.pointerType === 'mouse' && isDrawn && !isCalm()) {
             lookX = event.clientX / window.innerWidth * 2 - 1;
@@ -200,6 +236,8 @@ async function initBike() {
                 draw();
             }
             wake();
+        } else {
+            setApart(false, true);
         }
     }).observe(hero);
 }
