@@ -1,5 +1,11 @@
 // the motorcycle in the about section. it loads after the page and only runs while it is on screen
 
+// how far each part shifts with the mouse, from the back of the bike to the front
+const bikeDepth = {
+    chain: -3, 'back-wheel': -2, 'front-wheel': -2, engine: -2, frame: 0, exhaust: 2,
+    fork: 1, tank: 2, seat: 1.5, side: 3, nose: 4
+};
+
 async function loadDrawing(path) {
     // open-static.ps1 puts the drawing in the page, since a page opened straight from disk can't fetch
     const inline = document.querySelector(`script[data-svg="${path}"]`);
@@ -81,7 +87,11 @@ async function initBike() {
     let rideEnd = 0;
     let rideWidth = 0;
     let wheelRadius = 1;
+    let lookScale = 1;
     let ride = 0;
+    let lookX = 0;
+    let lookY = 0;
+    const shifts = new Map(Array.from(parts.keys(), (name) => [name, { x: 0, y: 0 }]));
     const roundToPixel = (value) => Math.round(value * window.devicePixelRatio) / window.devicePixelRatio;
 
     // where the bike should be for this much scrolling, so it has just left when its spot scrolls away
@@ -99,6 +109,26 @@ async function initBike() {
         wheels[1].style.transform = `rotate(${roll.toFixed(4)}rad)`;
     }
 
+    // parts always come to rest on a whole pixel, anywhere in between makes the lines look soft
+    function shiftParts(follow) {
+        const reach = lookScale;
+        let isMoving = false;
+        parts.forEach((part, name) => {
+            const shift = shifts.get(name);
+            const goalX = roundToPixel(lookX * bikeDepth[name] * reach);
+            const goalY = roundToPixel(lookY * bikeDepth[name] * reach * 0.6);
+            if (shift.x === goalX && shift.y === goalY) {
+                return;
+            }
+            const isClose = Math.abs(goalX - shift.x) + Math.abs(goalY - shift.y) < 0.06;
+            shift.x = isClose ? goalX : shift.x + (goalX - shift.x) * follow;
+            shift.y = isClose ? goalY : shift.y + (goalY - shift.y) * follow;
+            part.style.transform = `translate(${shift.x.toFixed(3)}px, ${shift.y.toFixed(3)}px)`;
+            isMoving ||= !isClose;
+        });
+        return isMoving;
+    }
+
     function step(now) {
         const time = Math.min(now - lastTime, 50);
         lastTime = now;
@@ -111,6 +141,7 @@ async function initBike() {
         moveBike();
         isMoving ||= ride !== goal;
 
+        isMoving = shiftParts(follow) || isMoving;
         frame = isMoving && isOnScreen ? requestAnimationFrame(step) : 0;
     }
 
@@ -126,9 +157,22 @@ async function initBike() {
         rideEnd = bike.offsetTop + stage.offsetTop + stage.offsetHeight;
         rideWidth = hero.clientWidth - left + 8;
         wheelRadius = stage.offsetWidth * 0.145 || 1;
+        lookScale = stage.offsetWidth / 800;
         wake();
     }
 
+    hero.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'mouse' && isDrawn && !isCalm()) {
+            lookX = event.clientX / window.innerWidth * 2 - 1;
+            lookY = event.clientY / window.innerHeight * 2 - 1;
+            wake();
+        }
+    }, { passive: true });
+    hero.addEventListener('pointerleave', () => {
+        lookX = 0;
+        lookY = 0;
+        wake();
+    });
     window.addEventListener('scroll', wake, { passive: true });
     new ResizeObserver(measure).observe(hero);
 
