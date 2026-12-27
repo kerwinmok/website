@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-site.mjs",
+    "fill": "node scripts/fill-page.mjs",
     "images": "node scripts/optimize-images.mjs"
   },
   "engines": {
