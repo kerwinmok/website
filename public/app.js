@@ -514,120 +514,23 @@ function watchCurrentSection() {
     edgeObserver.observe(document.getElementById('page-end'));
 }
 
-// project search, filter hamburger menu, sorting, and minimize/expand state
-const projectSearchInput = document.getElementById('project-search');
-const projectSearchClear = document.getElementById('project-search-clear');
-const projectFilterWrap = document.getElementById('project-filter-wrap');
-const projectFilterToggle = document.getElementById('project-filter-toggle');
-const projectFilterMenu = document.getElementById('project-filter-menu');
-const projectFilterReset = document.getElementById('project-filter-reset');
-const projectMinimizeToggle = document.getElementById('project-minimize-toggle');
-const projectsCount = document.getElementById('projects-count');
-const projectsEmpty = document.getElementById('projects-empty');
-const projectsEmptyReset = document.getElementById('projects-empty-reset');
-const projectSortButtons = Array.from(projectFilterMenu.querySelectorAll('[data-sort]'));
-const projectTagButtons = Array.from(projectFilterMenu.querySelectorAll('[data-tag]'));
+// the history is already in the page, this only decides which rows of it show
+const historySearch = document.getElementById('history-search');
+const historyTag = document.getElementById('history-tag');
+const historyFold = document.getElementById('history-fold');
+const historyEmpty = document.getElementById('history-empty');
+const historyLegend = document.getElementById('history-legend');
+const legendButtons = Array.from(historyLegend.querySelectorAll('button'));
+const graph = document.getElementById('graph');
+const graphBranches = Array.from(graph.querySelectorAll('.branch'));
+const entryFolds = Array.from(graph.querySelectorAll('details'));
 
-let projectsMinimized = true;
-let projectSearchQuery = '';
-let projectSort = 'featured';
-let projectTag = 'all';
-
-function hasActiveProjectFilter() {
-    return projectSearchQuery !== '' || projectTag !== 'all';
-}
-
-// all 20 projects live in data/projects.json, only the first three are in the page to begin with
-let projects = null;
-let projectsRequest = null;
-
-function requestProjects() {
-    if (!projectsRequest) {
-        projectsRequest = loadJson('data/projects.json').catch((err) => {
-            projectsRequest = null;
-            throw err;
-        });
-    }
-    return projectsRequest;
-}
-
-function formatProjectDate(date) {
-    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-    return `${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
-}
-
-function createProjectCard(project, dateLabel) {
-    const card = document.createElement('article');
-    card.className = 'card';
-
-    const head = document.createElement('div');
-    head.className = 'card-head';
-    const title = document.createElement('h3');
-    title.textContent = project.title;
-    const date = document.createElement('span');
-    date.className = 'card-date';
-    date.textContent = dateLabel;
-    head.append(title, date);
-
-    const text = document.createElement('p');
-    text.textContent = project.text;
-
-    const links = project.links.map(([label, href]) => {
-        const link = document.createElement('a');
-        link.className = 'project-link';
-        link.href = href;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = label;
-        return link;
-    });
-
-    card.append(head, text);
-    if (links.length > 1) {
-        const row = document.createElement('div');
-        row.className = 'project-links';
-        row.append(...links);
-        card.append(row);
-    } else {
-        card.append(...links);
-    }
-    return card;
-}
-
-// build the missing cards once and keep everything sorting and searching needs next to them
-function buildProjects(list) {
-    const pageCards = Array.from(projectGrid.children);
-
-    projects = list.map((project, order) => {
-        const date = new Date(project.date);
-        const dateLabel = formatProjectDate(date);
-        return {
-            el: pageCards[order] || createProjectCard(project, dateLabel),
-            order,
-            dateMs: date.getTime(),
-            title: project.title.toLowerCase(),
-            tags: new Set(project.tags),
-            haystack: [project.title, project.text, project.tags.join(' '), dateLabel].join(' ').toLowerCase()
-        };
-    });
-    projectGrid.append(...projects.slice(pageCards.length).map((project) => project.el));
-}
-
-function projectMatchesFilter(project) {
-    return (projectTag === 'all' || project.tags.has(projectTag))
-        && project.haystack.includes(projectSearchQuery);
-}
-
-const projectSorts = {
-    featured: (a, b) => a.order - b.order,
-    recent: (a, b) => b.dateMs - a.dateMs,
-    oldest: (a, b) => a.dateMs - b.dateMs,
-    alpha: (a, b) => a.title.localeCompare(b.title)
-};
-
-// the cards only move in the page when the sort order changes
-function setProjectSort(nextSort) {
-    if (nextSort === projectSort) {
+// year headings and the rows under them, in page order. searching looks at the text of each row,
+// and every row of a job shares one text so its whole branch shows
+const historyRows = [];
+graph.querySelectorAll('.year, .event').forEach((el) => {
+    if (el.classList.contains('year')) {
+        historyRows.push({ el, isYear: true });
         return;
     }
     projectSort = nextSort;
