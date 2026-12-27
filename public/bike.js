@@ -103,34 +103,47 @@ async function initBike() {
     // ---- rolling away with the scroll, plus one loop for the spinning that stops once it settles
     let frame = 0;
     let lastTime = 0;
-    let rideEnd = 0;
+    let rideStart = 0;
+    let rideLength = 0;
     let rideWidth = 0;
     let wheelRadius = 1;
-    let areLabelsOnBike = false;
     let ride = 0;
+    let drift = 0;
     let spin = 0;
     let spinSpeed = 0;
     let isRevving = false;
     const roundToPixel = (value) => Math.round(value * window.devicePixelRatio) / window.devicePixelRatio;
 
-    // the scroll position alone decides where the bike is, so it can't lag behind or rush to catch up.
-    // it has just left when its spot scrolls away
+    // it leaves as its spot scrolls under the menu, but waits while someone is reading about its parts
+    function getRide() {
+        if (isApart || picked || rideLength === 0) {
+            return 0;
+        }
+        const share = Math.min(Math.max(window.scrollY - rideStart, 0) / rideLength, 1);
+        return rideWidth * share ** 1.6;
+    }
+
     function roll() {
-        const share = rideEnd && Math.min(Math.max(window.scrollY, 0) / rideEnd, 1);
-        const next = roundToPixel(rideWidth * share ** 1.6);
-        if (next !== ride) {
-            ride = next;
+        if (roundToPixel(getRide() + drift) !== ride) {
             moveBike();
         }
     }
 
     function moveBike() {
-        const shift = ride ? `translateX(${ride.toFixed(2)}px)` : '';
-        stage.style.transform = shift;
-        labelBox.style.transform = areLabelsOnBike ? shift : '';
-        const roll = ride / wheelRadius;
-        wheels[0].style.transform = `rotate(${(roll + spin).toFixed(4)}rad)`;
-        wheels[1].style.transform = `rotate(${roll.toFixed(4)}rad)`;
+        ride = roundToPixel(getRide() + drift);
+        stage.style.transform = ride ? `translateX(${ride.toFixed(2)}px)` : '';
+        const turn = ride / wheelRadius;
+        wheels[0].style.transform = `rotate(${(turn + spin).toFixed(4)}rad)`;
+        wheels[1].style.transform = `rotate(${turn.toFixed(4)}rad)`;
+    }
+
+    // picking a part halfway down the page brings the bike back, and letting go sends it off again.
+    // either way it rolls there instead of jumping
+    function changeHold(change) {
+        change();
+        drift = isOnScreen ? ride - getRide() : 0;
+        moveBike();
+        wake();
     }
 
     function step(now) {
@@ -141,8 +154,9 @@ async function initBike() {
             spinSpeed = 0;
         }
         spin = (spin + spinSpeed * time / 1000) % (Math.PI * 2);
+        drift = Math.abs(drift) < 0.5 ? 0 : drift * Math.exp(-time / 130);
         moveBike();
-        frame = (isRevving || spinSpeed > 0) && isOnScreen ? requestAnimationFrame(step) : 0;
+        frame = (isRevving || spinSpeed > 0 || drift !== 0) && isOnScreen ? requestAnimationFrame(step) : 0;
     }
 
     function wake() {
