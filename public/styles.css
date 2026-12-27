@@ -267,6 +267,35 @@ html.skip-gate .title-gate {
     display: none;
 }
 
+/* the edge of a closed manual, a tab for every section */
+.gate-tabs {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: grid;
+    gap: 6px;
+    width: clamp(20px, 3.6vw, 52px);
+}
+
+.gate-tabs i:nth-child(1) {
+    background: var(--blue);
+}
+
+.gate-tabs i:nth-child(2) {
+    background: var(--yellow);
+}
+
+.gate-tabs i:nth-child(3) {
+    background: var(--green);
+}
+
+.gate-tabs i:nth-child(4) {
+    background: var(--ink);
+}
+
+.gate-tabs i:nth-child(5) {
+    background: var(--red);
+}
+
 @media (hover: none) and (pointer: coarse) {
     .gate-prompt-desktop {
         display: none;
