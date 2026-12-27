@@ -208,3 +208,130 @@ picture {
 .wrap h1 {
     font-size: 48px;
 }
+
+/* title screen */
+.title-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: var(--bg);
+    cursor: pointer;
+    transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    user-select: none;
+}
+
+.title-gate.is-open {
+    pointer-events: none;
+}
+
+.title-gate.is-exiting {
+    opacity: 0;
+}
+
+html.no-js .title-gate,
+html.skip-gate .title-gate {
+    display: none;
+}
+
+.gate-center {
+    text-align: center;
+}
+
+.gate-wordmark {
+    font-size: clamp(3.4rem, 13.5vw, 11.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+}
+
+.gate-prompt {
+    margin-top: 1.6rem;
+    font-weight: 600;
+}
+
+.gate-prompt-touch {
+    display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .gate-prompt-desktop {
+        display: none;
+    }
+
+    .gate-prompt-touch {
+        display: inline;
+    }
+}
+
+/* the cut that opens the title screen */
+.title-gate {
+    -webkit-tap-highlight-color: transparent;
+    /* quick taps slash instead of zooming */
+    touch-action: manipulation;
+}
+
+.title-gate.is-cutting {
+    background: none;
+    overflow: hidden;
+}
+
+.gate-shard {
+    position: absolute;
+    overflow: hidden;
+    will-change: transform, opacity;
+}
+
+/* a full copy of the title screen, lined up behind the piece that shows part of it */
+.gate-face {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: var(--bg);
+}
+
+.gate-edge,
+.gate-slash,
+.gate-streak {
+    position: absolute;
+    background: var(--ink);
+}
+
+.gate-edge {
+    height: 2px;
+    margin-top: -1px;
+    transform-origin: 0 50%;
+}
+
+.gate-slash,
+.gate-streak {
+    width: 260vmax;
+    height: 14px;
+    margin: -7px 0 0 -130vmax;
+    clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%);
+}
+
+.gate-streak {
+    height: 5px;
+    margin-top: -2px;
+}
+
+.gate-impact {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: #fff;
+}
+
+/* flips every colour under it, so the pieces turn dark exactly where they are */
+.gate-impact.is-dark {
+    mix-blend-mode: difference;
+}

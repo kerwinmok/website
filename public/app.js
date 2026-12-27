@@ -1484,7 +1484,6 @@ function initTitleGate() {
         // keep the title screen from shifting when the scrollbar comes back
         titleGate.style.width = `${window.innerWidth}px`;
         titleGate.classList.add('is-open');
-        root.classList.remove('is-entering');
         document.body.style.overflow = '';
     }
 
@@ -1572,8 +1571,8 @@ function initTitleGate() {
             // cut without the flashes for anyone who asked for less motion
             const wantsLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             cut = playGateCut({ withFlashes: fullMotion || !wantsLessMotion, onOpen: openPage, onDone: removeGate });
-        } else if (titleGate.classList.contains('is-open') && event.target.closest('a, button, input')) {
-            // the page is back underneath, so its links and buttons work
+        } else if (titleGate.classList.contains('is-open') && !isOnName(event) && event.target.closest('a, button:not(.photo), input, select, summary')) {
+            // the page is back underneath, so its links and buttons work, except behind the name
             return;
         }
         tookPress = true;
