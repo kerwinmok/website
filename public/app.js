@@ -637,7 +637,10 @@ function showJobMonths() {
             const [from, to] = span.split('/');
             return total + (to ? toMonths(to) : thisMonth) - toMonths(from);
         }, 0);
-        label.textContent += `, ${months} month${months === 1 ? '' : 's'}`;
+        const total = document.createElement('span');
+        total.className = 'legend-months';
+        total.textContent = `${months} month${months === 1 ? '' : 's'}`;
+        label.append(total);
     });
 }
 

@@ -565,6 +565,10 @@ html.skip-gate .title-gate {
     color: var(--soft);
 }
 
+.legend-months::before {
+    content: ", ";
+}
+
 .legend i {
     flex: none;
     width: 30px;
@@ -1792,6 +1796,36 @@ html:has(> .contact-page) {
 
     .legend div {
         gap: 0 20px;
+    }
+
+    /* jobs two by two, each with a piece of its line standing next to it */
+    .legend div + div {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 10px 24px;
+        margin-top: 8px;
+    }
+
+    .legend div + div button {
+        gap: 9px;
+        min-height: 44px;
+        font-size: 15px;
+        line-height: 1.35;
+    }
+
+    .legend div + div i {
+        align-self: stretch;
+        width: 5px;
+        height: auto;
+    }
+
+    .legend-months {
+        display: block;
+        color: var(--soft);
+    }
+
+    .legend-months::before {
+        content: none;
     }
 
     /* the month goes above the title, so the lanes can stay */
