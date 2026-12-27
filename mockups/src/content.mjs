@@ -125,3 +125,24 @@ export const jobs = [
     }
 ];
 
+export const now = '2026-12';
+export const monthNumber = (month) => {
+    const [year, number] = (month || now).split('-').map(Number);
+    return year * 12 + number;
+};
+for (const job of jobs) {
+    job.months = job.spans.reduce((sum, [from, to]) => sum + monthNumber(to) - monthNumber(from), 0);
+}
+
+export const photos = [
+    { name: 'gsx250r-road', alt: 'Black GSX250R parked on a wet road at night with traffic blurring past' },
+    { name: 'gsx250r-cat-1', alt: 'White cat sitting on the seat of a GSX250R in an empty parking lot' },
+    { name: 'gsx250r-cat-2', alt: 'White cat looking off to the side from the seat of a GSX250R' }
+];
+
+export const contact = [
+    ['email', 'kerwinmok@gmail.com', 'mailto:kerwinmok@gmail.com'],
+    ['github', 'github.com/kerwinmok', 'https://github.com/kerwinmok'],
+    ['linkedin', 'linkedin.com/in/kerwin-mok-51095b324', 'https://www.linkedin.com/in/kerwin-mok-51095b324/'],
+    ['devpost', 'devpost.com/kerwinmok', 'https://devpost.com/kerwinmok']
+];
