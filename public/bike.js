@@ -121,6 +121,7 @@ async function initBike() {
     let frame = 0;
     let lastTime = 0;
     let rideStart = 0;
+    let rideEnd = 0;
     let rideLength = 0;
     let rideWidth = 0;
     let wheelRadius = 1;
@@ -131,12 +132,13 @@ async function initBike() {
     let isRevving = false;
     const roundToPixel = (value) => Math.round(value * window.devicePixelRatio) / window.devicePixelRatio;
 
-    // it leaves as its spot scrolls under the menu, but waits while someone is reading about its parts
+    // it rolls in from the right as its spot scrolls onto the screen, and back out as the spot goes under the menu.
+    // it waits while someone is reading about its parts
     function getRide() {
         if (isApart || picked || rideLength === 0) {
             return 0;
         }
-        const share = Math.min(Math.max(window.scrollY - rideStart, 0) / rideLength, 1);
+        const share = Math.min(Math.max(window.scrollY - rideStart, rideEnd - window.scrollY, 0) / rideLength, 1);
         return rideWidth * share ** 1.6;
     }
 
@@ -191,6 +193,8 @@ async function initBike() {
         const spot = bike.getBoundingClientRect();
         rideStart = spot.top + window.scrollY - topNav.offsetHeight;
         rideLength = stage.offsetHeight;
+        // all of it shows once the page is this far down, or its top does on a screen too short for the rest
+        rideEnd = Math.min(rideStart + topNav.offsetHeight + rideLength - window.innerHeight, rideStart);
         rideWidth = document.documentElement.clientWidth - spot.left + 8;
         wheelRadius = stage.offsetWidth * 0.145 || 1;
         moveBike();
@@ -380,6 +384,7 @@ async function initBike() {
     const sizes = new ResizeObserver(measure);
     sizes.observe(bike);
     sizes.observe(document.body);
+    window.addEventListener('resize', measure);
 
     // ---- first appearance
     const scrollPause = 140;
