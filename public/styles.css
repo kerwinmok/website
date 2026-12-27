@@ -1059,3 +1059,153 @@ html.skip-gate .title-gate {
     font-weight: 500;
     line-height: 1.35;
 }
+
+/* photos past the first three, and clips. hidden until there are some */
+.gallery {
+    padding-block: 24px 72px;
+}
+
+.gallery-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-bottom: 28px;
+}
+
+.gallery-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.filter-chip {
+    min-height: 40px;
+    padding: 4px 14px;
+    border: 2px solid var(--rule);
+    font-weight: 500;
+}
+
+.filter-chip:hover,
+.filter-chip.is-active {
+    border-color: var(--ink);
+}
+
+.filter-chip.is-active {
+    background: var(--ink);
+    color: var(--bg);
+}
+
+.gallery-body {
+    display: grid;
+    gap: 28px;
+}
+
+.album-grid,
+.clip-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+}
+
+.album-open,
+.clip-open {
+    display: block;
+    width: 100%;
+    text-align: left;
+}
+
+.album-open {
+    cursor: zoom-in;
+}
+
+.album-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    background: #d3dae1;
+}
+
+.album-item figcaption {
+    max-width: 34ch;
+    margin-top: 12px;
+}
+
+.clip-thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    background: #d3dae1;
+}
+
+.clip-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.clip-play {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: var(--ink);
+    color: #fff;
+}
+
+.clip-play svg {
+    width: 16px;
+    height: 16px;
+}
+
+.clip-open:hover .clip-play {
+    background: var(--red);
+}
+
+.clip-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 16px;
+    margin-top: 12px;
+}
+
+.clip-title {
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.clip-meta {
+    color: var(--soft);
+}
+
+.gallery .more-btn {
+    width: 100%;
+    margin-top: 28px;
+}
+
+.site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-block: 22px 34px;
+}
+
+.footer-links {
+    display: flex;
+    gap: 24px;
+}
+
+.site-footer a {
+    padding-block: 4px;
+}
