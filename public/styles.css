@@ -1858,3 +1858,91 @@ html:has(> .contact-page) {
         font-size: 19px;
     }
 }
+
+/* one spec table at a time, so the projects aren't buried under all six */
+@media (max-width: 620px) {
+    .specs {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        margin-top: 0;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .spec h2 {
+        padding-bottom: 0;
+        border-top: 1px solid var(--rule);
+        font-size: 18px;
+    }
+
+    .spec button {
+        width: 100%;
+        min-height: 50px;
+    }
+
+    .js .spec button::after {
+        content: "+";
+        margin-left: auto;
+        font-size: 22px;
+        font-weight: 500;
+    }
+
+    .js .spec.is-picked button::after {
+        content: "\2212";
+    }
+
+    .js .spec:not(.is-picked) table {
+        display: none;
+    }
+
+    .spec table {
+        margin-bottom: 14px;
+    }
+
+    .notes,
+    .jobs,
+    .clip-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* one big photo with the rest two in a row under it, so the gallery isn't endless to scroll */
+    .album-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .album-item:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .album-item figcaption {
+        margin-top: 8px;
+        font-size: 15px;
+        line-height: 1.4;
+    }
+}
+
+/* the smallest phones */
+@media (max-width: 359px) {
+    :root {
+        --page-left: 14px;
+        --page-right: 14px;
+    }
+
+    .top-nav nav {
+        gap: 2px;
+    }
+
+    .top-nav nav a {
+        padding-inline: 1px;
+        font-size: 12.5px;
+    }
+
+    .page-tab {
+        width: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
