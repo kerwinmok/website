@@ -336,31 +336,49 @@ async function initBike() {
         }
     });
     window.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && isApart) {
-            if (bike.classList.contains('has-pick')) {
-                pick('');
-            } else {
-                setApart(false);
-            }
+        if (event.key !== 'Escape') {
+            return;
+        }
+        if (picked) {
+            pick('');
+        } else {
+            setApart(false);
         }
     });
 
     ['pointerover', 'pointerout'].forEach((type) => {
         body.addEventListener(type, (event) => {
-            const label = labels.find((item) => item.dataset.spec === findSpec(event.target));
-            if (label) {
-                label.classList.toggle('is-hot', type === 'pointerover');
-            }
+            const spec = findSpec(event.target);
+            buttons.filter((button) => button.dataset.spec === spec).forEach((button) => {
+                button.classList.toggle('is-hot', type === 'pointerover');
+            });
         });
     });
 
-    window.addEventListener('scroll', roll, { passive: true });
-    // the words change size when their font loads
+    window.addEventListener('scroll', () => {
+        lastScrollTime = performance.now();
+        roll();
+    }, { passive: true });
+    // the page above the bike can get taller or shorter too
     const sizes = new ResizeObserver(measure);
-    sizes.observe(hero);
-    sizes.observe(words);
+    sizes.observe(bike);
+    sizes.observe(document.body);
 
     // ---- first appearance
+    const scrollPause = 140;
+    let drawTimer = 0;
+
+    // drawing all those lines and scrolling at the same time drops frames, so wait for a pause
+    function drawAfterScroll() {
+        clearTimeout(drawTimer);
+        const pause = performance.now() - lastScrollTime;
+        if (pause >= scrollPause) {
+            draw();
+        } else {
+            drawTimer = setTimeout(drawAfterScroll, scrollPause - pause);
+        }
+    }
+
     async function draw() {
         isDrawn = true;
         bike.classList.add('is-ready', 'is-drawing');
@@ -383,9 +401,10 @@ async function initBike() {
         const entry = entries.at(-1);
         isOnScreen = entry.isIntersecting;
         bike.classList.toggle('is-live', isOnScreen);
+        clearTimeout(drawTimer);
         if (isOnScreen) {
             if (!isDrawn && entry.intersectionRatio >= 0.75) {
-                draw();
+                drawAfterScroll();
             }
             wake();
         } else {
@@ -396,6 +415,7 @@ async function initBike() {
                 isDrawn = false;
             }
             stopRev();
+            pick('');
             setApart(false, true);
         }
     }, { threshold: [0, 0.75] }).observe(bike);
