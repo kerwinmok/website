@@ -1181,3 +1181,120 @@ html.skip-gate .title-gate {
 .job-photos-btn:hover {
     text-decoration-thickness: 2px;
 }
+
+/* gallery */
+.gallery-filters {
+    margin-left: auto;
+}
+
+.gallery-body {
+    display: grid;
+    gap: 28px;
+}
+
+.album-grid,
+.clip-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+}
+
+.album-open,
+.clip-open {
+    display: block;
+    width: 100%;
+    text-align: left;
+}
+
+.album-open {
+    cursor: zoom-in;
+}
+
+.album-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    background: #e3e6ea;
+}
+
+.album-item figcaption {
+    max-width: 34ch;
+    margin-top: 12px;
+}
+
+.clip-thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    background: #e3e6ea;
+}
+
+.clip-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.clip-play {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: var(--ink);
+    color: #fff;
+}
+
+.clip-play svg {
+    width: 16px;
+    height: 16px;
+}
+
+.clip-open:hover .clip-play {
+    background: var(--red);
+}
+
+.clip-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 16px;
+    margin-top: 12px;
+}
+
+.clip-title {
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.clip-meta {
+    color: var(--soft);
+}
+
+.gallery-body + .more-btn {
+    margin-top: 28px;
+}
+
+.site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding: 22px var(--page-right) 34px var(--page-left);
+}
+
+.footer-links {
+    display: flex;
+    gap: 24px;
+}
+
+.site-footer a {
+    padding-block: 4px;
+}
