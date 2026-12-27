@@ -741,3 +741,52 @@ html.skip-gate .title-gate {
     inset: 0;
     background: linear-gradient(to bottom, rgba(16, 20, 28, 0), rgba(16, 20, 28, 0.2) 18% 55%, rgba(16, 20, 28, 0));
 }
+
+.specs {
+    position: relative;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px 40px;
+    margin-top: 56px;
+}
+
+.spec h2 {
+    padding-bottom: 10px;
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+.spec button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 800;
+}
+
+.spec.is-picked h2 {
+    color: var(--red);
+}
+
+.spec {
+    scroll-margin-bottom: 24px;
+}
+
+.spec table {
+    table-layout: fixed;
+}
+
+.spec th,
+.spec td {
+    padding: 8px 14px 8px 0;
+    border-top: 1px solid var(--rule);
+}
+
+.spec th {
+    width: 36%;
+    color: var(--soft);
+}
+
+.spec td {
+    font-weight: 500;
+}
