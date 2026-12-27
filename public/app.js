@@ -1708,15 +1708,6 @@ function formatSlideCounter(index, total) {
     return `${cur} / ${max}`;
 }
 
-function syncJobPhotoButtons(jobs) {
-    jobPhotoButtons.forEach((btn) => {
-        const count = (jobs[btn.getAttribute('data-job')] || []).length;
-        if (count > 0) {
-            btn.title = `view ${count} photo${count === 1 ? '' : 's'}`;
-        }
-    });
-}
-
 function renderSlideshowDots() {
     vscoDots.replaceChildren();
     if (activeJobSlides.length <= 1) {
@@ -1972,49 +1963,12 @@ window.addEventListener('keydown', (event) => {
     }
 
     if (event.key === 'Escape') {
-        if (!projectFilterMenu.hidden) {
-            setFilterMenuOpen(false);
-        }
         if (!photoLightbox.hidden) {
             closeLightbox();
         }
         closeClip();
     }
 });
-
-// stretch the work timeline to this month, a bar without data-to is a job i still have
-function updateWorkTimeline() {
-    const toMonths = (text) => {
-        const [year, month] = text.split('-').map(Number);
-        return year * 12 + month - 1;
-    };
-    const today = new Date();
-    const thisMonth = today.getFullYear() * 12 + today.getMonth();
-    const firstMonth = Math.min(...Array.from(document.querySelectorAll('.work-bar'), (bar) => toMonths(bar.dataset.from)));
-    const percent = (months) => `${months / (thisMonth - firstMonth) * 100}%`;
-
-    document.querySelectorAll('.work-track').forEach((track) => {
-        const jobs = Array.from(track.querySelectorAll('.work-bar'), (bar) => {
-            const from = toMonths(bar.dataset.from);
-            const to = bar.dataset.to ? toMonths(bar.dataset.to) : thisMonth;
-            return { bar, from, length: to - from };
-        });
-        const total = jobs.reduce((sum, job) => sum + job.length, 0);
-
-        jobs.forEach(({ bar, from, length }) => {
-            bar.style.left = percent(from - firstMonth);
-            bar.style.width = percent(length);
-            bar.querySelector('.work-tip').textContent = jobs.length > 1
-                ? `${length} mos (${total} mos total)`
-                : `${total} mos total`;
-        });
-    });
-
-    const sinceFirst = thisMonth - firstMonth;
-    document.querySelectorAll('[data-work-total]').forEach((tip) => {
-        tip.textContent = `${Math.floor(sinceFirst / 12)} yrs ${sinceFirst % 12} mos since then`;
-    });
-}
 
 function whenIdle(callback) {
     if ('requestIdleCallback' in window) {
