@@ -1298,3 +1298,73 @@ html.skip-gate .title-gate {
 .site-footer a {
     padding-block: 4px;
 }
+
+/* contact is too short to scroll, so keep an empty scrollbar or the menu jumps sideways */
+html:has(> .contact-page) {
+    overflow-y: scroll;
+}
+
+.contact-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+}
+
+.contact-page main {
+    flex: 1;
+    padding-top: 26px;
+}
+
+.contact-table th,
+.contact-table td {
+    padding-block: 14px;
+    border-top: 1px solid var(--rule);
+    font-size: 26px;
+    line-height: 1.3;
+}
+
+.contact-table th {
+    width: 22%;
+    color: var(--soft);
+}
+
+.contact-table td {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.contact-table a {
+    padding-block: 6px;
+}
+
+.copy-icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -6px 0 -6px 8px;
+    vertical-align: middle;
+    color: var(--soft);
+}
+
+.copy-icon-btn:hover {
+    color: var(--ink);
+}
+
+.copy-icon-btn.is-copied {
+    color: var(--green);
+}
+
+.copy-icon-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+.copy-icon-btn .icon-check,
+.copy-icon-btn.is-copied .icon-copy {
+    display: none;
+}
+
+.copy-icon-btn.is-copied .icon-check {
+    display: block;
+}
