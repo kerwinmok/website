@@ -721,9 +721,8 @@ function updateProjectList() {
         projectsCount.textContent = `${totalCount} projects`;
     }
 
-    projectMinimizeToggle.hidden = !canMinimize;
-    projectMinimizeToggle.setAttribute('aria-expanded', String(!shouldMinimize));
-    projectMinimizeToggle.textContent = shouldMinimize ? 'Expand' : 'Minimize';
+    // the button under the list opens it, this one saves scrolling back down to close it
+    projectMinimizeToggle.hidden = !canMinimize || shouldMinimize;
 
     projectMore.hidden = !canMinimize;
     projectMore.setAttribute('aria-expanded', String(!shouldMinimize));
@@ -772,8 +771,9 @@ projectFilterReset.addEventListener('click', resetProjectFilters);
 projectsEmptyReset.addEventListener('click', resetProjectFilters);
 
 projectMinimizeToggle.addEventListener('click', () => {
-    projectsMinimized = !projectsMinimized;
+    projectsMinimized = true;
     showProjects();
+    projectMore.focus({ preventScroll: true });
 });
 
 projectMore.addEventListener('click', () => {
