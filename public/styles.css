@@ -1596,3 +1596,49 @@ html:has(> .contact-page) {
 .lightbox-close:hover {
     background: rgba(255, 255, 255, 0.2);
 }
+
+/* half a laptop screen or a tablet */
+@media (max-width: 1150px) {
+    .about {
+        grid-template-columns: minmax(0, 1fr);
+        height: auto;
+        margin-top: 0;
+    }
+
+    .hero-copy {
+        padding: 40px var(--side) 32px;
+    }
+
+    .hero-copy p {
+        max-width: 56ch;
+    }
+
+    .photos {
+        height: 420px;
+    }
+
+    .entry-body {
+        grid-template-columns: minmax(0, 66ch);
+    }
+
+    .motorcycle {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
+
+    .specs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .bike-intro {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px 24px;
+    }
+
+    .bike-toggle {
+        margin-top: 0;
+    }
+}
