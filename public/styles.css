@@ -1376,6 +1376,12 @@ html:has(> .contact-page) {
     overflow-wrap: anywhere;
 }
 
+/* the end of the linkedin address stays in one piece when it doesn't fit */
+.contact-list a span {
+    display: inline-block;
+    text-decoration: inherit;
+}
+
 .contact-label {
     color: var(--soft);
     font-size: 17px;
