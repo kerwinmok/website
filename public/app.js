@@ -1868,9 +1868,8 @@ function formatSlideCounter(index, total) {
 function syncJobPhotoButtons(jobs) {
     jobPhotoButtons.forEach((btn) => {
         const count = (jobs[btn.getAttribute('data-job')] || []).length;
-        if (count > 0) {
-            btn.title = `view ${count} photo${count === 1 ? '' : 's'}`;
-        }
+        btn.hidden = count === 0;
+        btn.textContent = `View ${count} photo${count === 1 ? '' : 's'}`;
     });
 }
 
