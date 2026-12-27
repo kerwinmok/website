@@ -21,6 +21,7 @@ async function initBike() {
     const stage = document.getElementById('bike-stage');
     const body = document.getElementById('bike-body');
     const toggle = document.getElementById('bike-toggle');
+    const note = document.getElementById('spec-note');
     // the numbers on the drawing and the headings of the spec tables both pick a part
     const buttons = Array.from(section.querySelectorAll('button[data-spec]'));
 
@@ -227,10 +228,19 @@ async function initBike() {
         });
         buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.spec === name)));
 
-        // the table can be further down than the screen shows
-        const table = section.querySelector('.spec.is-picked');
-        if (table && table.getBoundingClientRect().bottom > window.innerHeight) {
-            table.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const spec = section.querySelector('.spec.is-picked');
+        note.replaceChildren();
+        section.classList.toggle('has-note', spec !== null);
+        if (!spec) {
+            return;
+        }
+        const title = document.createElement('p');
+        title.append(...spec.querySelector('button').cloneNode(true).childNodes);
+        note.append(title, spec.querySelector('table').cloneNode(true));
+
+        // without the note, the specs can be further down than the screen shows
+        if (note.offsetHeight === 0 && spec.getBoundingClientRect().bottom > window.innerHeight) {
+            spec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
     }
 
