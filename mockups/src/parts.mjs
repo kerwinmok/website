@@ -52,3 +52,28 @@ export const bikeApartCss = (when) => boxes.map(({ id, dx, dy, scale }) =>
 export const onBike = (x, y) => `left:${((x - left) / width * 100).toFixed(2)}%;top:${((y - top) / height * 100).toFixed(2)}%`;
 export const bikeBox = `${left} ${top} ${width} ${height}`;
 
+export const baseCss = `
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0}
+h1,h2,h3,p,figure,dl,dd,ul{margin:0;padding:0}
+ul{list-style:none}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:.18em}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px}
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.more[open] .when-closed,.more:not([open]) .when-open{display:none}
+@media (min-width:900px){@supports selector(::details-content){
+.more>summary{display:none}
+.more::details-content{content-visibility:visible;height:auto}
+}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01s!important}}
+`;
+
+// extra projects sit behind a button on phones and are simply shown on bigger screens
+export const more = (total, inner) => `<details class="more">
+<summary><span class="when-closed">show all ${total} projects</span><span class="when-open">show fewer projects</span></summary>
+${inner}
+</details>`;
