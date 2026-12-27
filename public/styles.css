@@ -790,3 +790,55 @@ html.skip-gate .title-gate {
 .spec td {
     font-weight: 500;
 }
+
+/* every section after the first, with its coloured tab at the edge of the screen */
+.page {
+    position: relative;
+    padding: 0 var(--page-right) 88px var(--page-left);
+}
+
+.page-head {
+    padding-block: 16px 26px;
+    border-top: 5px solid var(--ink);
+}
+
+.page h2,
+.page h1 {
+    font-size: 42px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.page-tab {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 190px;
+    background: var(--tab);
+    color: var(--on-tab);
+    font-size: 17px;
+    font-weight: 800;
+    writing-mode: vertical-rl;
+}
+
+.projects-header,
+.gallery-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 12px 24px;
+}
+
+.projects-count {
+    color: var(--soft);
+}
+
+.projects-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-left: auto;
+}
