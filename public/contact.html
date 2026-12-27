@@ -4,9 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kerwin Mok | Contact</title>
-    <meta name="theme-color" content="#f5f5ef" />
+    <meta name="theme-color" content="#e6ebf0" />
     <meta name="robots" content="noimageindex" />
     <meta name="description" content="Get in touch with Kerwin Mok, a third-year Computer Science student at SFU. Email, GitHub, LinkedIn and Devpost links, each with a copy button." />
+    <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
     <link rel="canonical" href="https://kerwin.dev/contact.html" />
     <!-- how links to this page look in chats and on social sites -->
     <meta property="og:type" content="website" />
@@ -17,13 +18,12 @@
     <meta property="og:image" content="https://kerwin.dev/assets/link-preview.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="kerwin mok, computer science student at sfu" />
+    <meta property="og:image:alt" content="Kerwin Mok, computer science student at SFU" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Kerwin Mok | Contact" />
     <meta name="twitter:description" content="Get in touch with Kerwin Mok, a third-year Computer Science student at SFU. Email, GitHub, LinkedIn and Devpost links, each with a copy button." />
     <meta name="twitter:image" content="https://kerwin.dev/assets/link-preview.jpg" />
-    <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
     <script>
         document.documentElement.classList.replace('no-js', 'js');
     </script>
@@ -37,86 +37,78 @@
 </head>
 <body class="contact-page">
     <span class="page-top" id="page-top" aria-hidden="true"></span>
-    <nav class="top-nav" id="top-nav" aria-label="Primary navigation">
-        <a href="index.html#about" data-nav="about">about me</a>
-        <a href="index.html#projects" data-nav="home">home</a>
-        <a href="contact.html" class="is-current" aria-current="page" data-nav="contact">contact</a>
-    </nav>
+    <header class="top-nav" id="top-nav">
+        <a class="nav-name" href="index.html#about">Kerwin Mok</a>
+        <nav aria-label="Primary navigation">
+            <a href="index.html#history" data-nav="history">History</a>
+            <a href="index.html#motorcycle" data-nav="motorcycle">Motorcycle</a>
+            <a href="contact.html" class="is-current" aria-current="page" data-nav="contact">Contact</a>
+        </nav>
+    </header>
 
-    <main class="contact-main">
-        <h1>contact me.</h1>
-
-        <section class="contact-grid" aria-label="Contact links">
-            <div class="contact-card">
-                <ul class="detail-list">
-                    <li class="detail-row">
-                        <span class="detail-label">email</span>
-                        <span class="detail-value">
-                            <a class="detail-link" href="mailto:kerwinmok@gmail.com">kerwinmok@gmail.com</a>
-                            <button type="button" class="copy-icon-btn" data-copy="kerwinmok@gmail.com" aria-label="Copy email" title="copy">
-                                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                </svg>
-                                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                            </button>
-                        </span>
-                    </li>
-                    <li class="detail-row">
-                        <span class="detail-label">github</span>
-                        <span class="detail-value">
-                            <a class="detail-link" href="https://github.com/kerwinmok" target="_blank" rel="noopener noreferrer">github.com/kerwinmok</a>
-                            <button type="button" class="copy-icon-btn" data-copy="https://github.com/kerwinmok" aria-label="Copy GitHub link" title="copy">
-                                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                </svg>
-                                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                            </button>
-                        </span>
-                    </li>
-                    <li class="detail-row">
-                        <span class="detail-label">linkedin</span>
-                        <span class="detail-value">
-                            <a class="detail-link" href="https://www.linkedin.com/in/kerwin-mok-51095b324/" target="_blank" rel="noopener noreferrer">linkedin.com/in/kerwin-mok-51095b324</a>
-                            <button type="button" class="copy-icon-btn" data-copy="https://www.linkedin.com/in/kerwin-mok-51095b324/" aria-label="Copy LinkedIn link" title="copy">
-                                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                </svg>
-                                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                            </button>
-                        </span>
-                    </li>
-                    <li class="detail-row">
-                        <span class="detail-label">devpost</span>
-                        <span class="detail-value">
-                            <a class="detail-link" href="https://devpost.com/kerwinmok?ref_content=user-portfolio&amp;ref_feature=portfolio&amp;ref_medium=global-nav" target="_blank" rel="noopener noreferrer">devpost.com/kerwinmok</a>
-                            <button type="button" class="copy-icon-btn" data-copy="https://devpost.com/kerwinmok?ref_content=user-portfolio&amp;ref_feature=portfolio&amp;ref_medium=global-nav" aria-label="Copy Devpost link" title="copy">
-                                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                </svg>
-                                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                            </button>
-                        </span>
-                    </li>
-                </ul>
-            </div>
+    <main>
+        <section class="wrap contact">
+            <h1>Contact</h1>
+            <ul class="contact-list">
+                <li>
+                    <span class="contact-label">Email</span>
+                    <a href="mailto:kerwinmok@gmail.com">kerwinmok@gmail.com</a>
+                    <button type="button" class="copy-icon-btn" data-copy="kerwinmok@gmail.com" aria-label="Copy email" title="Copy">
+                        <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </button>
+                </li>
+                <li>
+                    <span class="contact-label">GitHub</span>
+                    <a href="https://github.com/kerwinmok" target="_blank" rel="noopener noreferrer">github.com/kerwinmok</a>
+                    <button type="button" class="copy-icon-btn" data-copy="https://github.com/kerwinmok" aria-label="Copy GitHub link" title="Copy">
+                        <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </button>
+                </li>
+                <li>
+                    <span class="contact-label">LinkedIn</span>
+                    <a href="https://www.linkedin.com/in/kerwin-mok-51095b324/" target="_blank" rel="noopener noreferrer">linkedin.com/in/kerwin-mok-51095b324</a>
+                    <button type="button" class="copy-icon-btn" data-copy="https://www.linkedin.com/in/kerwin-mok-51095b324/" aria-label="Copy LinkedIn link" title="Copy">
+                        <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </button>
+                </li>
+                <li>
+                    <span class="contact-label">Devpost</span>
+                    <a href="https://devpost.com/kerwinmok?ref_content=user-portfolio&amp;ref_feature=portfolio&amp;ref_medium=global-nav" target="_blank" rel="noopener noreferrer">devpost.com/kerwinmok</a>
+                    <button type="button" class="copy-icon-btn" data-copy="https://devpost.com/kerwinmok?ref_content=user-portfolio&amp;ref_feature=portfolio&amp;ref_medium=global-nav" aria-label="Copy Devpost link" title="Copy">
+                        <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </button>
+                </li>
+            </ul>
         </section>
     </main>
 
-    <footer class="site-footer">
-        <span>&copy; 2026 kerwin mok</span>
-        <a href="index.html#about">back to portfolio</a>
+    <footer class="site-footer wrap">
+        <span>&copy; 2026 Kerwin Mok</span>
+        <a href="index.html#about">Back to portfolio</a>
     </footer>
 </body>
 </html>

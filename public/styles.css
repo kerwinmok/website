@@ -1209,3 +1209,107 @@ html.skip-gate .title-gate {
 .site-footer a {
     padding-block: 4px;
 }
+
+/* contact is too short to scroll, so keep an empty scrollbar or the menu jumps sideways */
+html:has(> .contact-page) {
+    overflow-y: scroll;
+}
+
+.contact-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+}
+
+.contact-page main {
+    flex: 1;
+    padding-top: 26px;
+}
+
+/* the same dots as the graph */
+.contact h1 {
+    padding-bottom: 28px;
+}
+
+.contact-list {
+    position: relative;
+}
+
+.contact-list::before {
+    content: "";
+    position: absolute;
+    top: 30px;
+    bottom: 30px;
+    left: 10px;
+    width: 5px;
+    background: var(--ink);
+}
+
+.contact-list li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 112px auto auto;
+    justify-content: start;
+    align-items: center;
+    gap: 0 14px;
+    min-height: 60px;
+    padding-left: 60px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+
+.contact-list li::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 1px;
+    width: 13px;
+    height: 13px;
+    border: 5px solid var(--ink);
+    border-radius: 50%;
+    background: var(--bg);
+    translate: 0 -50%;
+}
+
+.contact-list a {
+    overflow-wrap: anywhere;
+}
+
+.contact-label {
+    color: var(--soft);
+    font-size: 17px;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+.copy-icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--soft);
+}
+
+.copy-icon-btn:hover {
+    color: var(--ink);
+}
+
+.copy-icon-btn.is-copied {
+    color: var(--green);
+}
+
+.copy-icon-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+.copy-icon-btn .icon-check,
+.copy-icon-btn.is-copied .icon-copy {
+    display: none;
+}
+
+.copy-icon-btn.is-copied .icon-check {
+    display: block;
+}

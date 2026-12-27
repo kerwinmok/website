@@ -27,14 +27,14 @@ document.addEventListener('click', async (event) => {
     try {
         await copyText(value);
         btn.classList.add('is-copied');
-        btn.setAttribute('title', 'copied');
+        btn.setAttribute('title', 'Copied');
     } catch (_err) {
-        btn.setAttribute('title', 'copy failed');
+        btn.setAttribute('title', 'Copy failed');
     }
     clearTimeout(copyTimers.get(btn));
     const timer = setTimeout(() => {
         btn.classList.remove('is-copied');
-        btn.setAttribute('title', 'copy');
+        btn.setAttribute('title', 'Copy');
     }, 1600);
     copyTimers.set(btn, timer);
 });
