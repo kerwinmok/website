@@ -1001,21 +1001,6 @@ function enableScrollGlide() {
     new ResizeObserver(measurePage).observe(document.body);
 }
 
-// hold the hover effects while the page moves, otherwise every card that passes the mouse lifts and drops
-function pauseHoverWhileScrolling() {
-    let timer = 0;
-    window.addEventListener('scroll', () => {
-        if (!timer) {
-            document.documentElement.classList.add('is-scrolling');
-        }
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-            timer = 0;
-            document.documentElement.classList.remove('is-scrolling');
-        }, 120);
-    }, { passive: true });
-}
-
 // opening the site once with ?motion=full keeps the full cut in this browser, ?motion=auto undoes it
 function wantsFullMotion() {
     const choice = new URLSearchParams(window.location.search).get('motion');
@@ -1770,7 +1755,7 @@ window.addEventListener('popstate', (event) => {
             return;
         }
 
-        if (link.getAttribute('data-nav') === 'home') {
+        if (link.getAttribute('data-nav') === 'projects') {
             minimizeProjectsIfUnfiltered();
         }
         if (isContactOpen) {
@@ -1783,24 +1768,6 @@ window.addEventListener('popstate', (event) => {
         syncUrlHash(targetSection.id);
     });
 });
-
-// fade sections in as they enter the screen
-const revealObserver = new IntersectionObserver(
-    (entries, observer) => {
-        entries.forEach((entry) => {
-            // the first call reports every section, so one already peeking in shows right away
-            if (entry.boundingClientRect.top < window.innerHeight && entry.boundingClientRect.bottom > 0) {
-                entry.target.classList.add('is-visible');
-                observer.unobserve(entry.target);
-            }
-        });
-    },
-    {
-        // use a screen offset instead of a ratio so a very tall section on a phone still fades in
-        rootMargin: '0px 0px -12% 0px'
-    }
-);
-revealItems.forEach((item) => revealObserver.observe(item));
 
 // start on whatever section the url hash points to
 let initialSectionId = window.location.hash.slice(1);
