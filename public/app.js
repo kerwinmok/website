@@ -116,7 +116,7 @@ function syncUrlHash(sectionId) {
 }
 
 // build a clickable card for one gallery photo
-function createAlbumItem(photo, index) {
+function createAlbumItem(photo) {
     const item = document.createElement('figure');
     item.className = 'album-item';
 
@@ -129,20 +129,24 @@ function createAlbumItem(photo, index) {
     image.height = photo.height;
     image.alt = photo.alt || '';
     picture.append(image);
-    // phones show the first photo big and the rest two in a row
-    const phoneSize = index === 0 ? '92vw' : '46vw';
-    fillPicture(image, photo, `(max-width: 768px) ${phoneSize}, (max-width: 980px) 46vw, min(31vw, 460px)`);
+    fillPicture(image, photo, '(max-width: 620px) 46vw, min(29vw, 430px)');
 
     image.addEventListener('error', () => {
         item.remove();
         updateGallery();
     });
 
-    item.addEventListener('click', () => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'album-open';
+    button.append(picture);
+    button.addEventListener('click', () => {
         openLightbox(photo);
     });
 
-    item.append(picture);
+    const caption = document.createElement('figcaption');
+    caption.textContent = photo.alt || '';
+    item.append(button, caption);
     return item;
 }
 
@@ -361,13 +365,9 @@ function closeClip() {
 }
 
 function setGalleryFilter(category) {
-    const gallerySection = document.getElementById('gallery');
-
     // keep the page tall enough that a shorter filtered grid doesn't make the scroll position jump
-    if (gallerySection) {
-        const heightInView = window.innerHeight - gallerySection.getBoundingClientRect().top;
-        gallerySection.style.minHeight = `${Math.max(Math.ceil(heightInView), 0)}px`;
-    }
+    const heightInView = window.innerHeight - gallerySection.getBoundingClientRect().top;
+    gallerySection.style.minHeight = `${Math.max(Math.ceil(heightInView), 0)}px`;
 
     Array.from(galleryFilters.children).forEach((chip) => {
         const active = chip.dataset.category === category;
@@ -405,7 +405,7 @@ function updateGallery() {
     }
     galleryMore.hidden = photos.length <= galleryLimit && clips.length <= galleryLimit;
     galleryMore.setAttribute('aria-expanded', String(!galleryMinimized));
-    galleryMore.textContent = galleryMinimized ? `show all ${photos.length + clips.length} ${noun}` : `minimize ${noun}`;
+    galleryMore.textContent = galleryMinimized ? `Show all ${photos.length + clips.length} ${noun}` : `Minimize ${noun}`;
 }
 
 galleryMore.addEventListener('click', () => {
@@ -413,22 +413,28 @@ galleryMore.addEventListener('click', () => {
     updateGallery();
 
     if (galleryMinimized) {
-        scrollToSectionElement(document.getElementById('gallery'));
+        scrollToSectionElement(gallerySection);
     }
 });
 
 // add the photos and clip cards, plus one filter pill for each category that has something in it
 function renderGallery(media) {
-    photoAlbum.append(...media.gallery.map(createAlbumItem));
+    // the first ones are already at the top of the page
+    topPhotos.forEach((button) => {
+        button.addEventListener('click', () => openLightbox(media.gallery[button.dataset.photo]));
+    });
+    const morePhotos = media.gallery.slice(topPhotos.length);
+    photoAlbum.append(...morePhotos.map(createAlbumItem));
 
     const clips = getValidClips(media.clips);
     clips.forEach((clip) => {
         clipGrid.append(createClipItem(clip));
     });
     updateGallery();
+    gallerySection.hidden = morePhotos.length + clips.length === 0;
 
     const used = new Set(clips.map((clip) => clip.category));
-    if (media.gallery.length > 0) {
+    if (morePhotos.length > 0) {
         used.add('photos');
     }
 
@@ -449,7 +455,7 @@ function renderGallery(media) {
         chip.type = 'button';
         chip.className = category === 'all' ? 'filter-chip is-active' : 'filter-chip';
         chip.dataset.category = category;
-        chip.textContent = category;
+        chip.textContent = category[0].toUpperCase() + category.slice(1);
         chip.setAttribute('aria-pressed', String(category === 'all'));
         chip.addEventListener('click', () => {
             setGalleryFilter(category);
@@ -457,17 +463,6 @@ function renderGallery(media) {
         galleryFilters.append(chip);
     });
     galleryFilters.hidden = false;
-}
-
-// put a photo behind the about section, only when media.json names one
-function showHeroImage(photo) {
-    const heroUrl = new URL(photoUrl(photo, photo.width, 'webp'), document.baseURI).href;
-    const heroImage = new Image();
-    heroImage.onload = () => {
-        document.body.style.setProperty('--hero-image', `url("${heroUrl}")`);
-        document.body.classList.add('has-hero-image');
-    };
-    heroImage.src = heroUrl;
 }
 
 // follow the scroll position with observers so scrolling never has to measure sections
@@ -479,7 +474,7 @@ function watchCurrentSection() {
         if (isContactOpen) {
             return;
         }
-        const sectionId = isAtPageEnd ? sections[sections.length - 1].id : sectionAtLine;
+        const sectionId = isAtPageEnd ? sections.findLast((section) => !section.hidden).id : sectionAtLine;
         if (setCurrentSection(sectionId)) {
             // wait for scrolling to settle on a section before touching the url
             clearTimeout(hashTimer);

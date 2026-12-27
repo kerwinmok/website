@@ -119,7 +119,7 @@ await Promise.all([1, 2, 3].map(async () => {
 
 // fill in the sizes of every photo the manifest already lists
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-const entries = [manifest.hero, ...manifest.gallery, ...Object.values(manifest.jobs).flat()].filter(Boolean);
+const entries = [...manifest.gallery, ...Object.values(manifest.jobs).flat()];
 entries.forEach((entry) => Object.assign(entry, photoSizes.get(entry.name)));
 await writeFile(manifestPath, formatManifest(manifest));
 
