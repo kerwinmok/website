@@ -72,7 +72,8 @@ function jobEvents(job, photoCount) {
     const spans = job.spans.map(([from, to]) => `${monthName(from)} to ${to ? monthName(to) : 'present'}`);
     const details = [
         `<p class="entry-note">${spans.join('<br />')}</p>`,
-        `<p class="entry-note">${escapeHtml(job.address)}</p>`
+        // the street on one line, then the city and postal code together on the next
+        `<p class="entry-note">${escapeHtml(job.address.replace(/, (.+)/, (_match, city) => `, ${city.replaceAll(' ', '\u00a0')}`))}</p>`
     ];
     if (photoCount > 0) {
         details.push(`<p class="entry-links"><button type="button" class="job-photos-btn" data-job="${job.id}" data-job-label="${escapeHtml(job.place)}">View ${photoCount} photo${photoCount === 1 ? '' : 's'}</button></p>`);
