@@ -259,6 +259,32 @@ html.skip-gate .title-gate {
     display: none;
 }
 
+/* my jobs on one line, a small screen shows the latest end of it */
+.gate-lines {
+    position: absolute;
+    inset: auto 0 9svh;
+    overflow: hidden;
+}
+
+.gate-lines svg {
+    display: block;
+    width: max(100%, 1440px);
+    margin-left: auto;
+    translate: min(0px, 100vw - 1440px);
+}
+
+.gate-lines path {
+    fill: none;
+    stroke: var(--color, var(--ink));
+    stroke-width: 5;
+}
+
+.gate-lines circle {
+    fill: var(--color);
+    stroke: var(--bg);
+    stroke-width: 4;
+}
+
 @media (hover: none) and (pointer: coarse) {
     .gate-prompt-desktop {
         display: none;
