@@ -538,3 +538,92 @@ html.skip-gate .title-gate {
         opacity: 0;
     }
 }
+
+/* the headlight, its soft beam, and the page getting a little darker around it */
+.bike-lamp {
+    position: absolute;
+    width: 34%;
+    aspect-ratio: 1;
+    min-width: 3.2rem;
+    border-radius: 50%;
+    translate: -50% -50%;
+    pointer-events: auto;
+}
+
+.bike-body .lens {
+    fill: #ffd27a;
+    fill-opacity: 0;
+    transition: fill-opacity 260ms ease-out;
+}
+
+.bike.is-lit .lens {
+    fill-opacity: 0.95;
+}
+
+.bike-beam {
+    position: absolute;
+    width: 260%;
+    aspect-ratio: 1.5;
+    translate: 0 -50%;
+    rotate: 7deg;
+    transform-origin: 0 50%;
+    background: radial-gradient(ellipse 100% 90% at 0 50%, rgba(255, 201, 104, 0.85), rgba(255, 214, 140, 0.4) 42%, rgba(255, 224, 168, 0) 100%);
+    -webkit-mask: conic-gradient(from 64deg at 0 50%, transparent, #000 14deg 38deg, transparent 52deg);
+    mask: conic-gradient(from 64deg at 0 50%, transparent, #000 14deg 38deg, transparent 52deg);
+}
+
+.bike-halo {
+    position: absolute;
+    width: 130%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, rgba(255, 210, 122, 0.8), rgba(255, 214, 140, 0.26) 45%, rgba(255, 224, 168, 0));
+}
+
+.bike-beam,
+.bike-halo,
+.bike-dusk {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 320ms ease-out, visibility 320ms;
+}
+
+.bike.is-lit .bike-beam,
+.bike.is-lit .bike-halo,
+.is-dusk > .bike-dusk {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* holding the bike down revs it */
+.bike.is-revving .bike-body {
+    animation: bikeShake 110ms linear infinite;
+}
+
+@keyframes bikeShake {
+    0%, 100% {
+        transform: translate(0, 0);
+    }
+    25% {
+        transform: translate(1.2px, -0.8px);
+    }
+    50% {
+        transform: translate(-0.9px, 0.7px);
+    }
+    75% {
+        transform: translate(0.7px, 1px);
+    }
+}
+
+.bike-puff {
+    position: absolute;
+    left: 25.6%;
+    top: 67.8%;
+    width: 4.4%;
+    aspect-ratio: 1;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: var(--bg);
+    pointer-events: none;
+}
