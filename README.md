@@ -4,13 +4,13 @@ my personal resume and portfolio website hosted at **https://kerwin.dev/**. buil
 
 ## screenshots
 
-### home & navigation
+### home & motorcycle
 ![Home View](docs/images/home-view.png)
 
-### projects grid & filter toolbar
+### projects
 ![Projects View](docs/images/projects-view.png)
 
-### work history timeline & experience
+### work history
 ![Experience View](docs/images/experience-view.png)
 
 ### contact page
@@ -18,11 +18,13 @@ my personal resume and portfolio website hosted at **https://kerwin.dev/**. buil
 
 ## how it works
 
-1. **minimal top-right nav & transitions (`public/index.html`, `public/contact.html`, `public/styles.css`):** keeps the original layout with three floating top-right tabs (`about me`, `home`, `contact`). `about me` scrolls to the hero, `home` scrolls to the minimized projects section, and `contact` opens the contact page with direct links and copy icon buttons beside each one. opens with a minimal `kerwin mok` / `press any key` title screen (clicking or tapping the name slices the screen, and every quick press after that, anywhere on the screen, slices the pieces again from that spot, up to 10 slashes, until they fly apart. any key or a click elsewhere fades it, escape skips it, and scrolling does nothing. the timing and limits are in `config` at the top of `playGateCut()` in `public/app.js`. the flashes are left out for anyone with reduced motion on, unless they open `https://kerwin.dev/?motion=full` once in that browser, and `?motion=auto` undoes that). the home page keeps `contact.html` ready in the background, so switching fades one out and the other in without loading a page. `contact.html` still works on its own for direct links, refreshes, and new tabs.
-2. **projects search, filter & minimize (`public/data/projects.json`, `public/app.js`):** defaults to a minimized 3-card preview (`showing 3 of 22`) with a live search bar, a filter hamburger menu (sort by `featured`, `most recent`, `oldest`, or `a – z`, plus stack filter chips), and expand/minimize controls. the page only holds the first three cards, and the rest load from `projects.json` the first time they're needed.
-3. **smooth scroll & overlap experience timeline (`public/index.html`, `public/app.js`):** mouse wheel, keyboard, and nav scrolling glide to a soft stop on desktop, while trackpads and phones keep their own scrolling. page sizes are only measured when they change, and observers keep the nav tab and url hash in sync. renders the color-coded august 2021–present timeline with duration tooltips, which work themselves out from the `data-from` and `data-to` months on each bar, and includes right-aligned `view photos` buttons on each job card that open a vsco-style slideshow popup (showing `no photos` until images are added, then smooth transitions, captions, dots, `×` close, keyboard and swipe navigation).
-4. **photo & clip gallery (`public/media.json`, `scripts/optimize-images.mjs`):** loads small avif or webp thumbnails into a clickable lightbox with click-to-zoom and `Esc` close support, and only loads the full size photo once it's opened. shows youtube clips as plain thumbnails that only load the player in a popup after a click, and filters both with category pills. starts with three photos and a `show all` button once there are more, and phones get one big photo with the rest two in a row.
-5. **motorcycle (`public/assets/bike.svg`, `public/bike.js`):** a triumph daytona 675r in ink next to the about text. it draws itself after the title screen, once most of it can be seen. it rolls off to the right as you scroll. click it to take it apart (the page glides back up if it was scrolled), then click the engine, suspension, brakes, tires, exhaust, or fuel tank to see its specs while the rest fades back. the headlight switches on, and holding the bike down revs it. the drawing loads after the page and only runs while it's on screen. it plays with reduced motion on too, like the slashes.
+the site is laid out like a workshop manual: white pages, a colored tab for each section, a parts table, and a numbered motorcycle.
+
+1. **tabs & title screen (`public/index.html`, `public/contact.html`, `public/styles.css`):** the bar at the top has one tab per section, colored to match the strip down the side of that section. opens with a `Kerwin Mok` / `Press any key` title screen. clicking or tapping the name slices the screen, and every quick press after that, anywhere on the screen, slices the pieces again from that spot, up to 10 slashes, until they fly apart. any key or a click elsewhere fades it, escape skips it, and scrolling does nothing. the timing and limits are in `config` at the top of `playGateCut()` in `public/app.js`. the flashes are left out for anyone with reduced motion on, unless they open `https://kerwin.dev/?motion=full` once in that browser, and `?motion=auto` undoes that. the home page keeps `contact.html` ready in the background, so switching fades one out and the other in without loading a page. `contact.html` still works on its own for direct links, refreshes, and new tabs.
+2. **projects table (`public/data/projects.json`, `public/app.js`):** starts with three projects (`showing 3 of 22`), with a search box, a filter menu (sort by `featured`, `most recent`, `oldest`, or `a – z`, plus tags), and a button that shows or hides the rest. the page only holds the first three rows, and the rest load from `projects.json` the first time they're needed.
+3. **work history (`public/index.html`, `public/app.js`):** a chart with one row per job from august 2021 to today, then the details of each job. the bars, year lines, and totals work themselves out from the `data-from` and `data-to` months on each bar. `view photos` opens a slideshow with captions, dots, and keyboard and swipe controls, and only shows up on jobs that have photos.
+4. **photo & clip gallery (`public/media.json`, `scripts/optimize-images.mjs`):** loads small avif or webp thumbnails, and only loads the full size photo once it's opened. shows youtube clips as plain thumbnails that only load the player after a click. starts with three photos and a `show all` button once there are more, and phones get one big photo with the rest two in a row.
+5. **motorcycle (`public/assets/bike.svg`, `public/bike.js`):** a triumph daytona 675r in ink next to the about text. it draws itself after the title screen, once most of it can be seen and the page has stopped scrolling. it rolls off to the right as you scroll. click it to take it apart, then click a part, its number, or its heading in the spec table to find it on the bike while the rest fades back. the headlight switches on, and holding the bike down revs it. the drawing loads after the page and only runs while it's on screen. it plays with reduced motion on too, like the slashes.
 6. **static java server (`server/ResumeServer.java`):** optional lightweight java `HttpServer` serving `public/` on port `8080` with gzip, etags, and an allowlist of file types. pass a folder like `dist` to serve that instead.
 
 ## run locally
@@ -43,7 +45,7 @@ my personal resume and portfolio website hosted at **https://kerwin.dev/**. buil
 
 ## projects
 
-add a project to `public/data/projects.json`, one object per line in featured order. if one of the first three changes, update its card in `public/index.html` too. the build stops with a message when they don't match.
+add a project to `public/data/projects.json`, one object per line in featured order. if one of the first three changes, update its row in `public/index.html` too. the build stops with a message when they don't match.
 
 ## motorcycle
 
@@ -54,7 +56,7 @@ every part is a group in `public/assets/bike.svg`, listed from back to front.
 - `data-len` is the longest line in a path, so the ink knows how far to run.
 - `data-spec` is the spec list a part, line, or click area belongs to. a wheel holds both `tires` and `brakes`, for example.
 
-the labels and specs are in `public/index.html`, and the label positions are in `public/styles.css`. the lines that point at the parts are in the `guides` group of the drawing.
+the numbers on the drawing and the spec table are in `public/index.html`, and where the numbers sit is in `public/styles.css`. the thin lines from the numbers to the parts are the small drawing inside `bike-labels`.
 
 ## photos & clips
 
@@ -65,8 +67,7 @@ originals never go in the repo. they stay in `media-src/` on my computer, which 
 3. list each one in `public/media.json` by its path without the extension, then run `npm run images` again to fill in the sizes.
 
 - **bottom gallery:** add `{ "name": "my-photo", "alt": "..." }` to `gallery`.
-- **job proof slideshows:** add `{ "name": "jobs/bmw-1", "caption": "...", "meta": "..." }` or `{ "video": "jobs/bmw-clip.mp4", "meta": "..." }` to `bmw`, `staples`, `supervalu`, or `aw` inside `jobs`. until a job has entries, `view photos` shows `no photos`.
-- **hero photo:** set `hero` to `{ "name": "..." }` for a photo behind the about section. `null` means no photo and no request.
+- **job proof slideshows:** add `{ "name": "jobs/bmw-1", "caption": "...", "meta": "..." }` or `{ "video": "jobs/bmw-clip.mp4", "meta": "..." }` to `bmw`, `staples`, `supervalu`, or `aw` inside `jobs`. until a job has entries, its `view photos` button stays hidden.
 - **video clips:** upload the clip to youtube (`unlisted` works well, since it keeps it off your channel but still lets it play here; `private` won't play) and add one object to `clips` in `public/media.json`:
   ```json
   { "url": "https://youtu.be/...", "title": "ace on ascent", "category": "gaming", "meta": "valorant · 2026" }
@@ -81,7 +82,7 @@ originals never go in the repo. they stay in `media-src/` on my computer, which 
 the live site loads every photo and clip from a separate cloudflare pages project, `https://kerwin-photos.pages.dev/`. the address is set as `MEDIA_BASE_URL` in `.github/workflows/deploy-pages.yml`, and a github actions variable with the same name overrides it.
 
 - **adding or changing photos:** run `npm run images`, then upload the whole `public/assets/photos/` folder to that project as a new deployment. it replaces the old upload, so always include everything.
-- **building without `MEDIA_BASE_URL`:** the site uses the copies in `public/assets/photos/`. job photos are ignored by git, so a build that doesn't have them leaves them out and those slideshows show `no photos`.
+- **building without `MEDIA_BASE_URL`:** the site uses the copies in `public/assets/photos/`. job photos are ignored by git, so a build that doesn't have them leaves them out and those `view photos` buttons stay hidden.
 
 anyone who can open the site can still see these photos. this only keeps them out of the repo.
 
