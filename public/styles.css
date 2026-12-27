@@ -1806,7 +1806,38 @@ html:has(> .contact-page) {
 
     .specs {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        margin-top: 28px;
+        gap: 0 40px;
+        margin-top: 20px;
+    }
+
+    .spec h2 {
+        padding-bottom: 0;
+        border-top: 1px solid var(--rule);
+        font-size: 18px;
+    }
+
+    .spec button {
+        width: 100%;
+        min-height: 50px;
+    }
+
+    .js .spec button::after {
+        content: "+";
+        margin-left: auto;
+        font-size: 22px;
+        font-weight: 500;
+    }
+
+    .js .spec.is-picked button::after {
+        content: "\2212";
+    }
+
+    .js .specs:not(.is-open) .spec:not(.is-picked) table {
+        display: none;
+    }
+
+    .spec table {
+        margin-bottom: 14px;
     }
 
     .jobs {
@@ -2022,36 +2053,6 @@ html:has(> .contact-page) {
         gap: 0;
         margin-top: 0;
         border-bottom: 1px solid var(--rule);
-    }
-
-    .spec h2 {
-        padding-bottom: 0;
-        border-top: 1px solid var(--rule);
-        font-size: 18px;
-    }
-
-    .spec button {
-        width: 100%;
-        min-height: 50px;
-    }
-
-    .js .spec button::after {
-        content: "+";
-        margin-left: auto;
-        font-size: 22px;
-        font-weight: 500;
-    }
-
-    .js .spec.is-picked button::after {
-        content: "\2212";
-    }
-
-    .js .spec:not(.is-picked) table {
-        display: none;
-    }
-
-    .spec table {
-        margin-bottom: 14px;
     }
 
     .notes,
