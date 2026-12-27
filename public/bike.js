@@ -24,10 +24,27 @@ async function initBike() {
     // the numbers on the drawing and the headings of the spec tables both pick a part
     const buttons = Array.from(section.querySelectorAll('button[data-spec]'));
 
+    // it's a long way down, so only download the drawing once someone gets close
+    await new Promise((resolve) => {
+        const watcher = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                watcher.disconnect();
+                resolve();
+            }
+        }, { rootMargin: '1600px' });
+        watcher.observe(section);
+    });
     const drawing = await loadDrawing('assets/bike.svg');
     const page = drawing.getAttribute('viewBox').split(' ').map(Number);
     const parts = new Map();
-    drawing.querySelectorAll('g').forEach(addPart);
+    // the page is usually still scrolling, so only spend a few milliseconds of each frame on this
+    let frameStart = 0;
+    for (const group of drawing.querySelectorAll('g')) {
+        if (performance.now() - frameStart > 4) {
+            frameStart = await new Promise(requestAnimationFrame);
+        }
+        addPart(group);
+    }
     const wheels = [parts.get('back-wheel'), parts.get('front-wheel')].map((part) => part.querySelector('svg'));
     const lamp = addLamp(parts.get('nose'));
 
@@ -424,5 +441,7 @@ async function initBike() {
 whenIdle(() => {
     initBike().catch((err) => {
         console.warn('could not draw the motorcycle:', err);
+        // the spec lists can still be read without it
+        document.querySelector('.specs').classList.add('is-open');
     });
 });
