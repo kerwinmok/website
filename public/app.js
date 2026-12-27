@@ -54,7 +54,7 @@ function requestMedia() {
 
 // scripts/optimize-images.mjs names every copy like gsx250r-road-480.avif
 function photoUrl(photo, width, type) {
-    return `${mediaBaseUrl}${photo.name}-${width}.${type}`;
+    return `${photo.baseUrl || mediaBaseUrl}${photo.name}-${width}.${type}`;
 }
 
 // drop the files behind an image so the browser can free the decoded copy

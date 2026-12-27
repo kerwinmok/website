@@ -12,6 +12,9 @@ const publicDir = path.join(root, 'public');
 const distDir = path.join(root, 'dist');
 const pages = ['index.html', 'contact.html'];
 
+// the photos at the top load with the page, so they come from the site itself instead of the media host
+const pagePhotos = new Set((await readFile(path.join(publicDir, 'index.html'), 'utf8')).match(/assets\/photos\/[\w./-]+/g));
+
 // where the photos live online, like https://media.example.com/. empty means the copies in this repo
 const mediaBaseUrl = (process.env.MEDIA_BASE_URL || '').trim().replace(/\/*$/, '/').replace(/^\/$/, '');
 
@@ -51,6 +54,9 @@ async function buildMedia() {
     }
 
     if (mediaBaseUrl) {
+        media.gallery.filter((photo) => pagePhotos.has(`${media.baseUrl}${photo.name}-${photo.width}.jpg`)).forEach((photo) => {
+            photo.baseUrl = media.baseUrl;
+        });
         media.baseUrl = mediaBaseUrl;
     } else {
         dropMissingMedia(media);
@@ -89,11 +95,19 @@ async function checkNothingPrivate() {
 }
 
 await checkPageIsFilled();
+for (const file of pagePhotos) {
+    if (!existsSync(path.join(publicDir, file))) {
+        throw new Error(`${file} is at the top of the page but isn't in public/, run "npm run images"`);
+    }
+}
 await rm(distDir, { recursive: true, force: true });
 await cp(publicDir, distDir, {
     recursive: true,
-    // photos served from a media host don't need to ship with the site too
-    filter: (source) => !(mediaBaseUrl && path.relative(publicDir, source).split(path.sep).join('/') === 'assets/photos')
+    // the rest of the photos don't need to ship with the site when a media host has them
+    filter: (source) => {
+        const file = path.relative(publicDir, source).split(path.sep).join('/');
+        return !(mediaBaseUrl && file.startsWith('assets/photos/')) || pagePhotos.has(file);
+    }
 });
 
 const versioned = Object.fromEntries(await Promise.all(
@@ -103,11 +117,6 @@ for (const page of pages) {
     let html = await readPublic(page);
     for (const [file, url] of Object.entries(versioned)) {
         html = html.replaceAll(`"${file}"`, `"${url}"`);
-    }
-    if (mediaBaseUrl && html.includes('assets/photos/')) {
-        html = html.replaceAll('assets/photos/', mediaBaseUrl);
-        // the photos at the top come from another site, so start connecting to it early
-        html = html.replace('    <link rel="preload"', `    <link rel="preconnect" href="${new URL(mediaBaseUrl).origin}" />\n    <link rel="preload"`);
     }
     // indentation is the only thing worth stripping here
     await writeDist(page, html.replace(/^[ \t]+/gm, ''));
