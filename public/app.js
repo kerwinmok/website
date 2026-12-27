@@ -1793,7 +1793,7 @@ async function applySlideContent(index) {
     } catch (_err) {
         if (ticket === slideTicket) {
             vscoImg.hidden = true;
-            vscoEmpty.textContent = 'photo unavailable';
+            vscoEmpty.textContent = 'This photo did not load';
             vscoEmpty.hidden = false;
         }
     }
@@ -1873,7 +1873,7 @@ async function openJobSlideshow(jobKey, jobLabel) {
 
     const slides = (media && media.jobs[jobKey]) || [];
     if (slides.length === 0) {
-        vscoEmpty.textContent = 'no photos';
+        vscoEmpty.textContent = 'No photos yet';
         vscoEmpty.hidden = false;
         return;
     }
