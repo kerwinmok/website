@@ -292,7 +292,7 @@ async function initBike() {
         bike.classList.remove('is-revving');
     }
 
-    hero.addEventListener('pointerdown', (event) => {
+    bike.addEventListener('pointerdown', (event) => {
         didRev = false;
         if (event.button === 0 && !isApart && event.target.closest('.bike-part') && !event.target.closest('.bike-lamp')) {
             clearTimeout(holdTimer);
@@ -310,15 +310,15 @@ async function initBike() {
     // ---- clicks
     let lastClick = -1000;
 
-    hero.addEventListener('click', (event) => {
+    bike.addEventListener('click', (event) => {
         if (event.target.closest('.bike-lamp')) {
             const isLit = bike.classList.toggle('is-lit');
-            hero.classList.toggle('is-dusk', isLit);
+            section.classList.toggle('is-dusk', isLit);
             lamp.setAttribute('aria-pressed', String(isLit));
             return;
         }
         const part = event.target.closest('.bike-part');
-        if (didRev || !(part || isApart) || event.target.closest('a, button, .bike-details')) {
+        if (didRev || !(part || isApart) || event.target.closest('button')) {
             return;
         }
 
