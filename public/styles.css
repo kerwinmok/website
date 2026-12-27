@@ -944,11 +944,6 @@ html.skip-gate .title-gate {
     animation: bikeFade 320ms ease-out 760ms backwards;
 }
 
-.bike.is-drawing .bike-labels,
-.bike.is-drawing .bike-caption {
-    animation: bikeFade 420ms ease-out 900ms backwards;
-}
-
 @keyframes bikeInk {
     from {
         stroke-dashoffset: var(--len);
@@ -1055,7 +1050,8 @@ html.skip-gate .title-gate {
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
-    gap: 52px 40px;
+    grid-template-rows: auto 1fr;
+    gap: 26px 40px;
     margin-top: 96px;
     padding-block: 32px 72px;
 }
@@ -1088,15 +1084,17 @@ html.skip-gate .title-gate {
     background: linear-gradient(to bottom, rgba(16, 20, 28, 0), rgba(16, 20, 28, 0.17) 18% 60%, rgba(16, 20, 28, 0));
 }
 
+.motorcycle .bike {
+    grid-area: 1 / 2 / 3 / 3;
+}
+
 .specs {
     position: relative;
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 32px 28px;
+    border-bottom: 2px solid var(--ink);
 }
 
 .spec {
+    border-top: 2px solid var(--ink);
     scroll-margin-bottom: 24px;
 }
 
@@ -1107,38 +1105,58 @@ html.skip-gate .title-gate {
 }
 
 .spec button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     width: 100%;
-    padding-block: 8px;
-    border-top: 5px solid var(--ink);
+    min-height: 46px;
     font-weight: 700;
     text-align: left;
 }
 
-.spec button:hover,
-.spec button.is-hot {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
+.js .spec button::after {
+    content: "+";
+    padding-inline: 8px;
+    color: var(--soft);
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1;
 }
 
+.js .spec.is-picked button::after {
+    content: "\2212";
+}
+
+.spec button:hover,
+.spec button.is-hot,
 .spec.is-picked button {
-    border-color: var(--red);
+    color: var(--red);
 }
 
 .spec dl {
     display: grid;
-    gap: 10px;
-    margin-top: 4px;
+    gap: 6px;
+    padding-bottom: 16px;
+}
+
+/* one list open at a time, so the drawing never scrolls away from the part you picked */
+.js .specs:not(.is-open) .spec:not(.is-picked) dl {
+    display: none;
+}
+
+.spec dl div {
+    display: grid;
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: 12px;
+    line-height: 1.4;
 }
 
 .spec dt {
     color: var(--soft);
-    font-size: 15px;
-    line-height: 1.35;
 }
 
 .spec dd {
     font-weight: 500;
-    line-height: 1.35;
 }
 
 /* photos past the first three, and clips. hidden until there are some */
@@ -1704,11 +1722,12 @@ html:has(> .contact-page) {
 
     .motorcycle {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
         gap: 28px;
     }
 
-    .specs {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+    .motorcycle .bike {
+        grid-area: auto;
     }
 
     .bike-intro {
@@ -1922,11 +1941,6 @@ html:has(> .contact-page) {
 }
 
 @media (max-width: 620px) {
-    .specs {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 28px 20px;
-    }
-
     .album-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
