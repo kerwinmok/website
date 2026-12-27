@@ -72,3 +72,90 @@ ${section('contact', 'Contact', `<table class="contact"><tbody>${contact.map(([l
 <footer><span>© 2026 ${about.name}</span><a href="#about">Back to top</a></footer>
 </div>`;
 
+export const css = `${baseCss}${bikeCss}
+.manual{--ink:#101214;--paper:#fff;--blue:#1d4fa8;--yellow:#ffcb05;--green:#1a7a45;--red:#cf2030;background:var(--paper);color:var(--ink);font:400 16px/1.5 'Libre Franklin',Arial,sans-serif;overflow-x:clip}
+.top,.about,.page,footer{max-width:1440px;margin:0 auto;padding-inline:56px 96px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px;padding-block:22px 18px}
+.name{font-weight:800;font-size:22px;text-decoration:none}
+.top nav{display:flex;flex-wrap:wrap;gap:6px 26px}
+.top nav a{font-weight:600;text-decoration:none;padding-block:8px;border-bottom:5px solid var(--tab)}
+.to-projects,#projects{--tab:var(--blue);--on:#fff}
+.to-awards,#awards{--tab:var(--yellow);--on:#101214}
+.to-experience,#experience{--tab:var(--green);--on:#fff}
+.to-gallery,#gallery{--tab:#101214;--on:#fff}
+.to-contact,#contact{--tab:var(--red);--on:#fff}
+.about{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:0 40px;padding-block:26px 72px}
+h1{font-size:46px;line-height:1.08;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.intro p{margin-top:22px;font-size:18px;max-width:34ch}
+.figure{position:relative}
+.drawing{position:relative}
+.callouts{position:absolute;inset:0}
+.callouts svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.callouts path{fill:none;stroke:var(--red);stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.callouts circle{fill:var(--red)}
+.ball{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--red);background:var(--paper);color:var(--red);font-weight:800;font-size:15px;line-height:1;text-decoration:none;flex:none}
+.callouts .ball{position:absolute;transform:translate(-50%,-50%)}
+.callouts .ball:hover{background:var(--red);color:#fff}
+.caption{margin-top:26px;font-weight:600}
+.apart{position:absolute;right:0;bottom:-8px;z-index:1}
+.apart summary{font-weight:600;border:2px solid var(--ink);padding:9px 16px}
+.apart summary:hover{background:var(--ink);color:#fff}
+.apart[open] .when-shut,.apart:not([open]) .when-out{display:none}
+.is-apart{visibility:hidden}
+.apart[open]~.drawing .is-apart{visibility:visible}
+.apart[open]~.drawing .is-together{visibility:hidden}
+${bikeApartCss('.apart[open]~.drawing')}
+.specs{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 40px;margin-top:56px}
+.spec h3{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800;padding-bottom:10px}
+.spec:target h3{color:var(--red)}
+table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;text-align:left}
+th,td{vertical-align:top;border-top:1px solid #b9bec4;padding:8px 14px 8px 0}
+.spec th{font-weight:400;color:#4d545c}.spec td{font-weight:500}
+.page{position:relative;padding-block:0 88px}
+h2{font-size:42px;line-height:1.1;font-weight:800;letter-spacing:-.02em;border-top:5px solid var(--ink);padding-block:16px 26px}
+.tab{position:absolute;right:0;top:0;width:52px;height:190px;background:var(--tab);color:var(--on);display:grid;place-items:center;writing-mode:vertical-rl;font-weight:800;font-size:17px}
+.parts th,.parts td{padding:18px 28px 20px 0}
+.parts thead th{font-weight:600;color:#4d545c;padding-block:0 10px;border:0}
+.parts .hidden th{padding:0;height:0;line-height:0;font-size:0}
+.parts b{display:block;font-size:20px;line-height:1.25;font-weight:800;margin-bottom:8px}
+.parts .links{font-weight:500;color:var(--blue)}
+.more>summary{font-weight:600;border:2px solid var(--ink);padding:12px 18px;text-align:center;margin-top:8px}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.notes article{border:3px solid var(--ink);padding:26px 28px 28px}
+.notes h3,.jobs h3{font-size:24px;line-height:1.2;font-weight:800}
+.for{font-weight:600;margin:4px 0 14px}
+.event{color:#4d545c;margin-top:12px}
+.notes .links{margin-top:14px;font-weight:500;color:var(--blue)}
+.schedule{position:relative;padding-top:34px;margin-bottom:44px}
+.years{position:absolute;inset:0 110px 0 220px}
+.years span{position:absolute;top:0;bottom:0;border-left:1px solid #b9bec4;padding-left:8px;font-weight:600;color:#4d545c}
+.lane{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr) 90px;gap:20px;align-items:center;border-top:1px solid #b9bec4;min-height:46px}
+.lane span{font-weight:600}.lane b{font-weight:600;text-align:right}
+.track{position:relative;height:20px}
+.track i{position:absolute;top:0;bottom:0;background:var(--green)}
+.jobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px}
+.plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.plates figcaption{margin-top:12px;max-width:34ch}
+.contact th,.contact td{padding-block:14px;font-size:26px;line-height:1.3;overflow-wrap:anywhere}
+.contact th{font-weight:400}.contact td{font-weight:600}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:22px 34px}
+footer a{padding-block:4px}
+@media (max-width:1080px){.about{grid-template-columns:1fr;gap:28px}.jobs{grid-template-columns:repeat(2,minmax(0,1fr))}.intro p{max-width:56ch}}
+@media (max-width:899px){
+.top,.about,.page,footer{padding-inline:20px 20px}
+.specs,.notes,.jobs,.plates{grid-template-columns:1fr}
+h1{font-size:36px}h2{font-size:34px;padding-right:60px}
+.top nav{gap:4px 10px}.top nav a{font-size:15px}
+.tab{width:34px;height:66px;font-size:0}
+.ball{width:26px;height:26px;font-size:14px}
+.caption{margin-top:22px}.apart{position:static;margin-bottom:26px;width:max-content}
+.parts,.parts tbody,.parts tr,.parts th,.parts td{display:block}
+.parts thead{display:none}
+.parts tr{border-top:1px solid #b9bec4;padding-block:18px}
+.parts th,.parts td{width:auto!important;border:0;padding:0}
+.parts td{margin-top:10px}.parts td+td{margin-top:4px;color:#4d545c}
+.years{inset:0 0 0 0}.lane{grid-template-columns:1fr auto;gap:4px 12px;padding-block:10px}
+.track{grid-column:1/-1;grid-row:2}
+.contact,.contact tbody,.contact tr,.contact th,.contact td{display:block;width:auto!important}
+.contact th{font-size:16px;padding-block:12px 0}.contact td{border:0;font-size:19px;padding-block:0 12px}
+}`;
