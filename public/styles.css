@@ -705,3 +705,177 @@ html.skip-gate .title-gate {
     font-weight: 600;
     text-decoration: underline;
 }
+
+.bike {
+    position: relative;
+    z-index: 1;
+    visibility: hidden;
+}
+
+.no-js .bike {
+    display: none;
+}
+
+.bike.is-ready {
+    visibility: visible;
+}
+
+.bike-stage {
+    position: relative;
+    aspect-ratio: 1810 / 1010;
+}
+
+.bike-body {
+    position: absolute;
+    inset: 0;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.bike-part {
+    position: absolute;
+    /* only the ink takes clicks, not the empty corners of the box around it */
+    pointer-events: none;
+    transition: translate 720ms cubic-bezier(0.22, 1, 0.36, 1), scale 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bike-part svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.bike.is-apart .bike-part {
+    translate: var(--x) var(--y);
+    scale: var(--scale);
+}
+
+.bike.is-still .bike-part {
+    transition: none;
+}
+
+/* only parts that are about to move get a layer of their own */
+.bike.is-live .bike-stage,
+.bike.is-live .bike-part,
+.bike.is-live [data-part$="wheel"] svg {
+    will-change: transform;
+}
+
+.bike-body path,
+.bike-body circle {
+    fill: none;
+    stroke: var(--ink);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.bike-body circle {
+    stroke-linecap: butt;
+}
+
+.bike-body .w0 {
+    stroke-width: 3.4;
+}
+
+.bike-body .w1 {
+    stroke-width: 6;
+}
+
+.bike-body .w2 {
+    stroke-width: 9.6;
+}
+
+.bike-body .f,
+.bike-body .h,
+.bike-body .b,
+.bike-body .lens {
+    stroke: none;
+}
+
+.bike-body .b {
+    fill: var(--ink);
+}
+
+.bike-body .f {
+    fill: var(--bg);
+    fill-rule: evenodd;
+}
+
+.bike-body .f,
+.bike-body .h {
+    pointer-events: fill;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+/* only parts with specs do something once the bike is apart */
+.bike.is-apart [data-part]:not([data-spec]) .f {
+    cursor: default;
+}
+
+/* the picked part stays in ink and the rest fades back */
+.bike-body [data-len],
+.bike-body .b,
+.bike-body circle {
+    transition: stroke 260ms ease-out, fill 260ms ease-out;
+}
+
+.bike.has-pick .bike-part [data-len],
+.bike.has-pick .bike-part circle:not(.h) {
+    stroke: var(--faded);
+}
+
+.bike.has-pick .bike-part .b {
+    fill: var(--faded);
+}
+
+.bike.has-pick .bike-part [data-len].is-picked,
+.bike.has-pick .bike-part circle.is-picked:not(.h),
+.bike.has-pick .bike-part.is-picked [data-len]:not([data-spec]) {
+    stroke: var(--ink);
+}
+
+.bike.has-pick .bike-part .b.is-picked,
+.bike.has-pick .bike-part.is-picked .b:not([data-spec]) {
+    fill: var(--ink);
+}
+
+/* every line starts as one long gap that slides away */
+.bike.is-drawing [data-len] {
+    stroke-dasharray: var(--len);
+    animation: bikeInk var(--time) cubic-bezier(0.5, 0.05, 0.3, 1) var(--wait) backwards;
+}
+
+.bike.is-drawing .is-detail {
+    stroke-dasharray: none;
+    animation: bikeFade var(--time) ease-out var(--wait) backwards;
+}
+
+.bike.is-drawing .f {
+    animation: bikeFade 260ms ease-out backwards;
+}
+
+.bike.is-drawing .bike-body circle,
+.bike.is-drawing .b {
+    animation: bikeFade 320ms ease-out 760ms backwards;
+}
+
+.bike.is-drawing .bike-labels,
+.bike.is-drawing .bike-caption {
+    animation: bikeFade 420ms ease-out 900ms backwards;
+}
+
+@keyframes bikeInk {
+    from {
+        stroke-dashoffset: var(--len);
+    }
+}
+
+@keyframes bikeFade {
+    from {
+        opacity: 0;
+    }
+}
