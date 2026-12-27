@@ -1651,3 +1651,41 @@ html:has(> .contact-page) {
 .lightbox-close:hover {
     background: rgba(255, 255, 255, 0.2);
 }
+
+/* bigger monitors get a wider page */
+@media (min-width: 1700px) {
+    :root {
+        --page-left: max(56px, calc(50% - 780px));
+        --page-right: max(96px, calc(50% - 740px));
+    }
+
+    .hero-copy h1 {
+        font-size: 56px;
+    }
+}
+
+/* half a laptop screen or a tablet, the words go above the drawing */
+@media (max-width: 1080px) {
+    .about {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 28px;
+    }
+
+    .hero-copy p {
+        max-width: 56ch;
+    }
+
+    .specs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 28px;
+    }
+
+    .jobs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .projects-controls {
+        width: 100%;
+        margin-left: 0;
+    }
+}
