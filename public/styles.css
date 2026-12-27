@@ -394,6 +394,22 @@ html.skip-gate .title-gate {
     font-size: 18px;
 }
 
+.hero-copy .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 22px;
+    font-weight: 600;
+}
+
+.hero-links a {
+    padding-block: 6px;
+    color: var(--blue);
+}
+
+.hero-links a:hover {
+    text-decoration-thickness: 2px;
+}
+
 .bike {
     position: relative;
     z-index: 1;
@@ -1763,6 +1779,19 @@ html:has(> .contact-page) {
     .hero-copy p {
         margin-top: 14px;
         font-size: 17px;
+    }
+
+    .hero-copy .hero-links {
+        margin-top: 8px;
+    }
+
+    .bike-caption {
+        gap: 8px;
+        font-size: 15px;
+    }
+
+    .bike-caption button {
+        padding-inline: 12px;
     }
 
     .bike-labels .ball {
