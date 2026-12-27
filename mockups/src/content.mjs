@@ -57,3 +57,71 @@ export const motorcycle = {
     ]
 };
 
+export const awards = [
+    {
+        when: 'nov 2026',
+        day: '2026-11-16',
+        event: 'Fall Hacks 2026, hosted by Major League Hacking',
+        title: 'Surge sponsor track subcategory winner',
+        name: 'FridgeMates',
+        text: 'Won the Surge sponsor track for FridgeMates, a food tracking app that turns groceries into characters to cut down on everyday food waste. Handled app logic and the pitch.',
+        links: [
+            ['devpost', 'https://devpost.com/software/fridgemates'],
+            ['mlh submission', 'https://www.mlh.com/events/fall-hacks-2026/submissions/01a1b8c0-6c68-f9af-ce15-bd29f6a6a409'],
+            ['view repository', 'https://github.com/Rainier-Ordinario/FridgeMates']
+        ]
+    },
+    {
+        when: '2021',
+        day: '2021-06-01',
+        event: 'British Columbia Student Film Festival, Templeton Secondary School',
+        title: '1st place junior music video',
+        name: 'Thinking Bout the Past',
+        text: 'Won 1st place in the Junior Music Video category for Thinking Bout the Past with Cian Miller at the 2021 BC Student Film Festival.',
+        links: [
+            ['2021 bc student film festival', 'https://youtu.be/mhDOJAt2Kyg?si=mzHODdBK1-E6U1BX&t=522'],
+            ['bcsff website', 'https://www.bcsff.com/']
+        ]
+    }
+];
+
+// months are inclusive starts and exclusive ends, the same way the live timeline counts them
+export const jobs = [
+    {
+        id: 'bmw',
+        role: 'Service Coordinator',
+        place: 'The BMW Store',
+        address: '1740 West 5th Ave, Vancouver, BC V6J\u00a01P2',
+        dates: ['aug 2026 - present'],
+        spans: [['2026-08', null]],
+        text: 'Handled high-volume calls, scheduled service appointments around advisor availability and shop capacity, and kept advisors, technicians, and departments in sync.'
+    },
+    {
+        id: 'staples',
+        role: 'Copy Centre Representative',
+        place: 'Staples Canada',
+        address: '1055 West Georgia St, Vancouver, BC V6E\u00a03P3',
+        dates: ['feb 2023 - aug 2024', 'aug 2025 - present'],
+        spans: [['2023-02', '2024-08'], ['2025-08', null]],
+        text: 'Coordinated with five shipping couriers on delivery and pricing, produced custom print materials, processed passport and ID photos to international sizing standards, and balanced print production and troubleshooting.'
+    },
+    {
+        id: 'supervalu',
+        role: 'Deli & Food Prep Associate',
+        place: 'SuperValu (Freshmart)',
+        address: '1645 E 1st Ave, Vancouver, BC V5N\u00a01A8',
+        dates: ['aug 2022 - feb 2023'],
+        spans: [['2022-08', '2023-02']],
+        text: 'Prepared deli meats, cheeses, and 20+ sandwich varieties for customer orders and bulk shelf production while maintaining speed and product consistency.'
+    },
+    {
+        id: 'aw',
+        role: 'Crew Member',
+        place: 'A&W Canada',
+        address: '2033 E Hastings St, Vancouver, BC V5L\u00a01T9',
+        dates: ['aug 2021 - apr 2022', 'may 2025 - aug 2025', 'may 2026 - sep 2026'],
+        spans: [['2021-08', '2022-04'], ['2025-05', '2025-08'], ['2026-05', '2026-09']],
+        text: 'Worked efficiently under pressure while maintaining a 1:36 average order wait time and consistent cleanliness and task priority.'
+    }
+];
+
