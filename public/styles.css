@@ -604,3 +604,104 @@ html.skip-gate .title-gate {
     padding-block: 34px 8px;
     font-size: 36px;
 }
+
+.entry {
+    grid-column: 6;
+    min-width: 0;
+}
+
+.entry summary {
+    display: flex;
+    align-items: baseline;
+    gap: 6px 18px;
+    padding-block: calc(var(--middle) - 0.775em) 8px;
+    list-style: none;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.entry summary::-webkit-details-marker {
+    display: none;
+}
+
+.entry h4 {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+
+.entry summary span {
+    color: var(--soft);
+}
+
+/* a plus while it is folded and a minus once it is open */
+.entry summary::after {
+    content: "+";
+    margin-left: auto;
+    padding-inline: 8px;
+    color: var(--soft);
+    font-size: 24px;
+    line-height: 1;
+}
+
+.entry[open] summary::after {
+    content: "\2212";
+}
+
+.entry summary:hover h4 {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+}
+
+/* the text, with links or dates to the right of it */
+.entry-body {
+    display: grid;
+    grid-template-columns: minmax(0, 66ch) minmax(200px, 1fr);
+    gap: 10px 56px;
+    padding: 0 40px 22px 0;
+}
+
+.entry-body p + p {
+    margin-top: 8px;
+}
+
+.entry .entry-for {
+    font-weight: 600;
+}
+
+.entry .entry-note {
+    color: var(--soft);
+}
+
+.entry-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+    font-weight: 600;
+}
+
+.entry-links a:hover,
+.job-photos-btn:hover {
+    text-decoration-thickness: 2px;
+}
+
+.job-photos-btn {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+
+.entry-step {
+    padding-block: calc(var(--middle) - 0.775em) 8px;
+    font-weight: 500;
+}
+
+.history-empty {
+    padding-block: 40px;
+}
+
+.history-empty button {
+    font-weight: 600;
+    text-decoration: underline;
+}

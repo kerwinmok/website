@@ -98,277 +98,93 @@
             </div>
         </section>
 
-        <section id="projects" class="section content-section reveal">
-            <div class="projects-header">
-                <div class="projects-heading">
-                    <h2>projects</h2>
-                    <p class="projects-subtitle">Projects, class work, and small experiments.</p>
-                    <span class="projects-count" id="projects-count">showing 3 of 22</span>
-                </div>
-                <div class="projects-controls">
-                    <div class="project-search-wrap">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="11" cy="11" r="7"></circle>
-                            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
-                        </svg>
-                        <input type="search" id="project-search" placeholder="search projects..." aria-label="Search projects" autocomplete="off" />
-                        <button type="button" class="project-search-clear" id="project-search-clear" aria-label="Clear search" hidden>&times;</button>
-                    </div>
-
-                    <div class="project-filter-wrap" id="project-filter-wrap">
-                        <button type="button" class="projects-tool-btn" id="project-filter-toggle" aria-expanded="false" aria-controls="project-filter-menu">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                                <line x1="4" y1="7" x2="20" y2="7"></line>
-                                <line x1="7" y1="12" x2="17" y2="12"></line>
-                                <line x1="10" y1="17" x2="14" y2="17"></line>
-                            </svg>
-                            <span>filter</span>
-                            <span class="filter-active-dot" aria-hidden="true"></span>
-                        </button>
-
-                        <div class="project-filter-menu" id="project-filter-menu" role="dialog" aria-label="Filter and sort projects" hidden>
-                            <div class="filter-group">
-                                <span class="filter-group-label">sort by</span>
-                                <div class="filter-options">
-                                    <button type="button" class="filter-chip is-active" data-sort="featured" aria-pressed="true">featured</button>
-                                    <button type="button" class="filter-chip" data-sort="recent" aria-pressed="false">most recent</button>
-                                    <button type="button" class="filter-chip" data-sort="oldest" aria-pressed="false">oldest</button>
-                                    <button type="button" class="filter-chip" data-sort="alpha" aria-pressed="false">a &ndash; z</button>
-                                </div>
-                            </div>
-                            <div class="filter-group">
-                                <span class="filter-group-label">filter by stack</span>
-                                <div class="filter-options">
-                                    <button type="button" class="filter-chip is-active" data-tag="all" aria-pressed="true">all</button>
-                                    <button type="button" class="filter-chip" data-tag="java" aria-pressed="false">java</button>
-                                    <button type="button" class="filter-chip" data-tag="python" aria-pressed="false">python</button>
-                                    <button type="button" class="filter-chip" data-tag="web" aria-pressed="false">js / web</button>
-                                    <button type="button" class="filter-chip" data-tag="go" aria-pressed="false">go</button>
-                                    <button type="button" class="filter-chip" data-tag="rust" aria-pressed="false">rust</button>
-                                    <button type="button" class="filter-chip" data-tag="c" aria-pressed="false">c</button>
-                                    <button type="button" class="filter-chip" data-tag="desktop" aria-pressed="false">desktop</button>
-                                    <button type="button" class="filter-chip" data-tag="mobile" aria-pressed="false">mobile / ai</button>
-                                </div>
-                            </div>
-                            <div class="filter-menu-footer">
-                                <button type="button" class="filter-reset-btn" id="project-filter-reset" disabled>reset filters</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <button type="button" class="projects-tool-btn" id="project-minimize-toggle" aria-expanded="false" aria-controls="project-grid">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polyline points="6 9 12 15 18 9"></polyline>
-                        </svg>
-                        <span data-minimize-label>expand</span>
-                    </button>
+        <section id="history" class="section wrap">
+            <div class="history-head">
+                <h2>History</h2>
+                <div class="history-tools" role="search">
+                    <input type="search" id="history-search" placeholder="Search history" aria-label="Search projects, jobs and awards" autocomplete="off" spellcheck="false" />
+                    <select id="history-tag" aria-label="Only this type of project">
+                        <option value="">Any type</option>
+                        <option value="java">Java</option>
+                        <option value="python">Python</option>
+                        <option value="web">JS / web</option>
+                        <option value="go">Go</option>
+                        <option value="rust">Rust</option>
+                        <option value="c">C</option>
+                        <option value="desktop">Desktop</option>
+                        <option value="mobile">Mobile / AI</option>
+                    </select>
+                    <button type="button" id="history-fold">Open all</button>
                 </div>
             </div>
-
-            <div class="card-grid" id="project-grid">
-                <article class="card">
-                    <div class="card-head">
-                        <h3>fridgemates</h3>
-                        <span class="card-date">nov 2026</span>
-                    </div>
-                    <p>
-                        Fall Hacks 2026 mobile app (Surge sponsor track winner) built with Expo, React Native,
-                        TypeScript, and a Node/Express backend. It takes one photo of your fridge, sends it to the
-                        Google Gemini API to return structured JSON of item names, quantities, and expiry estimates,
-                        saves everything locally with AsyncStorage, and turns each item into a character whose mood
-                        gets more urgent as it nears expiry with local expo-notifications reminders.
-                    </p>
-                    <a class="project-link" href="https://github.com/Rainier-Ordinario/FridgeMates" target="_blank" rel="noopener noreferrer">view repository</a>
-                </article>
-                <article class="card">
-                    <div class="card-head">
-                        <h3>calendar organizer</h3>
-                        <span class="card-date">dec 2026</span>
-                    </div>
-                    <p>
-                        Local-first Windows desktop app built in Java 21, JavaFX, and SQLite. It takes plain sentences
-                        or drag-and-drop edits, parses them through a deterministic rule parser (or optional
-                        Gemini/Ollama JSON parsing) to schedule non-overlapping weekly blocks with .ics import/export,
-                        runs a drift-free monotonic focus timer that can attach directly to any selected event with a
-                        synthesized javax.sound.sampled chime, and renders course PDFs, PPTXs, DOCX files, and
-                        Markdown side by side using PDFBox and StAX.
-                    </p>
-                    <div class="project-links">
-                        <a class="project-link" href="https://github.com/kerwinmok/calendar-organizer" target="_blank" rel="noopener noreferrer">view repository</a>
-                        <a class="project-link" href="https://github.com/kerwinmok/calendar-organizer/releases/latest" target="_blank" rel="noopener noreferrer">windows download</a>
-                    </div>
-                </article>
-                <article class="card">
-                    <div class="card-head">
-                        <h3>workslacker</h3>
-                        <span class="card-date">dec 2026</span>
-                    </div>
-                    <p>
-                        Portable USB service desk web app built with HTML, CSS, and vanilla JavaScript for BMW, MINI,
-                        and Rolls-Royce desks. When you paste a Tekion or AWP screenshot (Ctrl+V), it normalizes
-                        contrast, runs two Tesseract.js OCR passes plus custom regex and scoring parsers to extract
-                        customer details and 7-character AWP VINs, fills live Outlook email templates and concern
-                        quick picks, and auto-saves config back to USB through a local PowerShell HTTP server launched
-                        by workslacker.bat.
-                    </p>
-                    <div class="project-links">
-                        <a class="project-link" href="https://github.com/kerwinmok/workslacker" target="_blank" rel="noopener noreferrer">view repository</a>
-                        <a class="project-link" href="https://github.com/kerwinmok/workslacker/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">download zip</a>
-                    </div>
-                </article>
-            </div>
-            <div class="projects-empty" id="projects-empty" hidden>
-                no projects match your filters. <button type="button" class="filter-reset-btn" id="projects-empty-reset">reset</button>
-            </div>
-            <noscript><p>The rest of my projects are on <a class="project-link" href="https://github.com/kerwinmok">github</a>.</p></noscript>
-            <button class="project-more" id="project-more" type="button" aria-controls="project-grid" aria-expanded="false">show all 22 projects</button>
-        </section>
-
-        <section id="awards" class="section content-section reveal">
-            <h2>awards</h2>
-            <ul class="timeline">
-                <li>
-                    <span>nov 2026 | fall hacks 2026 - hosted by major league hacking</span>
-                    <div class="timeline-head">
-                        <strong>surge sponsor track subcategory winner</strong>
-                        <span class="timeline-company">fridgemates</span>
-                    </div>
-                    <p>
-                        Won the Surge sponsor track for FridgeMates, a food tracking app that turns groceries
-                        into characters to cut down on everyday food waste. Handled app logic and the pitch.
-                    </p>
-                    <a class="project-link" href="https://devpost.com/software/fridgemates" target="_blank" rel="noopener noreferrer">devpost</a>
-                    <a class="project-link" href="https://www.mlh.com/events/fall-hacks-2026/submissions/01a1b8c0-6c68-f9af-ce15-bd29f6a6a409" target="_blank" rel="noopener noreferrer">mlh submission</a>
-                    <a class="project-link" href="https://github.com/Rainier-Ordinario/FridgeMates" target="_blank" rel="noopener noreferrer">view repository</a>
-                </li>
-                <li>
-                    <span>2021 | british columbia student film festival - templeton secondary school</span>
-                    <div class="timeline-head">
-                        <strong>1st place junior music video</strong>
-                        <span class="timeline-company">thinking bout the past</span>
-                    </div>
-                    <p>
-                        Won 1st place in the Junior Music Video category for Thinking Bout the Past with Cian Miller
-                        at the 2021 BC Student Film Festival.
-                    </p>
-                    <a class="project-link" href="https://youtu.be/mhDOJAt2Kyg?si=mzHODdBK1-E6U1BX&t=522" target="_blank" rel="noopener noreferrer">2021 bc student film festival</a>
-                    <a class="project-link" href="https://www.bcsff.com/" target="_blank" rel="noopener noreferrer">bcsff website</a>
-                </li>
-            </ul>
-        </section>
-
-        <section id="experience" class="section content-section reveal">
-            <h2>experience</h2>
-            <div class="work-graph" aria-label="Work history timeline from August 2021 to present">
-                <div class="work-axis">
-                    <span class="work-axis-endpoint is-start">
-                        aug 2021
-                        <span class="work-tip is-left">first job</span>
-                    </span>
-                    <span class="work-axis-endpoint is-end">
-                        present
-                        <span class="work-tip is-right" data-work-total>5+ yrs since then</span>
-                    </span>
+            <!-- history start, written by "npm run fill" -->
+            <div class="legend" id="history-legend" role="group" aria-label="Show only">
+                <div>
+                    <button type="button" data-show="project" aria-pressed="false"><i class="is-project"></i>22 projects</button>
+                    <button type="button" data-show="featured" aria-pressed="false"><i class="is-project is-featured"></i>3 featured</button>
+                    <button type="button" data-show="award" aria-pressed="false"><i class="is-award"></i>2 awards</button>
                 </div>
-                <div class="work-axis-line">
-                    <span class="work-axis-dot is-start">
-                        <span class="work-tip is-left">first job</span>
-                    </span>
-                    <span class="work-axis-dot is-end">
-                        <span class="work-tip is-right" data-work-total>5+ yrs since then</span>
-                    </span>
-                </div>
-                <div class="work-lanes">
-                    <div class="work-track">
-                        <span class="work-bar is-bmw" data-from="2026-08" style="left: 93.8%; width: 6.2%;">
-                            <span class="work-tip is-right">4 mos total</span>
-                        </span>
-                    </div>
-                    <div class="work-track">
-                        <span class="work-bar is-staples" data-from="2023-02" data-to="2024-08" style="left: 28.1%; width: 28.1%;">
-                            <span class="work-tip">18 mos (34 mos total)</span>
-                        </span>
-                        <span class="work-bar is-staples" data-from="2025-08" style="left: 75.0%; width: 25.0%;">
-                            <span class="work-tip is-right">16 mos (34 mos total)</span>
-                        </span>
-                    </div>
-                    <div class="work-track">
-                        <span class="work-bar is-supervalu" data-from="2022-08" data-to="2023-02" style="left: 18.8%; width: 9.4%;">
-                            <span class="work-tip">6 mos total</span>
-                        </span>
-                    </div>
-                    <div class="work-track">
-                        <span class="work-bar is-aw" data-from="2021-08" data-to="2022-04" style="left: 0.0%; width: 12.5%;">
-                            <span class="work-tip is-left">8 mos (15 mos total)</span>
-                        </span>
-                        <span class="work-bar is-aw" data-from="2025-05" data-to="2025-08" style="left: 70.3%; width: 4.7%;">
-                            <span class="work-tip">3 mos (15 mos total)</span>
-                        </span>
-                        <span class="work-bar is-aw" data-from="2026-05" data-to="2026-09" style="left: 89.1%; width: 6.2%;">
-                            <span class="work-tip is-right">4 mos (15 mos total)</span>
-                        </span>
-                    </div>
+                <div>
+                    <button type="button" data-show="bmw" aria-pressed="false"><i class="is-bmw"></i><span data-spans="2026-08/">The BMW Store</span></button>
+                    <button type="button" data-show="staples" aria-pressed="false"><i class="is-staples"></i><span data-spans="2023-02/2024-08 2025-08/">Staples Canada</span></button>
+                    <button type="button" data-show="supervalu" aria-pressed="false"><i class="is-supervalu"></i><span data-spans="2022-08/2023-02">SuperValu (Freshmart)</span></button>
+                    <button type="button" data-show="aw" aria-pressed="false"><i class="is-aw"></i><span data-spans="2021-08/2022-04 2025-05/2025-08 2026-05/2026-09">A&amp;W Canada</span></button>
                 </div>
             </div>
-            <ul class="timeline">
-                <li>
-                    <div class="timeline-meta">
-                        <span class="timeline-date">aug 2026 - present</span>
-                        <button type="button" class="job-photos-btn" data-job="bmw" data-job-label="the bmw store" title="view photos">view photos</button>
-                    </div>
-                    <div class="timeline-head">
-                        <strong><i class="job-dot is-bmw"></i> Service Coordinator</strong>
-                        <span class="timeline-company">The BMW Store · 1740 West 5th Ave, Vancouver, BC V6J 1P2</span>
-                    </div>
-                    <p>
-                        Handled high-volume calls, scheduled service appointments around advisor availability
-                        and shop capacity, and kept advisors, technicians, and departments in sync.
-                    </p>
-                </li>
-                <li>
-                    <div class="timeline-meta">
-                        <span class="timeline-date">feb 2023 - aug 2024 | aug 2025 - present</span>
-                        <button type="button" class="job-photos-btn" data-job="staples" data-job-label="staples canada" title="view photos">view photos</button>
-                    </div>
-                    <div class="timeline-head">
-                        <strong><i class="job-dot is-staples"></i> Copy Centre Representative</strong>
-                        <span class="timeline-company">Staples Canada · 1055 West Georgia St, Vancouver, BC V6E 3P3</span>
-                    </div>
-                    <p>
-                        Coordinated with five shipping couriers on delivery and pricing, produced custom print materials,
-                        processed passport and ID photos to international sizing standards, and balanced print production
-                        and troubleshooting.
-                    </p>
-                </li>
-                <li>
-                    <div class="timeline-meta">
-                        <span class="timeline-date">aug 2022 - feb 2023</span>
-                        <button type="button" class="job-photos-btn" data-job="supervalu" data-job-label="supervalu (freshmart)" title="view photos">view photos</button>
-                    </div>
-                    <div class="timeline-head">
-                        <strong><i class="job-dot is-supervalu"></i> Deli &amp; Food Prep Associate</strong>
-                        <span class="timeline-company">SuperValu (Freshmart) · 1645 E 1st Ave, Vancouver, BC V5N 1A8</span>
-                    </div>
-                    <p>
-                        Prepared deli meats, cheeses, and 20+ sandwich varieties for customer orders and bulk shelf
-                        production while maintaining speed and product consistency.
-                    </p>
-                </li>
-                <li>
-                    <div class="timeline-meta">
-                        <span class="timeline-date">aug 2021 - apr 2022 | may 2025 - aug 2025 | may 2026 - sep 2026</span>
-                        <button type="button" class="job-photos-btn" data-job="aw" data-job-label="a&amp;w canada" title="view photos">view photos</button>
-                    </div>
-                    <div class="timeline-head">
-                        <strong><i class="job-dot is-aw"></i> Crew Member</strong>
-                        <span class="timeline-company">A&amp;W Canada · 2033 E Hastings St, Vancouver, BC V5L 1T9</span>
-                    </div>
-                    <p>
-                        Worked efficiently under pressure while maintaining a 1:36 average order wait time
-                        and consistent cleanliness and task priority.
-                    </p>
-                </li>
-            </ul>
+            <div class="graph" id="graph" style="--rows: 43">
+                <i class="trunk"></i>
+                <i class="branch is-bmw is-open" data-kind="bmw" style="--lane: 3; grid-row: 1 / 17"></i>
+                <i class="branch is-staples" data-kind="staples" style="--lane: 1; grid-row: 29 / 35"></i>
+                <i class="branch is-staples is-open" data-kind="staples" style="--lane: 1; grid-row: 1 / 25"></i>
+                <i class="branch is-supervalu" data-kind="supervalu" style="--lane: 1; grid-row: 36 / 38"></i>
+                <i class="branch is-aw" data-kind="aw" style="--lane: 2; grid-row: 39 / 41"></i>
+                <i class="branch is-aw" data-kind="aw" style="--lane: 2; grid-row: 26 / 27"></i>
+                <i class="branch is-aw" data-kind="aw" style="--lane: 2; grid-row: 16 / 20"></i>
+                <h3 class="year" style="--row: 1">2026</h3>
+                <div class="event" data-kind="project" data-tags="web" style="--row: 2"><i class="dot is-project"></i><span class="when">Dec 2026</span><details class="entry"><summary><h4>website</h4><span>JS&nbsp;/&nbsp;web</span></summary><div class="entry-body"><div><p>Personal resume and portfolio site written from scratch in plain HTML, CSS, and vanilla JavaScript with no framework. It uses native page crossfades, IntersectionObserver section tracking and reveals, a work history timeline, a clickable photo lightbox with AVIF and WebP images, and an optional Java HttpServer with gzip, caching, and path-traversal protection for local previews.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/website" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="rust desktop" style="--row: 3"><i class="dot is-project"></i><span class="when">Dec 2026</span><details class="entry"><summary><h4>wifi identifier</h4><span>Rust, Desktop</span></summary><div class="entry-body"><div><p>Wi-Fi analyzer for Windows and Linux built as a single 0.7 MB Rust binary. It reads raw 802.11 data through the Windows Native Wi-Fi API, scores each network from 0 to 100, and shows channels, a distance radar, live ping and jitter, and an on-demand speed test in a dashboard that only runs on your own PC.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/network-identifier" target="_blank" rel="noopener noreferrer">View repository</a> <a href="https://github.com/kerwinmok/network-identifier/releases/latest/download/wifi-identifier.exe" target="_blank" rel="noopener noreferrer">Download exe</a></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="rust desktop mobile" style="--row: 4"><i class="dot is-project"></i><span class="when">Dec 2026</span><details class="entry"><summary><h4>file transfer</h4><span>Rust, Desktop, Mobile&nbsp;/&nbsp;AI</span></summary><div class="entry-body"><div><p>Windows app built in Rust with axum and egui that sends files from a phone to a PC over the local network. Scan a QR code, pick files in the phone's browser, and accept them on the PC. Uploads go in 16 MB pieces written straight to disk and pick up from the exact byte if the connection drops. An optional Cloudflare tunnel lets it work from anywhere.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/file-transfer" target="_blank" rel="noopener noreferrer">View repository</a> <a href="https://github.com/kerwinmok/file-transfer/releases/latest/download/file-transfer.exe" target="_blank" rel="noopener noreferrer">Download exe</a></p></div></div></details></div>
+                <div class="event" data-kind="project featured" data-tags="web desktop" style="--row: 5"><i class="dot is-project is-featured"></i><span class="when">Dec 2026</span><details class="entry" open><summary><h4>workslacker</h4><span>JS&nbsp;/&nbsp;web, Desktop</span></summary><div class="entry-body"><div><p>Portable USB service desk web app built with HTML, CSS, and vanilla JavaScript for BMW, MINI, and Rolls-Royce desks. When you paste a Tekion or AWP screenshot (Ctrl+V), it normalizes contrast, runs two Tesseract.js OCR passes plus custom regex and scoring parsers to extract customer details and 7-character AWP VINs, fills live Outlook email templates and concern quick picks, and auto-saves config back to USB through a local PowerShell HTTP server launched by workslacker.bat.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/workslacker" target="_blank" rel="noopener noreferrer">View repository</a> <a href="https://github.com/kerwinmok/workslacker/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">Download zip</a></p></div></div></details></div>
+                <div class="event" data-kind="project featured" data-tags="java desktop" style="--row: 6"><i class="dot is-project is-featured"></i><span class="when">Dec 2026</span><details class="entry" open><summary><h4>calendar organizer</h4><span>Java, Desktop</span></summary><div class="entry-body"><div><p>Local-first Windows desktop app built in Java 21, JavaFX, and SQLite. It takes plain sentences or drag-and-drop edits, parses them through a deterministic rule parser (or optional Gemini/Ollama JSON parsing) to schedule non-overlapping weekly blocks with .ics import/export, runs a drift-free monotonic focus timer that can attach directly to any selected event with a synthesized javax.sound.sampled chime, and renders course PDFs, PPTXs, DOCX files, and Markdown side by side using PDFBox and StAX.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/calendar-organizer" target="_blank" rel="noopener noreferrer">View repository</a> <a href="https://github.com/kerwinmok/calendar-organizer/releases/latest" target="_blank" rel="noopener noreferrer">Windows download</a></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="go desktop" style="--row: 7"><i class="dot is-project"></i><span class="when">Dec 2026</span><details class="entry"><summary><h4>roblox multi-launch</h4><span>Go, Desktop</span></summary><div class="entry-body"><div><p>Windows desktop utility written in pure Go (CGO_ENABLED=0). On startup, it pins itself to one OS thread (runtime.LockOSThread) so the Go scheduler never abandons handle ownership, calls Win32 CreateMutexW to create and hold Roblox's singleton mutexes (ROBLOX_singletonEvent and ROBLOX_singletonMutex) before the game opens, and keeps a Win32 status card running in a GetMessageW loop until closed. Because the app holds those mutexes first, Roblox cannot lock itself to a single instance, allowing multiple Roblox accounts to run side by side without touching game memory or files.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/roblox-multi-launch" target="_blank" rel="noopener noreferrer">View repository</a> <a href="https://github.com/kerwinmok/roblox-multi-launch/releases/latest/download/RobloxMultiInstance.exe" target="_blank" rel="noopener noreferrer">Download exe</a></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="java web" style="--row: 8"><i class="dot is-project"></i><span class="when">Dec 2026</span><details class="entry"><summary><h4>raymond discord bot</h4><span>Java, JS&nbsp;/&nbsp;web</span></summary><div class="entry-body"><div><p>Self-hosted Java 17 Discord music bot built on JDA 6, LavaPlayer, and youtube-source. It plays YouTube links, playlists, and searches via !play using libdave-jvm for Discord's DAVE end-to-end voice encryption, native Rust udpqueue packet pacing with zero-copy Opus buffers and a bounded voice reconnect guard, plus an embedded Java HttpServer serving a dark local web audio console and JSON API.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/raymond-discord-bot" target="_blank" rel="noopener noreferrer">View repository</a> <a href="https://github.com/kerwinmok/raymond-discord-bot/releases" target="_blank" rel="noopener noreferrer">Releases</a></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="java desktop" style="--row: 9"><i class="dot is-project"></i><span class="when">Nov 2026</span><details class="entry"><summary><h4>calculator app test</h4><span>Java, Desktop</span></summary><div class="entry-body"><div><p>Desktop calculator built in Java with Java Swing. It handles button and input events through custom expression state management with an expression preview line, arithmetic operations, decimals, percentages, sign toggling, backspace, and input validation.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/calculator-apptest" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="award" style="--row: 10"><i class="dot is-award"></i><span class="when">Nov 2026</span><details class="entry" open><summary><h4>Surge sponsor track subcategory winner</h4><span>Award</span></summary><div class="entry-body"><div><p class="entry-for">FridgeMates. Fall Hacks 2026, hosted by Major League Hacking.</p><p>Won the Surge sponsor track for FridgeMates, a food tracking app that turns groceries into characters to cut down on everyday food waste. Handled app logic and the pitch.</p></div><div><p class="entry-links"><a href="https://devpost.com/software/fridgemates" target="_blank" rel="noopener noreferrer">Devpost</a> <a href="https://www.mlh.com/events/fall-hacks-2026/submissions/01a1b8c0-6c68-f9af-ce15-bd29f6a6a409" target="_blank" rel="noopener noreferrer">MLH submission</a> <a href="https://github.com/Rainier-Ordinario/FridgeMates" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="project featured" data-tags="web mobile" style="--row: 11"><i class="dot is-project is-featured"></i><span class="when">Nov 2026</span><details class="entry" open><summary><h4>fridgemates</h4><span>JS&nbsp;/&nbsp;web, Mobile&nbsp;/&nbsp;AI</span></summary><div class="entry-body"><div><p>Fall Hacks 2026 mobile app (Surge sponsor track winner) built with Expo, React Native, TypeScript, and a Node/Express backend. It takes one photo of your fridge, sends it to the Google Gemini API to return structured JSON of item names, quantities, and expiry estimates, saves everything locally with AsyncStorage, and turns each item into a character whose mood gets more urgent as it nears expiry with local expo-notifications reminders.</p></div><div><p class="entry-links"><a href="https://github.com/Rainier-Ordinario/FridgeMates" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="java" style="--row: 12"><i class="dot is-project"></i><span class="when">Nov 2026</span><details class="entry"><summary><h4>java syntax</h4><span>Java</span></summary><div class="entry-body"><div><p>Pure Java syntax reference and interactive CLI quiz app. It implements core Java concepts (basics, OOP, generics) and classic data structures from scratch (linked lists, binary trees, BSTs, AVL trees, heaps, stacks, queues, search algorithms, and hash tables with chaining, linear probing, and double hashing) alongside a practice question bank.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/java-syntax-" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="java desktop" style="--row: 13"><i class="dot is-project"></i><span class="when">Nov 2026</span><details class="entry"><summary><h4>manager alerter</h4><span>Java, Desktop</span></summary><div class="entry-body"><div><p>Local Windows doorway monitor built in Java 21 with OpenCV 4.9. It reads each webcam frame, runs OpenCV's HOG + SVM people detector alongside MOG2 background subtraction (so static furniture does not trigger false alarms), passes hits through a presence gate and configurable cooldown, and plays a local alert sound without saving or uploading any video.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/manager-alerter" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="web" style="--row: 14"><i class="dot is-project"></i><span class="when">Oct 2026</span><details class="entry"><summary><h4>ascii cam</h4><span>JS&nbsp;/&nbsp;web</span></summary><div class="entry-body"><div><p>Turns a live camera feed into an adjustable ASCII view.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/ascii-cam" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="python desktop" style="--row: 15"><i class="dot is-project"></i><span class="when">Oct 2026</span><details class="entry"><summary><h4>not trigger</h4><span>Python, Desktop</span></summary><div class="entry-body"><div><p>Standalone Windows webcam automation app built in Python 3.12 with headless OpenCV, NumPy, Pillow, Tkinter, and pynput. On each camera frame, it crops a user-drawn rectangle, circle, or point region, matches pixels against sampled HSV color ranges (handling red hue wraparound via cv2.inRange), and fires a recorded keyboard or Windows mouse action while tracking frame-to-action latency.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/not_trigger" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="aw" style="--row: 16"><i class="dot is-aw"></i><span class="when">Sep 2026</span><p class="entry entry-step">Finished at A&amp;W Canada</p></div>
+                <div class="event" data-kind="bmw" style="--row: 17"><i class="dot is-bmw"></i><span class="when">Aug 2026</span><details class="entry" open><summary><h4>Service Coordinator, The BMW Store</h4><span>Job</span></summary><div class="entry-body"><div><p>Handled high-volume calls, scheduled service appointments around advisor availability and shop capacity, and kept advisors, technicians, and departments in sync.</p></div><div><p class="entry-note">Aug 2026 to present</p><p class="entry-note">1740 West 5th Ave, Vancouver, BC V6J&nbsp;1P2</p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="java web" style="--row: 18"><i class="dot is-project"></i><span class="when">Jun 2026</span><details class="entry"><summary><h4>nas storage</h4><span>Java, JS&nbsp;/&nbsp;web</span></summary><div class="entry-body"><div><p>Self-hosted home photo backup server built in Java 21 with Spring Boot and an embedded H2 database. It receives photo uploads from a phone browser over local Wi-Fi, deduplicates files using SHA-256 hashes, compresses images and generates thumbnails with Thumbnailator, and serves them through a mobile-friendly HTML/CSS/JS gallery.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/NAS-storage" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="c" style="--row: 19"><i class="dot is-project"></i><span class="when">May 2026</span><details class="entry"><summary><h4>cmpt 201 coursework</h4><span>C</span></summary><div class="entry-body"><div><p>Starter repository for SFU's CMPT 201 systems programming assignments, lab practice files, and submission snapshot logs.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/cmpt-201-coursework" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="aw" style="--row: 20"><i class="dot is-aw"></i><span class="when">May 2026</span><details class="entry" open><summary><h4>Crew Member, A&amp;W Canada</h4><span>Job</span></summary><div class="entry-body"><div><p>Worked efficiently under pressure while maintaining a 1:36 average order wait time and consistent cleanliness and task priority.</p></div><div><p class="entry-note">Aug 2021 to Apr 2022<br />May 2025 to Aug 2025<br />May 2026 to Sep 2026</p><p class="entry-note">2033 E Hastings St, Vancouver, BC V5L&nbsp;1T9</p><p class="entry-links"><button type="button" class="job-photos-btn" data-job="aw" data-job-label="A&amp;W Canada">View 10 photos</button></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="c" style="--row: 21"><i class="dot is-project"></i><span class="when">Apr 2026</span><details class="entry"><summary><h4>c syntax</h4><span>C</span></summary><div class="entry-body"><div><p>Menu-driven C study reference built with GCC and a Makefile. It splits core C topics (control flow, functions, arrays, strings, pointers, structs, dynamic memory, and file I/O) into paired .h headers and .c modules launched from a CLI menu.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/c-syntax" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="python" style="--row: 22"><i class="dot is-project"></i><span class="when">Apr 2026</span><details class="entry"><summary><h4>camera track</h4><span>Python</span></summary><div class="entry-body"><div><p>Python webcam demo built with OpenCV. It reads each camera frame, converts it to grayscale, runs OpenCV's frontal and horizontally flipped profile Haar cascade classifiers to detect front- and side-facing heads, picks the largest match with exponential smoothing and a brief hold buffer across dropped frames, and draws a white tracking box around the head using cv2.rectangle.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/camera-track" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="java" style="--row: 23"><i class="dot is-project"></i><span class="when">Apr 2026</span><details class="entry"><summary><h4>rubik's cube solver</h4><span>Java</span></summary><div class="entry-body"><div><p>Pure Java solver built for SFU's CMPT 225 final project with no external libraries. It parses a 3x3 cube state from a text file, runs Iterative Deepening A* (IDA*) search pruned by three lower-bound heuristics (sticker count, corner Manhattan distance, and edge Manhattan distance), and writes the resulting face-turn move sequence to an output file.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/rubikscube-solver" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <h3 class="year" style="--row: 24">2025</h3>
+                <div class="event" data-kind="staples" style="--row: 25"><i class="dot is-staples"></i><span class="when">Aug 2025</span><details class="entry" open><summary><h4>Copy Centre Representative, Staples Canada</h4><span>Job</span></summary><div class="entry-body"><div><p>Coordinated with five shipping couriers on delivery and pricing, produced custom print materials, processed passport and ID photos to international sizing standards, and balanced print production and troubleshooting.</p></div><div><p class="entry-note">Feb 2023 to Aug 2024<br />Aug 2025 to present</p><p class="entry-note">1055 West Georgia St, Vancouver, BC V6E&nbsp;3P3</p></div></div></details></div>
+                <div class="event" data-kind="aw" style="--row: 26"><i class="dot is-aw"></i><span class="when">Aug 2025</span><p class="entry entry-step">Finished at A&amp;W Canada</p></div>
+                <div class="event" data-kind="aw" style="--row: 27"><i class="dot is-aw"></i><span class="when">May 2025</span><p class="entry entry-step">Started at A&amp;W Canada</p></div>
+                <h3 class="year" style="--row: 28">2024</h3>
+                <div class="event" data-kind="staples" style="--row: 29"><i class="dot is-staples"></i><span class="when">Aug 2024</span><p class="entry entry-step">Finished at Staples Canada</p></div>
+                <h3 class="year" style="--row: 30">2023</h3>
+                <div class="event" data-kind="project" data-tags="web" style="--row: 31"><i class="dot is-project"></i><span class="when">Apr 2023</span><details class="entry"><summary><h4>poop chart</h4><span>JS&nbsp;/&nbsp;web</span></summary><div class="entry-body"><div><p>Early 2023 single-file HTML experiment combining custom PNG and animated GIF images into a joke chart page while learning basic HTML layout.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/poop-chart" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="web mobile" style="--row: 32"><i class="dot is-project"></i><span class="when">Apr 2023</span><details class="entry"><summary><h4>monkey website mobile</h4><span>JS&nbsp;/&nbsp;web, Mobile&nbsp;/&nbsp;AI</span></summary><div class="entry-body"><div><p>Mobile-sized companion version of the 2023 Monkey Website experiment, built as a single static HTML page laid out for phone screens.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/monkeywebsitemobile" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="web" style="--row: 33"><i class="dot is-project"></i><span class="when">Apr 2023</span><details class="entry"><summary><h4>magazine</h4><span>JS&nbsp;/&nbsp;web</span></summary><div class="entry-body"><div><p>Early 2023 visual layout mockup (magazine.png) and design inspiration reference from when I first started experimenting with page layouts.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/magazine" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="project" data-tags="web" style="--row: 34"><i class="dot is-project"></i><span class="when">Apr 2023</span><details class="entry"><summary><h4>monkey website</h4><span>JS&nbsp;/&nbsp;web</span></summary><div class="entry-body"><div><p>Early 2023 static HTML page arranging local card and meme images into a playful monkey hierarchy chart.</p></div><div><p class="entry-links"><a href="https://github.com/kerwinmok/monkeywebsite" target="_blank" rel="noopener noreferrer">View repository</a></p></div></div></details></div>
+                <div class="event" data-kind="staples" style="--row: 35"><i class="dot is-staples"></i><span class="when">Feb 2023</span><p class="entry entry-step">Started at Staples Canada</p></div>
+                <div class="event" data-kind="supervalu" style="--row: 36"><i class="dot is-supervalu"></i><span class="when">Feb 2023</span><p class="entry entry-step">Finished at SuperValu (Freshmart)</p></div>
+                <h3 class="year" style="--row: 37">2022</h3>
+                <div class="event" data-kind="supervalu" style="--row: 38"><i class="dot is-supervalu"></i><span class="when">Aug 2022</span><details class="entry" open><summary><h4>Deli &amp; Food Prep Associate, SuperValu (Freshmart)</h4><span>Job</span></summary><div class="entry-body"><div><p>Prepared deli meats, cheeses, and 20+ sandwich varieties for customer orders and bulk shelf production while maintaining speed and product consistency.</p></div><div><p class="entry-note">Aug 2022 to Feb 2023</p><p class="entry-note">1645 E 1st Ave, Vancouver, BC V5N&nbsp;1A8</p><p class="entry-links"><button type="button" class="job-photos-btn" data-job="supervalu" data-job-label="SuperValu (Freshmart)">View 2 photos</button></p></div></div></details></div>
+                <div class="event" data-kind="aw" style="--row: 39"><i class="dot is-aw"></i><span class="when">Apr 2022</span><p class="entry entry-step">Finished at A&amp;W Canada</p></div>
+                <h3 class="year" style="--row: 40">2021</h3>
+                <div class="event" data-kind="aw" style="--row: 41"><i class="dot is-aw"></i><span class="when">Aug 2021</span><p class="entry entry-step">Started at A&amp;W Canada</p></div>
+                <div class="event" data-kind="award" style="--row: 42"><i class="dot is-award"></i><span class="when">2021</span><details class="entry" open><summary><h4>1st place junior music video</h4><span>Award</span></summary><div class="entry-body"><div><p class="entry-for">Thinking Bout the Past. British Columbia Student Film Festival, Templeton Secondary School.</p><p>Won 1st place in the Junior Music Video category for Thinking Bout the Past with Cian Miller at the 2021 BC Student Film Festival.</p></div><div><p class="entry-links"><a href="https://youtu.be/mhDOJAt2Kyg?si=mzHODdBK1-E6U1BX&amp;t=522" target="_blank" rel="noopener noreferrer">2021 BC Student Film Festival</a> <a href="https://www.bcsff.com/" target="_blank" rel="noopener noreferrer">BCSFF website</a></p></div></div></details></div>
+            </div>
+            <!-- history end -->
+            <p class="history-empty" id="history-empty" hidden>Nothing matches that. <button type="button" id="history-reset">Show everything</button></p>
         </section>
 
         <section id="gallery" class="section content-section reveal">
