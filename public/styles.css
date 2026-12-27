@@ -516,3 +516,91 @@ html.skip-gate .title-gate {
     background: var(--ink);
     rotate: 45deg;
 }
+
+/* the graph: the main line in the first column, a column for each lane, then the months and the entries */
+.graph {
+    --step: 40px;
+    --line: 5px;
+    /* from the top of a row to the middle of its dot */
+    --middle: 29px;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, var(--step)) 112px minmax(0, 1fr);
+}
+
+.trunk {
+    grid-area: 1 / 1 / var(--rows) / 2;
+    justify-self: center;
+    width: var(--line);
+    border-radius: 3px;
+    background: var(--ink);
+}
+
+/* down from where a job ends to where it starts, or from the top while i still have it */
+.branch {
+    grid-column: 1 / calc(var(--lane) + 2);
+    margin: calc(var(--middle) - var(--line) / 2) calc((var(--step) - var(--line)) / 2) calc((var(--middle) + var(--line) / 2) * -1) calc(var(--step) / 2);
+    border: var(--line) solid var(--color);
+    border-left: 0;
+    border-radius: 0 calc(var(--step) * 0.65) calc(var(--step) * 0.65) 0;
+}
+
+.branch.is-open {
+    margin-top: 0;
+    border-top: 0;
+    border-top-right-radius: 0;
+}
+
+.event {
+    display: contents;
+}
+
+.dot,
+.when,
+.entry,
+.year {
+    grid-row: var(--row);
+}
+
+.dot {
+    --size: 25px;
+    z-index: 1;
+    grid-column: 1;
+    justify-self: center;
+    width: var(--size);
+    height: var(--size);
+    margin-top: calc(var(--middle) - var(--size) / 2);
+    border: 3px solid var(--bg);
+    border-radius: 50%;
+    background: var(--color);
+}
+
+.dot.is-project {
+    --size: 22px;
+    border: 5px solid var(--ink);
+    background: var(--bg);
+}
+
+.dot.is-featured {
+    background: var(--ink);
+}
+
+.dot.is-award {
+    --size: 22px;
+    border-radius: 0;
+    background: var(--ink);
+    rotate: 45deg;
+}
+
+.when {
+    grid-column: 5;
+    padding-top: calc(var(--middle) - 0.775em);
+    color: var(--soft);
+    white-space: nowrap;
+}
+
+.year {
+    grid-column: 6;
+    padding-block: 34px 8px;
+    font-size: 36px;
+}
