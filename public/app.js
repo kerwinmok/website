@@ -533,175 +533,114 @@ graph.querySelectorAll('.year, .event').forEach((el) => {
         historyRows.push({ el, isYear: true });
         return;
     }
-    projectSort = nextSort;
-    if (projects) {
-        sortProjects();
-    }
-}
-
-function sortProjects() {
-    projects.sort(projectSorts[projectSort]);
-    projectGrid.append(...projects.map((project) => project.el));
-}
-
-function updateFilterMenuUi() {
-    projectSortButtons.forEach((btn) => {
-        const active = btn.getAttribute('data-sort') === projectSort;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', String(active));
+    const kinds = el.dataset.kind.split(' ');
+    const jobText = kinds.some((kind) => ['project', 'award'].includes(kind)) ? '' : Array.from(
+        graph.querySelectorAll(`.event[data-kind="${kinds[0]}"]`), (row) => row.textContent
+    ).join(' ');
+    historyRows.push({
+        el,
+        kinds,
+        tags: (el.dataset.tags || '').split(' '),
+        text: (jobText || el.textContent).replace(/\u00a0/g, ' ').toLowerCase()
     });
+});
 
-    projectTagButtons.forEach((btn) => {
-        const active = btn.getAttribute('data-tag') === projectTag;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', String(active));
-    });
+let historyKind = '';
 
-    const isNonDefault = projectSort !== 'featured' || projectTag !== 'all';
-    projectFilterToggle.classList.toggle('has-active-filter', isNonDefault);
-    projectFilterReset.disabled = !isNonDefault && projectSearchQuery === '';
-}
+function updateHistory() {
+    const query = historySearch.value.trim().toLowerCase();
+    const tag = historyTag.value;
+    const matches = (row) => (historyKind === '' || row.kinds.includes(historyKind))
+        && (tag === '' || row.tags.includes(tag))
+        && row.text.includes(query);
 
-function setFilterMenuOpen(isOpen) {
-    projectFilterMenu.hidden = !isOpen;
-    projectSection.classList.toggle('has-open-menu', isOpen);
-    projectFilterToggle.classList.toggle('is-open', isOpen);
-    projectFilterToggle.setAttribute('aria-expanded', String(isOpen));
-}
-
-function resetProjectFilters() {
-    projectSearchQuery = '';
-    projectTag = 'all';
-    setProjectSort('featured');
-    projectSearchInput.value = '';
-    showProjects();
-}
-
-function minimizeProjectsIfUnfiltered() {
-    if (projects && !hasActiveProjectFilter()) {
-        projectsMinimized = true;
-        updateProjectList();
-    }
-}
-
-// load the full list the first time it's needed, then apply the current search, filter, and sort
-async function showProjects() {
-    if (!projects) {
-        try {
-            const list = await requestProjects();
-            if (!projects) {
-                buildProjects(list);
-                sortProjects();
-            }
-        } catch (err) {
-            console.warn('could not load the project list:', err);
-            projectsMinimized = true;
-            projectsCount.textContent = 'could not load projects, try again';
+    const shownKinds = new Set();
+    let year = null;
+    historyRows.forEach((row) => {
+        if (row.isYear) {
+            year = row.el;
+            year.hidden = true;
             return;
         }
-    }
-    updateProjectList();
-}
-
-function updateProjectList() {
-    const totalCount = projects.length;
-    const activeFilter = hasActiveProjectFilter();
-    const matchCount = activeFilter ? projects.filter(projectMatchesFilter).length : totalCount;
-    const canMinimize = !activeFilter && matchCount > 3;
-    const shouldMinimize = projectsMinimized && canMinimize;
-    const visibleLimit = shouldMinimize ? 3 : matchCount;
-
-    let shown = 0;
-    projects.forEach((project) => {
-        const isVisible = shown < visibleLimit && projectMatchesFilter(project);
-        shown += isVisible ? 1 : 0;
-        project.el.classList.toggle('is-hidden-card', !isVisible);
-    });
-
-    projectSearchClear.hidden = projectSearchQuery === '';
-    projectsEmpty.hidden = matchCount > 0;
-
-    if (activeFilter) {
-        projectsCount.textContent = `${matchCount} matching`;
-    } else if (shouldMinimize) {
-        projectsCount.textContent = `showing ${visibleLimit} of ${totalCount}`;
-    } else {
-        projectsCount.textContent = `${totalCount} projects`;
-    }
-
-    projectMinimizeToggle.hidden = !canMinimize;
-    projectMinimizeToggle.setAttribute('aria-expanded', String(!shouldMinimize));
-    projectMinimizeToggle.querySelector('[data-minimize-label]').textContent = shouldMinimize ? 'expand' : 'minimize';
-    projectMinimizeToggle.classList.toggle('is-expanded', !shouldMinimize);
-
-    projectMore.hidden = !canMinimize;
-    projectMore.setAttribute('aria-expanded', String(!shouldMinimize));
-    projectMore.textContent = shouldMinimize ? `show all ${matchCount} projects` : 'minimize projects';
-
-    updateFilterMenuUi();
-}
-
-projectSearchInput.addEventListener('input', () => {
-    projectSearchQuery = projectSearchInput.value.trim().toLowerCase();
-    showProjects();
-});
-
-projectSearchClear.addEventListener('click', () => {
-    projectSearchQuery = '';
-    projectSearchInput.value = '';
-    projectSearchInput.focus();
-    showProjects();
-});
-
-projectFilterToggle.addEventListener('click', () => {
-    setFilterMenuOpen(projectFilterMenu.hidden);
-});
-
-document.addEventListener('click', (event) => {
-    if (!projectFilterMenu.hidden && !projectFilterWrap.contains(event.target)) {
-        setFilterMenuOpen(false);
-    }
-});
-
-projectSortButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-        setProjectSort(btn.getAttribute('data-sort'));
-        showProjects();
-    });
-});
-
-projectTagButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-        projectTag = btn.getAttribute('data-tag');
-        showProjects();
-    });
-});
-
-projectFilterReset.addEventListener('click', resetProjectFilters);
-projectsEmptyReset.addEventListener('click', resetProjectFilters);
-
-projectMinimizeToggle.addEventListener('click', () => {
-    projectsMinimized = !projectsMinimized;
-    showProjects();
-});
-
-projectMore.addEventListener('click', () => {
-    projectsMinimized = !projectsMinimized;
-    showProjects();
-
-    if (projectsMinimized) {
-        scrollToSectionElement(projectSection);
-    }
-});
-
-// start the download when a project control is pointed at or focused, so the click itself feels instant
-['pointerover', 'focusin'].forEach((type) => {
-    projectSection.addEventListener(type, (event) => {
-        if (!projectsRequest && event.target.closest('.projects-controls, .project-more')) {
-            requestProjects().catch(() => {});
+        const isShown = matches(row);
+        row.el.hidden = !isShown;
+        if (isShown) {
+            year.hidden = false;
+            row.kinds.forEach((kind) => shownKinds.add(kind));
         }
-    }, { passive: true });
+    });
+
+    graphBranches.forEach((branch) => {
+        branch.hidden = !shownKinds.has(branch.dataset.kind);
+    });
+    legendButtons.forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.show === historyKind));
+    });
+    historyLegend.classList.toggle('has-pick', historyKind !== '');
+    graph.hidden = shownKinds.size === 0;
+    historyEmpty.hidden = shownKinds.size > 0;
+}
+
+function isEveryFoldOpen() {
+    return entryFolds.every((entry) => entry.open);
+}
+
+function updateFoldButton() {
+    historyFold.textContent = isEveryFoldOpen() ? 'Fold all' : 'Open all';
+}
+
+historySearch.addEventListener('input', updateHistory);
+historyTag.addEventListener('change', updateHistory);
+
+// one press shows only that kind, a second press shows everything again
+legendButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+        historyKind = historyKind === button.dataset.show ? '' : button.dataset.show;
+        updateHistory();
+    });
 });
+
+document.getElementById('history-reset').addEventListener('click', () => {
+    historySearch.value = '';
+    historyTag.value = '';
+    historyKind = '';
+    updateHistory();
+    historySearch.focus({ preventScroll: true });
+});
+
+historyFold.addEventListener('click', () => {
+    const shouldOpen = !isEveryFoldOpen();
+    entryFolds.forEach((entry) => {
+        entry.open = shouldOpen;
+    });
+});
+
+entryFolds.forEach((entry) => entry.addEventListener('toggle', updateFoldButton));
+
+// a phone starts with everything folded, or the page is endless to scroll
+if (window.matchMedia('(max-width: 899px)').matches) {
+    entryFolds.forEach((entry) => {
+        entry.open = false;
+    });
+}
+
+// how long i've been at each job, counted up to this month if i'm still there
+function showJobMonths() {
+    const toMonths = (text) => {
+        const [year, month] = text.split('-').map(Number);
+        return year * 12 + month - 1;
+    };
+    const today = new Date();
+    const thisMonth = today.getFullYear() * 12 + today.getMonth();
+
+    historyLegend.querySelectorAll('[data-spans]').forEach((label) => {
+        const months = label.dataset.spans.split(' ').reduce((total, span) => {
+            const [from, to] = span.split('/');
+            return total + (to ? toMonths(to) : thisMonth) - toMonths(from);
+        }, 0);
+        label.textContent += `, ${months} month${months === 1 ? '' : 's'}`;
+    });
+}
 
 // set once the wheel glide is on, phones and tablets keep their own scrolling
 let glideToSection = null;
