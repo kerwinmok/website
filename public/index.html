@@ -153,130 +153,111 @@
             </div>
         </section>
 
-        <section id="projects" class="section content-section reveal">
-            <div class="projects-header">
-                <div class="projects-heading">
-                    <h2>projects</h2>
-                    <p class="projects-subtitle">Projects, class work, and small experiments.</p>
-                    <span class="projects-count" id="projects-count">showing 3 of 22</span>
-                </div>
+        <section id="projects" class="section page tab-projects">
+            <span class="page-tab" aria-hidden="true">Projects</span>
+            <div class="page-head projects-header">
+                <h2>Projects</h2>
+                <span class="projects-count" id="projects-count">Showing 3 of 22</span>
                 <div class="projects-controls">
                     <div class="project-search-wrap">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="11" cy="11" r="7"></circle>
                             <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
                         </svg>
-                        <input type="search" id="project-search" placeholder="search projects..." aria-label="Search projects" autocomplete="off" />
+                        <input type="search" id="project-search" placeholder="Search projects" aria-label="Search projects" autocomplete="off" />
                         <button type="button" class="project-search-clear" id="project-search-clear" aria-label="Clear search" hidden>&times;</button>
                     </div>
 
                     <div class="project-filter-wrap" id="project-filter-wrap">
-                        <button type="button" class="projects-tool-btn" id="project-filter-toggle" aria-expanded="false" aria-controls="project-filter-menu">
+                        <button type="button" class="tool-btn" id="project-filter-toggle" aria-expanded="false" aria-controls="project-filter-menu">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                                 <line x1="4" y1="7" x2="20" y2="7"></line>
                                 <line x1="7" y1="12" x2="17" y2="12"></line>
                                 <line x1="10" y1="17" x2="14" y2="17"></line>
                             </svg>
-                            <span>filter</span>
+                            <span>Filter</span>
                             <span class="filter-active-dot" aria-hidden="true"></span>
                         </button>
 
                         <div class="project-filter-menu" id="project-filter-menu" role="dialog" aria-label="Filter and sort projects" hidden>
                             <div class="filter-group">
-                                <span class="filter-group-label">sort by</span>
+                                <span class="filter-group-label">Sort by</span>
                                 <div class="filter-options">
-                                    <button type="button" class="filter-chip is-active" data-sort="featured" aria-pressed="true">featured</button>
-                                    <button type="button" class="filter-chip" data-sort="recent" aria-pressed="false">most recent</button>
-                                    <button type="button" class="filter-chip" data-sort="oldest" aria-pressed="false">oldest</button>
-                                    <button type="button" class="filter-chip" data-sort="alpha" aria-pressed="false">a &ndash; z</button>
+                                    <button type="button" class="filter-chip is-active" data-sort="featured" aria-pressed="true">Featured</button>
+                                    <button type="button" class="filter-chip" data-sort="recent" aria-pressed="false">Most recent</button>
+                                    <button type="button" class="filter-chip" data-sort="oldest" aria-pressed="false">Oldest</button>
+                                    <button type="button" class="filter-chip" data-sort="alpha" aria-pressed="false">A &ndash; Z</button>
                                 </div>
                             </div>
                             <div class="filter-group">
-                                <span class="filter-group-label">filter by stack</span>
+                                <span class="filter-group-label">Filter by stack</span>
                                 <div class="filter-options">
-                                    <button type="button" class="filter-chip is-active" data-tag="all" aria-pressed="true">all</button>
-                                    <button type="button" class="filter-chip" data-tag="java" aria-pressed="false">java</button>
-                                    <button type="button" class="filter-chip" data-tag="python" aria-pressed="false">python</button>
-                                    <button type="button" class="filter-chip" data-tag="web" aria-pressed="false">js / web</button>
-                                    <button type="button" class="filter-chip" data-tag="go" aria-pressed="false">go</button>
-                                    <button type="button" class="filter-chip" data-tag="rust" aria-pressed="false">rust</button>
-                                    <button type="button" class="filter-chip" data-tag="c" aria-pressed="false">c</button>
-                                    <button type="button" class="filter-chip" data-tag="desktop" aria-pressed="false">desktop</button>
-                                    <button type="button" class="filter-chip" data-tag="mobile" aria-pressed="false">mobile / ai</button>
+                                    <button type="button" class="filter-chip is-active" data-tag="all" aria-pressed="true">All</button>
+                                    <button type="button" class="filter-chip" data-tag="java" aria-pressed="false">Java</button>
+                                    <button type="button" class="filter-chip" data-tag="python" aria-pressed="false">Python</button>
+                                    <button type="button" class="filter-chip" data-tag="web" aria-pressed="false">JS / web</button>
+                                    <button type="button" class="filter-chip" data-tag="go" aria-pressed="false">Go</button>
+                                    <button type="button" class="filter-chip" data-tag="rust" aria-pressed="false">Rust</button>
+                                    <button type="button" class="filter-chip" data-tag="c" aria-pressed="false">C</button>
+                                    <button type="button" class="filter-chip" data-tag="desktop" aria-pressed="false">Desktop</button>
+                                    <button type="button" class="filter-chip" data-tag="mobile" aria-pressed="false">Mobile / AI</button>
                                 </div>
                             </div>
                             <div class="filter-menu-footer">
-                                <button type="button" class="filter-reset-btn" id="project-filter-reset" disabled>reset filters</button>
+                                <button type="button" class="filter-reset-btn" id="project-filter-reset" disabled>Reset filters</button>
                             </div>
                         </div>
                     </div>
-
-                    <button type="button" class="projects-tool-btn" id="project-minimize-toggle" aria-expanded="false" aria-controls="project-grid">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polyline points="6 9 12 15 18 9"></polyline>
-                        </svg>
-                        <span data-minimize-label>expand</span>
-                    </button>
+                    <button type="button" class="tool-btn" id="project-minimize-toggle" aria-expanded="false" aria-controls="project-grid">Expand</button>
                 </div>
             </div>
 
-            <div class="card-grid" id="project-grid">
-                <article class="card">
-                    <div class="card-head">
-                        <h3>fridgemates</h3>
-                        <span class="card-date">nov 2026</span>
-                    </div>
-                    <p>
-                        Fall Hacks 2026 mobile app (Surge sponsor track winner) built with Expo, React Native,
-                        TypeScript, and a Node/Express backend. It takes one photo of your fridge, sends it to the
-                        Google Gemini API to return structured JSON of item names, quantities, and expiry estimates,
-                        saves everything locally with AsyncStorage, and turns each item into a character whose mood
-                        gets more urgent as it nears expiry with local expo-notifications reminders.
-                    </p>
-                    <a class="project-link" href="https://github.com/Rainier-Ordinario/FridgeMates" target="_blank" rel="noopener noreferrer">view repository</a>
-                </article>
-                <article class="card">
-                    <div class="card-head">
-                        <h3>calendar organizer</h3>
-                        <span class="card-date">dec 2026</span>
-                    </div>
-                    <p>
-                        Local-first Windows desktop app built in Java 21, JavaFX, and SQLite. It takes plain sentences
-                        or drag-and-drop edits, parses them through a deterministic rule parser (or optional
-                        Gemini/Ollama JSON parsing) to schedule non-overlapping weekly blocks with .ics import/export,
-                        runs a drift-free monotonic focus timer that can attach directly to any selected event with a
-                        synthesized javax.sound.sampled chime, and renders course PDFs, PPTXs, DOCX files, and
-                        Markdown side by side using PDFBox and StAX.
-                    </p>
-                    <div class="project-links">
-                        <a class="project-link" href="https://github.com/kerwinmok/calendar-organizer" target="_blank" rel="noopener noreferrer">view repository</a>
-                        <a class="project-link" href="https://github.com/kerwinmok/calendar-organizer/releases/latest" target="_blank" rel="noopener noreferrer">windows download</a>
-                    </div>
-                </article>
-                <article class="card">
-                    <div class="card-head">
-                        <h3>workslacker</h3>
-                        <span class="card-date">dec 2026</span>
-                    </div>
-                    <p>
-                        Portable USB service desk web app built with HTML, CSS, and vanilla JavaScript for BMW, MINI,
-                        and Rolls-Royce desks. When you paste a Tekion or AWP screenshot (Ctrl+V), it normalizes
-                        contrast, runs two Tesseract.js OCR passes plus custom regex and scoring parsers to extract
-                        customer details and 7-character AWP VINs, fills live Outlook email templates and concern
-                        quick picks, and auto-saves config back to USB through a local PowerShell HTTP server launched
-                        by workslacker.bat.
-                    </p>
-                    <div class="project-links">
-                        <a class="project-link" href="https://github.com/kerwinmok/workslacker" target="_blank" rel="noopener noreferrer">view repository</a>
-                        <a class="project-link" href="https://github.com/kerwinmok/workslacker/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">download zip</a>
-                    </div>
-                </article>
-            </div>
-            <div class="projects-empty" id="projects-empty" hidden>
-                no projects match your filters. <button type="button" class="filter-reset-btn" id="projects-empty-reset">reset</button>
-            </div>
-            <noscript><p>The rest of my projects are on <a class="project-link" href="https://github.com/kerwinmok">github</a>.</p></noscript>
-            <button class="project-more" id="project-more" type="button" aria-controls="project-grid" aria-expanded="false">show all 22 projects</button>
+            <table class="parts">
+                <thead>
+                    <tr>
+                        <th scope="col">Project</th>
+                        <th scope="col">What it does</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Date</th>
+                    </tr>
+                </thead>
+                <tbody id="project-grid">
+                    <tr class="card">
+                        <th scope="row">
+                            <span class="card-title">fridgemates</span>
+                            <a class="project-link" href="https://github.com/Rainier-Ordinario/FridgeMates" target="_blank" rel="noopener noreferrer">View repository</a>
+                        </th>
+                        <td>Fall Hacks 2026 mobile app (Surge sponsor track winner) built with Expo, React Native, TypeScript, and a Node/Express backend. It takes one photo of your fridge, sends it to the Google Gemini API to return structured JSON of item names, quantities, and expiry estimates, saves everything locally with AsyncStorage, and turns each item into a character whose mood gets more urgent as it nears expiry with local expo-notifications reminders.</td>
+                        <td class="card-tags">JS&nbsp;/&nbsp;web, Mobile&nbsp;/&nbsp;AI</td>
+                        <td class="card-date">Nov 2026</td>
+                    </tr>
+                    <tr class="card">
+                        <th scope="row">
+                            <span class="card-title">calendar organizer</span>
+                            <a class="project-link" href="https://github.com/kerwinmok/calendar-organizer" target="_blank" rel="noopener noreferrer">View repository</a>
+                            <a class="project-link" href="https://github.com/kerwinmok/calendar-organizer/releases/latest" target="_blank" rel="noopener noreferrer">Windows download</a>
+                        </th>
+                        <td>Local-first Windows desktop app built in Java 21, JavaFX, and SQLite. It takes plain sentences or drag-and-drop edits, parses them through a deterministic rule parser (or optional Gemini/Ollama JSON parsing) to schedule non-overlapping weekly blocks with .ics import/export, runs a drift-free monotonic focus timer that can attach directly to any selected event with a synthesized javax.sound.sampled chime, and renders course PDFs, PPTXs, DOCX files, and Markdown side by side using PDFBox and StAX.</td>
+                        <td class="card-tags">Java, Desktop</td>
+                        <td class="card-date">Dec 2026</td>
+                    </tr>
+                    <tr class="card">
+                        <th scope="row">
+                            <span class="card-title">workslacker</span>
+                            <a class="project-link" href="https://github.com/kerwinmok/workslacker" target="_blank" rel="noopener noreferrer">View repository</a>
+                            <a class="project-link" href="https://github.com/kerwinmok/workslacker/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">Download zip</a>
+                        </th>
+                        <td>Portable USB service desk web app built with HTML, CSS, and vanilla JavaScript for BMW, MINI, and Rolls-Royce desks. When you paste a Tekion or AWP screenshot (Ctrl+V), it normalizes contrast, runs two Tesseract.js OCR passes plus custom regex and scoring parsers to extract customer details and 7-character AWP VINs, fills live Outlook email templates and concern quick picks, and auto-saves config back to USB through a local PowerShell HTTP server launched by workslacker.bat.</td>
+                        <td class="card-tags">JS&nbsp;/&nbsp;web, Desktop</td>
+                        <td class="card-date">Dec 2026</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="projects-empty" id="projects-empty" hidden>
+                No projects match that. <button type="button" class="filter-reset-btn" id="projects-empty-reset">Reset</button>
+            </p>
+            <noscript><p>The rest of my projects are on <a href="https://github.com/kerwinmok">GitHub</a>.</p></noscript>
+            <button class="more-btn" id="project-more" type="button" aria-controls="project-grid" aria-expanded="false">Show all 22 projects</button>
         </section>
 
         <section id="awards" class="section content-section reveal">

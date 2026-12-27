@@ -17,24 +17,24 @@ const mediaBaseUrl = (process.env.MEDIA_BASE_URL || '').trim().replace(/\/*$/, '
 const readPublic = (file) => readFile(path.join(publicDir, file), 'utf8');
 const writeDist = (file, text) => writeFile(path.join(distDir, file), text);
 
-// the three cards written into index.html have to match the top of the project list
+// the three projects written into index.html have to match the top of the project list
 async function checkFeaturedCards() {
     const squash = (text) => text.replace(/<[^>]+>/g, ' ').replaceAll('&amp;', '&').replace(/\s+/g, ' ').trim();
     const page = await readPublic('index.html');
     const projects = JSON.parse(await readPublic('data/projects.json'));
-    const cards = page.match(/<article class="card">[\s\S]*?<\/article>/g) || [];
+    const cards = page.match(/<tr class="card">[\s\S]*?<\/tr>/g) || [];
 
     cards.forEach((card, index) => {
         const project = projects[index];
         const text = squash(card);
-        const isSame = text.includes(project.title) && text.includes(project.text)
+        const isSame = text.startsWith(project.title) && text.includes(project.text)
             && project.links.every(([, href]) => card.replaceAll('&amp;', '&').includes(`href="${href}"`));
         if (!isSame) {
-            throw new Error(`card ${index + 1} in index.html doesn't match "${project.title}" in data/projects.json`);
+            throw new Error(`project ${index + 1} in index.html doesn't match "${project.title}" in data/projects.json`);
         }
     });
-    if (!page.includes(`showing ${cards.length} of ${projects.length}`)) {
-        throw new Error(`index.html should say "showing ${cards.length} of ${projects.length}"`);
+    if (!page.includes(`Showing ${cards.length} of ${projects.length}`)) {
+        throw new Error(`index.html should say "Showing ${cards.length} of ${projects.length}"`);
     }
 }
 
@@ -49,7 +49,6 @@ function dropMissingMedia(media) {
         return found;
     };
     media.gallery = media.gallery.filter(exists);
-    media.hero = media.hero && exists(media.hero) ? media.hero : null;
     for (const [job, slides] of Object.entries(media.jobs)) {
         media.jobs[job] = slides.filter(exists);
     }
@@ -57,7 +56,7 @@ function dropMissingMedia(media) {
 
 async function buildMedia() {
     const media = JSON.parse(await readPublic('media.json'));
-    const photos = [media.hero, ...media.gallery, ...Object.values(media.jobs).flat()].filter((entry) => entry && !entry.video);
+    const photos = [...media.gallery, ...Object.values(media.jobs).flat()].filter((entry) => !entry.video);
     const unsized = photos.filter((photo) => !photo.widths);
     if (unsized.length > 0) {
         throw new Error(`run "npm run images" first, no sizes for ${unsized.map((photo) => photo.name).join(', ')}`);
