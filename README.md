@@ -20,11 +20,11 @@ my personal resume and portfolio website hosted at **https://kerwin.dev/**. buil
 
 the site is laid out like a git graph: projects, awards, and jobs share one history, newest first, and each job is a branch that splits off when i started and joins back when i left.
 
-1. **title screen & pages (`public/index.html`, `public/contact.html`, `public/app.js`):** opens with a `Kerwin Mok` / `Press any key` title screen. clicking or tapping the name slices the screen, and every quick press after that, anywhere on the screen, slices the pieces again from that spot, up to 10 slashes, until they fly apart. any key or a click elsewhere fades it, escape skips it, and scrolling does nothing. the timing and limits are in `config` at the top of `playGateCut()` in `public/app.js`. the flashes are left out for anyone with reduced motion on, unless they open `https://kerwin.dev/?motion=full` once in that browser, and `?motion=auto` undoes that. the home page keeps `contact.html` ready in the background, so switching fades one out and the other in without loading a page. `contact.html` still works on its own for direct links, refreshes, and new tabs.
-2. **history (`data/`, `scripts/fill-page.mjs`, `public/app.js`):** every project, award, and job is an entry that folds open. search looks through all of them, the list picks a language or type, and the key at the top shows one job or kind at a time. phones start with everything folded. it's all plain html, so it works before any javascript loads, and the total months on each job work themselves out from today's date.
+1. **title screen & pages (`public/index.html`, `public/contact.html`, `public/app.js`):** opens with a `Kerwin Mok` / `Press any key` title screen, with the job branches running along the bottom. clicking or tapping the name slices the screen, and every quick press after that, anywhere on the screen, slices the pieces again from that spot, up to 10 slashes, until they fly apart. any key or a click elsewhere fades it, escape skips it, and scrolling does nothing. the timing and limits are in `config` at the top of `playGateCut()` in `public/app.js`. the flashes are left out for anyone with reduced motion on, unless they open `https://kerwin.dev/?motion=full` once in that browser, and `?motion=auto` undoes that. the home page keeps `contact.html` ready in the background, so switching fades one out and the other in without loading a page. `contact.html` still works on its own for direct links, refreshes, and new tabs.
+2. **history (`data/`, `scripts/fill-page.mjs`, `public/app.js`):** every project, award, and job is an entry that folds open. search looks through all of them, the list picks a language or type, and the key at the top shows one job or kind at a time. phones start with everything folded. the featured projects are linked at the top of the page, and a link like `https://kerwin.dev/#workslacker` opens one directly. it's all plain html, so it works before any javascript loads, and the total months on each job work themselves out from today's date.
 3. **job photos:** `view photos` opens a slideshow with captions, dots, and keyboard and swipe controls, and only shows up on jobs that have photos.
 4. **photos & clips (`public/media.json`, `scripts/optimize-images.mjs`):** the first three photos sit at the top of the page. the rest, and any youtube clips, go in a gallery near the bottom that only shows up once there are some. thumbnails are small avif or webp files, and the full size photo or player only loads once it's opened.
-5. **motorcycle (`public/assets/bike.svg`, `public/bike.js`):** a triumph daytona 675r in ink. it draws itself once most of it can be seen and the page has stopped scrolling, and rolls off to the right as you scroll past. click it to take it apart, then click a part or its heading in the specs to find it on the bike while the rest fades back. the headlight switches on, and holding the bike down revs it. the drawing loads after the page and only runs while it's on screen. it plays with reduced motion on too, like the slashes.
+5. **motorcycle (`public/assets/bike.svg`, `public/bike.js`):** a triumph daytona 675r in ink. it draws itself once most of it can be seen and the page has stopped scrolling, and rolls in from the right as you scroll down to it. click it to take it apart, then click a part or its name in the list to open its specs and find it on the bike while the rest fades back. the headlight switches on, and holding the bike down revs it. the drawing only loads once you scroll near it and only runs while it's on screen. it plays with reduced motion on too, like the slashes.
 6. **static java server (`server/ResumeServer.java`):** optional lightweight java `HttpServer` serving `public/` on port `8080` with gzip, etags, and an allowlist of file types. pass a folder like `dist` to serve that instead.
 
 ## run locally
@@ -53,7 +53,7 @@ npm run fill
 
 the build stops with a message if that was missed.
 
-- **projects:** one object per line. the first three get the featured dot and start open.
+- **projects:** one object per line. the first three get the featured dot, start open, and are linked at the top of the page.
 - **jobs:** each pair in `spans` is a start and end month, and `null` means i still work there. `lane` is how far out its branch sits, so jobs that overlap need different ones.
 
 ## motorcycle
@@ -88,7 +88,7 @@ originals never go in the repo. they stay in `media-src/` on my computer, which 
 
 ## where the photos are served from
 
-the live site loads every photo and clip from a separate cloudflare pages project, `https://kerwin-photos.pages.dev/`. the address is set as `MEDIA_BASE_URL` in `.github/workflows/deploy-pages.yml`, and a github actions variable with the same name overrides it.
+the three photos at the top of the page ship with the site, so they show up faster. the live site loads every other photo and clip from a separate cloudflare pages project, `https://kerwin-photos.pages.dev/`. the address is set as `MEDIA_BASE_URL` in `.github/workflows/deploy-pages.yml`, and a github actions variable with the same name overrides it.
 
 - **adding or changing photos:** run `npm run images`, then upload the whole `public/assets/photos/` folder to that project as a new deployment. it replaces the old upload, so always include everything.
 - **building without `MEDIA_BASE_URL`:** the site uses the copies in `public/assets/photos/`. job photos are ignored by git, so a build that doesn't have them leaves them out and those slideshows say there are no photos.
