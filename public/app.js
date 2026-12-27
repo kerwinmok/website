@@ -538,7 +538,7 @@ function hasActiveProjectFilter() {
     return projectSearchQuery !== '' || projectTag !== 'all';
 }
 
-// all 20 projects live in data/projects.json, only the first three are in the page to begin with
+// every project lives in data/projects.json, only the first three are in the page to begin with
 let projects = null;
 let projectsRequest = null;
 
@@ -553,49 +553,48 @@ function requestProjects() {
 }
 
 function formatProjectDate(date) {
-    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     return `${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
+// how each tag in projects.json reads in the table
+const tagNames = {
+    java: 'Java', python: 'Python', web: 'JS\u00a0/\u00a0web', go: 'Go', rust: 'Rust', c: 'C', desktop: 'Desktop', mobile: 'Mobile\u00a0/\u00a0AI'
+};
+
 function createProjectCard(project, dateLabel) {
-    const card = document.createElement('article');
+    const card = document.createElement('tr');
     card.className = 'card';
 
-    const head = document.createElement('div');
-    head.className = 'card-head';
-    const title = document.createElement('h3');
+    const head = document.createElement('th');
+    head.scope = 'row';
+    const title = document.createElement('span');
+    title.className = 'card-title';
     title.textContent = project.title;
-    const date = document.createElement('span');
-    date.className = 'card-date';
-    date.textContent = dateLabel;
-    head.append(title, date);
+    head.append(title);
 
-    const text = document.createElement('p');
-    text.textContent = project.text;
-
-    const links = project.links.map(([label, href]) => {
+    project.links.forEach(([label, href]) => {
         const link = document.createElement('a');
         link.className = 'project-link';
         link.href = href;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         link.textContent = label;
-        return link;
+        // the space keeps two links apart, like the ones written into the page
+        head.append(link, ' ');
     });
 
-    card.append(head, text);
-    if (links.length > 1) {
-        const row = document.createElement('div');
-        row.className = 'project-links';
-        row.append(...links);
-        card.append(row);
-    } else {
-        card.append(...links);
-    }
+    const cells = [['', project.text], ['card-tags', project.tags.map((tag) => tagNames[tag]).join(', ')], ['card-date', dateLabel]];
+    card.append(head, ...cells.map(([name, text]) => {
+        const cell = document.createElement('td');
+        cell.className = name;
+        cell.textContent = text;
+        return cell;
+    }));
     return card;
 }
 
-// build the missing cards once and keep everything sorting and searching needs next to them
+// build the missing rows once and keep everything sorting and searching needs next to them
 function buildProjects(list) {
     const pageCards = Array.from(projectGrid.children);
 
@@ -626,7 +625,7 @@ const projectSorts = {
     alpha: (a, b) => a.title.localeCompare(b.title)
 };
 
-// the cards only move in the page when the sort order changes
+// the rows only move in the page when the sort order changes
 function setProjectSort(nextSort) {
     if (nextSort === projectSort) {
         return;
@@ -694,7 +693,7 @@ async function showProjects() {
         } catch (err) {
             console.warn('could not load the project list:', err);
             projectsMinimized = true;
-            projectsCount.textContent = 'could not load projects, try again';
+            projectsCount.textContent = 'Could not load the projects, try again';
             return;
         }
     }
@@ -722,19 +721,18 @@ function updateProjectList() {
     if (activeFilter) {
         projectsCount.textContent = `${matchCount} matching`;
     } else if (shouldMinimize) {
-        projectsCount.textContent = `showing ${visibleLimit} of ${totalCount}`;
+        projectsCount.textContent = `Showing ${visibleLimit} of ${totalCount}`;
     } else {
         projectsCount.textContent = `${totalCount} projects`;
     }
 
     projectMinimizeToggle.hidden = !canMinimize;
     projectMinimizeToggle.setAttribute('aria-expanded', String(!shouldMinimize));
-    projectMinimizeToggle.querySelector('[data-minimize-label]').textContent = shouldMinimize ? 'expand' : 'minimize';
-    projectMinimizeToggle.classList.toggle('is-expanded', !shouldMinimize);
+    projectMinimizeToggle.textContent = shouldMinimize ? 'Expand' : 'Minimize';
 
     projectMore.hidden = !canMinimize;
     projectMore.setAttribute('aria-expanded', String(!shouldMinimize));
-    projectMore.textContent = shouldMinimize ? `show all ${matchCount} projects` : 'minimize projects';
+    projectMore.textContent = shouldMinimize ? `Show all ${matchCount} projects` : 'Minimize projects';
 
     updateFilterMenuUi();
 }
