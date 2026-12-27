@@ -2147,30 +2147,31 @@ function updateWorkTimeline() {
     };
     const today = new Date();
     const thisMonth = today.getFullYear() * 12 + today.getMonth();
-    const firstMonth = Math.min(...Array.from(document.querySelectorAll('.work-bar'), (bar) => toMonths(bar.dataset.from)));
+    const bars = Array.from(document.querySelectorAll('.work-bar'));
+    const firstMonth = Math.min(...bars.map((bar) => toMonths(bar.dataset.from)));
     const percent = (months) => `${months / (thisMonth - firstMonth) * 100}%`;
 
-    document.querySelectorAll('.work-track').forEach((track) => {
-        const jobs = Array.from(track.querySelectorAll('.work-bar'), (bar) => {
+    document.querySelectorAll('.work-lane').forEach((lane) => {
+        let total = 0;
+        lane.querySelectorAll('.work-bar').forEach((bar) => {
             const from = toMonths(bar.dataset.from);
-            const to = bar.dataset.to ? toMonths(bar.dataset.to) : thisMonth;
-            return { bar, from, length: to - from };
-        });
-        const total = jobs.reduce((sum, job) => sum + job.length, 0);
-
-        jobs.forEach(({ bar, from, length }) => {
+            const length = (bar.dataset.to ? toMonths(bar.dataset.to) : thisMonth) - from;
+            total += length;
             bar.style.left = percent(from - firstMonth);
             bar.style.width = percent(length);
-            bar.querySelector('.work-tip').textContent = jobs.length > 1
-                ? `${length} mos (${total} mos total)`
-                : `${total} mos total`;
         });
+        lane.querySelector('.work-total').textContent = `${total} months`;
     });
 
-    const sinceFirst = thisMonth - firstMonth;
-    document.querySelectorAll('[data-work-total]').forEach((tip) => {
-        tip.textContent = `${Math.floor(sinceFirst / 12)} yrs ${sinceFirst % 12} mos since then`;
-    });
+    // one line for each january
+    const years = [];
+    for (let year = Math.ceil(firstMonth / 12); year * 12 <= thisMonth; year += 1) {
+        const mark = document.createElement('span');
+        mark.style.left = percent(year * 12 - firstMonth);
+        mark.textContent = year;
+        years.push(mark);
+    }
+    document.getElementById('work-years').replaceChildren(...years);
 }
 
 function whenIdle(callback) {
@@ -2194,9 +2195,6 @@ whenIdle(async () => {
             // a link straight to the gallery was scrolled to before it had any height
             initialSection.scrollIntoView({ behavior: 'instant', block: 'start' });
         }
-        if (media.hero) {
-            showHeroImage(media.hero);
-        }
     } catch (err) {
         console.warn('could not load the photo list:', err);
     }
@@ -2204,12 +2202,9 @@ whenIdle(async () => {
 
 setCurrentSection(initialSection ? initialSection.id : 'about');
 if (initialSection && initialSection.id !== 'about') {
-    // set before the first paint so the nav background doesn't fade in on arrival
     topNav.classList.add('is-scrolled');
     initialSection.scrollIntoView({ behavior: 'instant', block: 'start' });
-    initialSection.classList.add('is-visible');
 }
 watchCurrentSection();
 enableScrollGlide();
-pauseHoverWhileScrolling();
 initTitleGate();
