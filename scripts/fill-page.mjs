@@ -1,4 +1,4 @@
-// write the history and the photos at the top into public/index.html, from the files in data/ and media.json.
+// write the history, the title screen's lines, and the photos and featured links at the top into public/index.html, from the files in data/ and media.json.
 // run "npm run fill" after changing one of them
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -20,6 +20,9 @@ const readJson = async (file) => JSON.parse(await readFile(path.join(root, file)
 const escapeHtml = (text) => text
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll('\u00a0', '&nbsp;');
 
+// a link to a project's entry, like #calendar-organizer
+const entryId = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
 function monthName(date) {
     return new Date(date.length === 7 ? `${date}-01` : date).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
@@ -31,8 +34,8 @@ function renderLinks(links) {
 }
 
 // an entry that folds. what it is goes next to the title, main and side are lists of html paragraphs
-function renderFold(title, kind, main, side, isOpen) {
-    return `<details class="entry"${isOpen ? ' open' : ''}><summary><h4>${escapeHtml(title)}</h4><span>${escapeHtml(kind)}</span></summary><div class="entry-body"><div>${main.join('')}</div><div>${side.join('')}</div></div></details>`;
+function renderFold(title, kind, main, side, isOpen, id = '') {
+    return `<details class="entry"${id && ` id="${id}"`}${isOpen ? ' open' : ''}><summary><h4>${escapeHtml(title)}</h4><span>${escapeHtml(kind)}</span></summary><div class="entry-body"><div>${main.join('')}</div><div>${side.join('')}</div></div></details>`;
 }
 
 function projectEvent(project, index) {
@@ -43,7 +46,7 @@ function projectEvent(project, index) {
         when: monthName(project.date),
         dot: isFeatured ? 'is-project is-featured' : 'is-project',
         data: `data-kind="project${isFeatured ? ' featured' : ''}" data-tags="${project.tags.join(' ')}"`,
-        html: renderFold(project.title, tags, [`<p>${escapeHtml(project.text)}</p>`], [`<p class="entry-links">${renderLinks(project.links)}</p>`], isFeatured)
+        html: renderFold(project.title, tags, [`<p>${escapeHtml(project.text)}</p>`], [`<p class="entry-links">${renderLinks(project.links)}</p>`], isFeatured, isFeatured ? entryId(project.title) : '')
     };
 }
 
@@ -165,11 +168,56 @@ function renderPhotos(media) {
     }).join('\n');
 }
 
+// links from the top of the page to the projects i want people to see first
+async function renderFeatured() {
+    const projects = await readJson('data/projects.json');
+    return projects.slice(0, featuredCount)
+        .map((project) => `                    <li><a href="#${entryId(project.title)}">${escapeHtml(project.title)}</a></li>`)
+        .join('\n');
+}
+
+// the title screen has my jobs on one line too, but sideways: from the first start to the latest start or end
+async function renderGateLines() {
+    const jobs = await readJson('data/jobs.json');
+    const toMonths = (text) => Number(text.slice(0, 4)) * 12 + Number(text.slice(5));
+    const starts = jobs.flatMap((job) => job.spans.map(([from]) => from));
+    const ends = jobs.flatMap((job) => job.spans.map(([, to]) => to)).filter(Boolean);
+    const months = [...starts, ...ends].map(toMonths);
+    const first = Math.min(...months);
+    const step = 1220 / (Math.max(...months) - first);
+    // leave a gap when one job ends in the month another starts
+    const toX = (month, others, gap) => Math.round(150 + (toMonths(month) - first) * step + (others.includes(month) ? gap : 0));
+
+    const trunk = 112;
+    const bend = 20;
+    const dots = [];
+    const curves = jobs.map((job) => {
+        const top = trunk - 12 - job.lane * 28;
+        const path = job.spans.map(([from, to]) => {
+            const start = toX(from, ends, 13);
+            dots.push([start, job.id]);
+            const rise = `M${start} ${trunk}V${top + bend}q0-${bend} ${bend}-${bend}`;
+            if (!to) {
+                return `${rise}H1440`;
+            }
+            const end = toX(to, starts, -13);
+            dots.push([end, job.id]);
+            return `${rise}H${end - bend}q${bend} 0 ${bend} ${bend}V${trunk}`;
+        });
+        return `<path class="is-${job.id}" d="${path.join('')}"></path>`;
+    });
+    return [
+        `<path d="M0 ${trunk}H1440"></path>`,
+        ...curves,
+        ...dots.sort((a, b) => a[0] - b[0]).map(([x, id]) => `<circle class="is-${id}" cx="${x}" cy="${trunk}" r="10"></circle>`)
+    ].map((line) => `                ${line}`).join('\n');
+}
+
 // the page with everything between the markers swapped for a fresh copy
 export async function fillPage() {
     const page = (await readFile(pageFile, 'utf8')).replaceAll('\r\n', '\n');
     const media = await readJson('public/media.json');
-    const blocks = { history: await renderHistory(media), photos: renderPhotos(media) };
+    const blocks = { history: await renderHistory(media), photos: renderPhotos(media), featured: await renderFeatured(), lines: await renderGateLines() };
 
     let filled = page;
     for (const [name, html] of Object.entries(blocks)) {
@@ -179,7 +227,8 @@ export async function fillPage() {
         if (start < 0 || end < start) {
             throw new Error(`could not find the two "${name}" comments in public/index.html`);
         }
-        filled = `${filled.slice(0, start + first.length)}\n${html}\n            ${filled.slice(end)}`;
+        const indent = filled.slice(filled.lastIndexOf('\n', start) + 1, start);
+        filled = `${filled.slice(0, start + first.length)}\n${html}\n${indent}${filled.slice(end)}`;
     }
     return { page, filled };
 }
