@@ -844,21 +844,6 @@ function enableScrollGlide() {
     new ResizeObserver(measurePage).observe(document.body);
 }
 
-// hold the hover effects while the page moves, otherwise every card that passes the mouse lifts and drops
-function pauseHoverWhileScrolling() {
-    let timer = 0;
-    window.addEventListener('scroll', () => {
-        if (!timer) {
-            document.documentElement.classList.add('is-scrolling');
-        }
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-            timer = 0;
-            document.documentElement.classList.remove('is-scrolling');
-        }, 120);
-    }, { passive: true });
-}
-
 // opening the site once with ?motion=full keeps the full cut in this browser, ?motion=auto undoes it
 function wantsFullMotion() {
     const choice = new URLSearchParams(window.location.search).get('motion');
@@ -1613,9 +1598,6 @@ window.addEventListener('popstate', (event) => {
             return;
         }
 
-        if (link.getAttribute('data-nav') === 'home') {
-            minimizeProjectsIfUnfiltered();
-        }
         if (isContactOpen) {
             goHome(targetSection);
             return;
@@ -1627,29 +1609,11 @@ window.addEventListener('popstate', (event) => {
     });
 });
 
-// fade sections in as they enter the screen
-const revealObserver = new IntersectionObserver(
-    (entries, observer) => {
-        entries.forEach((entry) => {
-            // the first call reports every section, so one already peeking in shows right away
-            if (entry.boundingClientRect.top < window.innerHeight && entry.boundingClientRect.bottom > 0) {
-                entry.target.classList.add('is-visible');
-                observer.unobserve(entry.target);
-            }
-        });
-    },
-    {
-        // use a screen offset instead of a ratio so a very tall section on a phone still fades in
-        rootMargin: '0px 0px -12% 0px'
-    }
-);
-revealItems.forEach((item) => revealObserver.observe(item));
-
 // start on whatever section the url hash points to
 let initialSectionId = window.location.hash.slice(1);
-if (initialSectionId === 'photos') {
-    // old links from before the photos section became the gallery
-    initialSectionId = 'gallery';
+if (['projects', 'awards', 'experience'].includes(initialSectionId)) {
+    // old links from when these were separate sections
+    initialSectionId = 'history';
 }
 const initialSection = sections.find((section) => section.id === initialSectionId);
 
@@ -1974,21 +1938,12 @@ function whenIdle(callback) {
 }
 
 whenIdle(async () => {
-    updateWorkTimeline();
     loadContactPage().catch((err) => {
         console.warn('could not get the contact page ready:', err);
     });
     try {
         const media = await requestMedia();
         renderGallery(media);
-        syncJobPhotoButtons(media.jobs);
-        if (initialSection && initialSection.id === 'gallery' && currentSectionId === 'gallery' && !isContactOpen) {
-            // a link straight to the gallery was scrolled to before it had any height
-            initialSection.scrollIntoView({ behavior: 'instant', block: 'start' });
-        }
-        if (media.hero) {
-            showHeroImage(media.hero);
-        }
     } catch (err) {
         console.warn('could not load the photo list:', err);
     }
@@ -1996,12 +1951,10 @@ whenIdle(async () => {
 
 setCurrentSection(initialSection ? initialSection.id : 'about');
 if (initialSection && initialSection.id !== 'about') {
-    // set before the first paint so the nav background doesn't fade in on arrival
     topNav.classList.add('is-scrolled');
     initialSection.scrollIntoView({ behavior: 'instant', block: 'start' });
-    initialSection.classList.add('is-visible');
 }
+showJobMonths();
 watchCurrentSection();
 enableScrollGlide();
-pauseHoverWhileScrolling();
 initTitleGate();
