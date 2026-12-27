@@ -1958,7 +1958,7 @@ async function applySlideContent(index) {
     } catch (_err) {
         if (ticket === slideTicket) {
             vscoImg.hidden = true;
-            vscoEmpty.textContent = 'photo unavailable';
+            vscoEmpty.textContent = 'This photo did not load';
             vscoEmpty.hidden = false;
         }
     }
@@ -2038,7 +2038,7 @@ async function openJobSlideshow(jobKey, jobLabel) {
 
     const slides = (media && media.jobs[jobKey]) || [];
     if (slides.length === 0) {
-        vscoEmpty.textContent = 'no photos';
+        vscoEmpty.textContent = 'No photos yet';
         vscoEmpty.hidden = false;
         return;
     }
@@ -2133,7 +2133,7 @@ window.addEventListener('keydown', (event) => {
     }
 });
 
-// stretch the work timeline to this month, a bar without data-to is a job i still have
+// stretch the work chart to this month, a bar without data-to is a job i still have
 function updateWorkTimeline() {
     const toMonths = (text) => {
         const [year, month] = text.split('-').map(Number);
