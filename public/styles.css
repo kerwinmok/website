@@ -1812,7 +1812,7 @@ html:has(> .contact-page) {
     /* just the colour, the name is right next to it */
     .page-tab {
         width: 20px;
-        height: 72px;
+        height: 56px;
         font-size: 0;
     }
 
@@ -1825,18 +1825,13 @@ html:has(> .contact-page) {
     }
 
     .project-search-wrap {
-        flex: 1 1 100%;
+        flex: 1 1 200px;
     }
 
     #project-search {
         width: 100%;
         /* anything smaller makes an iphone zoom in */
         font-size: 16px;
-    }
-
-    .project-filter-menu {
-        right: auto;
-        left: 0;
     }
 
     .parts,
