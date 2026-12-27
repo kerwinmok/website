@@ -1211,7 +1211,21 @@ html.skip-gate .title-gate {
 .jobs {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 36px;
+    gap: 0 36px;
+}
+
+/* the title, place, text, dates, address, and photos line up across the jobs */
+.jobs li {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 6;
+    align-content: start;
+    justify-items: start;
+}
+
+.jobs h3 {
+    font-size: 21px;
+    letter-spacing: -0.01em;
 }
 
 .job-photos-btn {
@@ -1727,6 +1741,11 @@ html:has(> .contact-page) {
 
     .jobs {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-bottom: -36px;
+    }
+
+    .jobs li {
+        padding-bottom: 36px;
     }
 
     .projects-controls {
