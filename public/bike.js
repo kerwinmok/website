@@ -434,5 +434,7 @@ async function initBike() {
 whenIdle(() => {
     initBike().catch((err) => {
         console.warn('could not draw the motorcycle:', err);
+        // the spec tables can still be read without it
+        document.querySelector('.specs').classList.add('is-open');
     });
 });
