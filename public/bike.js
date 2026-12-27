@@ -1,5 +1,5 @@
-// the motorcycle in the about section. it loads after the page and only runs while it is on screen
-const bikeText = { together: 'take it apart', apart: 'put it back' };
+// the motorcycle. it loads after the page and only runs while it is on screen
+const bikeText = { together: 'Take it apart', apart: 'Put it back' };
 
 async function loadDrawing(path) {
     // open-static.ps1 puts the drawing in the page, since a page opened straight from disk can't fetch
@@ -16,15 +16,13 @@ async function loadDrawing(path) {
 }
 
 async function initBike() {
-    const hero = document.getElementById('about');
     const bike = document.getElementById('bike');
+    const section = bike.closest('.section');
     const stage = document.getElementById('bike-stage');
     const body = document.getElementById('bike-body');
     const toggle = document.getElementById('bike-toggle');
-    const details = document.getElementById('bike-details');
-    const labelBox = document.getElementById('bike-labels');
-    const specs = document.getElementById('bike-specs');
-    const labels = Array.from(labelBox.children);
+    // the numbers on the drawing and the headings of the spec tables both pick a part
+    const buttons = Array.from(section.querySelectorAll('button[data-spec]'));
 
     const drawing = await loadDrawing('assets/bike.svg');
     const page = drawing.getAttribute('viewBox').split(' ').map(Number);
@@ -34,14 +32,15 @@ async function initBike() {
     const lamp = addLamp(parts.get('nose'));
 
     let isApart = false;
+    let picked = '';
     let isOnScreen = false;
+    let lastScrollTime = 0;
     let isDrawn = false;
     let inking = [];
 
     // every part gets a box of its own, so moving one never redraws the others
     function addPart(group) {
-        const isGuides = group.id === 'guides';
-        const box = isGuides ? page : group.dataset.box.split(' ').map(Number);
+        const box = group.dataset.box.split(' ').map(Number);
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('viewBox', box.join(' '));
         svg.setAttribute('aria-hidden', 'true');
@@ -49,12 +48,6 @@ async function initBike() {
 
         const part = document.createElement('div');
         part.append(svg);
-        if (isGuides) {
-            part.className = 'bike-guides';
-            body.append(part);
-            return;
-        }
-
         part.className = 'bike-part';
         part.dataset.part = group.id;
         if (group.dataset.spec) {
@@ -159,96 +152,17 @@ async function initBike() {
         }
     }
 
-    // ---- finding room for it
-    const words = hero.querySelector('.hero-copy');
-    let isHeld = false;
-    let placedFor = '';
-
-    // only the window and the words matter, not the specs sliding open
-    function getRoom() {
-        return [window.innerWidth, hero.clientWidth, window.innerHeight, words.offsetWidth, words.offsetHeight].join();
-    }
-
-    function resetPlace() {
-        bike.classList.remove('is-placed');
-        bike.style.width = '';
-        bike.style.top = '';
-        bike.style.marginTop = '';
-    }
-
-    function place() {
-        hero.classList.remove('is-stacked');
-        if (getComputedStyle(bike).position === 'absolute') {
-            isHeld = false;
-            resetPlace();
-            if (fitBesideText()) {
-                return;
-            }
-            hero.classList.add('is-stacked');
-        }
-        if (isHeld && details.offsetHeight > 0) {
-            return;
-        }
-        // above the text. hold it where it is, or it would move when the specs open below it
-        resetPlace();
-        bike.style.marginTop = `${bike.offsetTop - parseFloat(getComputedStyle(hero).paddingTop)}px`;
-        bike.classList.add('is-placed');
-        isHeld = true;
-    }
-
-    // shrink the bike until it and the specs fit around the words, or give up when it gets too small
-    function fitBesideText() {
-        const heroBox = hero.getBoundingClientRect();
-        const range = document.createRange();
-        const lines = Array.from(words.children).flatMap((element) => {
-            range.selectNodeContents(element);
-            return Array.from(range.getClientRects());
-        });
-        const isFree = (left, top, right, bottom) => lines.every((line) => (
-            line.right - heroBox.left + 12 < left || line.left - heroBox.left > right
-            || line.bottom - heroBox.top < top || line.top - heroBox.top > bottom
-        ));
-        const right = bike.offsetLeft + bike.offsetWidth;
-        const middle = bike.offsetTop + bike.offsetHeight / 2;
-        const highest = document.querySelector('.top-nav').offsetHeight + 24;
-
-        for (let width = bike.offsetWidth; width >= 400; width -= 16) {
-            bike.style.width = `${width}px`;
-            const height = bike.offsetHeight;
-            const stageHeight = stage.offsetHeight;
-            const card = specs.offsetHeight + (getComputedStyle(labelBox).position === 'absolute' ? 0 : labelBox.offsetHeight);
-            const top = Math.min(middle - height / 2, hero.clientHeight - 12 - height - card);
-            const center = right - width / 2;
-            if (
-                top >= highest
-                && isFree(right - width, top, right, top + stageHeight)
-                && isFree(center - 140, top + stageHeight, center + 140, top + height)
-                && isFree(right - specs.offsetWidth, top + height, right, top + height + card)
-            ) {
-                bike.style.top = `${top}px`;
-                bike.classList.add('is-placed');
-                return true;
-            }
-        }
-        return false;
-    }
-
     function measure() {
-        // everything is 0 wide while contact is open, so keep the last fit
-        if (hero.clientWidth === 0) {
+        // everything is 0 wide while contact is open, so keep the last sizes
+        if (bike.offsetWidth === 0) {
             return;
         }
-        if (placedFor !== getRoom()) {
-            place();
-            placedFor = getRoom();
-        }
-        const left = bike.offsetLeft + stage.offsetLeft;
-        rideEnd = bike.offsetTop + stage.offsetTop + stage.offsetHeight;
-        rideWidth = hero.clientWidth - left + 8;
+        const spot = bike.getBoundingClientRect();
+        rideStart = spot.top + window.scrollY - topNav.offsetHeight;
+        rideLength = stage.offsetHeight;
+        rideWidth = document.documentElement.clientWidth - spot.left + 8;
         wheelRadius = stage.offsetWidth * 0.145 || 1;
-        areLabelsOnBike = getComputedStyle(labelBox).position === 'absolute';
         moveBike();
-        roll();
     }
 
     // ---- taking it apart
@@ -256,15 +170,17 @@ async function initBike() {
         if (isApart === next) {
             return;
         }
-        isApart = next;
+        changeHold(() => {
+            isApart = next;
+        });
         toggle.textContent = next ? bikeText.apart : bikeText.together;
         bike.classList.toggle('is-still', isInstant);
         bike.classList.toggle('is-apart', next);
         if (next) {
             hurryInk();
-            if (window.scrollY > 0) {
-                // bring all the parts and labels back into view
-                scrollToSectionElement(hero);
+            if (stage.getBoundingClientRect().top < topNav.getBoundingClientRect().bottom) {
+                // bring all the parts back into view
+                scrollToSectionElement(section);
             }
         } else {
             pick('');
@@ -288,11 +204,20 @@ async function initBike() {
 
     // ---- the specs of one part, while the rest of the bike fades back
     function pick(name) {
+        changeHold(() => {
+            picked = name;
+        });
         bike.classList.toggle('has-pick', name !== '');
-        bike.querySelectorAll('[data-spec]').forEach((element) => {
+        section.querySelectorAll('[data-spec]').forEach((element) => {
             element.classList.toggle('is-picked', element.dataset.spec === name);
         });
-        labels.forEach((label) => label.setAttribute('aria-expanded', String(label.dataset.spec === name)));
+        buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.spec === name)));
+
+        // the table can be further down than the screen shows
+        const table = section.querySelector('.spec.is-picked');
+        if (table && table.getBoundingClientRect().bottom > window.innerHeight) {
+            table.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
     }
 
     // some parts hold more than one thing, like the brake disc in a wheel
@@ -302,7 +227,10 @@ async function initBike() {
     }
 
     toggle.addEventListener('click', () => setApart(!isApart));
-    labels.forEach((label) => label.addEventListener('click', () => pick(label.dataset.spec)));
+    buttons.forEach((button) => button.addEventListener('click', () => {
+        hurryInk();
+        pick(button.dataset.spec === picked ? '' : button.dataset.spec);
+    }));
 
     // ---- press and hold to rev
     let holdTimer = 0;
