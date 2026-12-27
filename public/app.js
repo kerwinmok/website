@@ -2,7 +2,6 @@
 const topNav = document.querySelector('.top-nav');
 const sections = Array.from(document.querySelectorAll('.section'));
 const navLinks = Array.from(document.querySelectorAll('.top-nav a'));
-const revealItems = Array.from(document.querySelectorAll('.reveal'));
 const photoAlbum = document.getElementById('photo-album');
 const photoLightbox = document.getElementById('photo-lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
@@ -84,13 +83,13 @@ const galleryCategoryOrder = ['photos', 'gaming', 'video', 'motorcycle'];
 let currentSectionId = '';
 let hashTimer = 0;
 
-// highlight whichever top-right nav tab matches the current section
+// highlight the menu link of the current section
 function setCurrentSection(sectionId) {
     if (sectionId === currentSectionId) {
         return false;
     }
     currentSectionId = sectionId;
-    markCurrentTab(sectionId === 'about' ? 'about' : 'home');
+    markCurrentTab(sectionId);
     return true;
 }
 

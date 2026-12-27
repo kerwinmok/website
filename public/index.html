@@ -4,9 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kerwin Mok | Resume</title>
-    <meta name="theme-color" content="#f5f5ef" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="robots" content="noimageindex" />
     <meta name="description" content="Kerwin Mok is a third-year Computer Science student at SFU. See projects in Java, Rust, Go and web, plus work experience, awards and photos." />
+    <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
     <link rel="canonical" href="https://kerwin.dev/" />
     <!-- how links to this page look in chats and on social sites -->
     <meta property="og:type" content="website" />
@@ -17,13 +18,12 @@
     <meta property="og:image" content="https://kerwin.dev/assets/link-preview.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="kerwin mok, computer science student at sfu" />
+    <meta property="og:image:alt" content="Kerwin Mok, computer science student at SFU" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Kerwin Mok | Resume" />
     <meta name="twitter:description" content="Kerwin Mok is a third-year Computer Science student at SFU. See projects in Java, Rust, Go and web, plus work experience, awards and photos." />
     <meta name="twitter:image" content="https://kerwin.dev/assets/link-preview.jpg" />
-    <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin />
     <script>
         (function () {
             var root = document.documentElement;
@@ -34,11 +34,9 @@
             var fromContact = from && from.origin === location.origin && /\/contact(\.html)?$/.test(from.pathname);
             var nav = performance.getEntriesByType('navigation')[0];
 
-            if (!fromContact || (nav && nav.type === 'reload')) {
-                root.classList.add('is-entering');
-                return;
+            if (fromContact && !(nav && nav.type === 'reload')) {
+                root.classList.add('skip-gate');
             }
-            root.classList.add('skip-gate');
         })();
     </script>
     <link rel="stylesheet" href="styles.css" />
@@ -49,21 +47,25 @@
 <body>
     <div class="title-gate" id="title-gate" role="dialog" aria-modal="true" aria-label="Enter Kerwin Mok portfolio">
         <div class="gate-center">
-            <p class="gate-wordmark">kerwin mok</p>
+            <p class="gate-wordmark">Kerwin Mok</p>
             <p class="gate-prompt">
-                <span class="gate-prompt-desktop">press any key</span>
-                <span class="gate-prompt-touch">tap to enter</span>
+                <span class="gate-prompt-desktop">Press any key</span>
+                <span class="gate-prompt-touch">Tap to enter</span>
             </p>
         </div>
-        <span class="gate-foot">&copy; 2026 kerwin mok</span>
     </div>
     <span class="page-top" id="page-top" aria-hidden="true"></span>
 
-    <nav class="top-nav" aria-label="Primary navigation">
-        <a href="#about" data-nav="about">about me</a>
-        <a href="#projects" data-nav="home">home</a>
-        <a href="contact.html" data-nav="contact">contact</a>
-    </nav>
+    <header class="top-nav">
+        <a class="nav-name" href="#about">Kerwin Mok</a>
+        <nav aria-label="Primary navigation">
+            <a class="tab-projects" href="#projects" data-nav="projects">Projects</a>
+            <a class="tab-awards" href="#awards" data-nav="awards">Awards</a>
+            <a class="tab-experience" href="#experience" data-nav="experience">Experience</a>
+            <a class="tab-gallery" href="#gallery" data-nav="gallery">Gallery</a>
+            <a class="tab-contact" href="contact.html" data-nav="contact">Contact</a>
+        </nav>
+    </header>
 
     <main>
         <section id="about" class="section about-hero">

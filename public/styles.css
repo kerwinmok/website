@@ -129,3 +129,90 @@ td {
 [hidden] {
     display: none !important;
 }
+
+/* each section has a colour, used by its link at the top and its tab at the edge */
+.tab-projects {
+    --tab: var(--blue);
+    --on-tab: #fff;
+}
+
+.tab-awards {
+    --tab: var(--yellow);
+    --on-tab: var(--ink);
+}
+
+.tab-experience {
+    --tab: var(--green);
+    --on-tab: #fff;
+}
+
+.tab-gallery {
+    --tab: var(--ink);
+    --on-tab: #fff;
+}
+
+.tab-contact {
+    --tab: var(--red);
+    --on-tab: #fff;
+}
+
+.top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--nav-height);
+    padding-inline: var(--page-left) var(--page-right);
+    background: var(--bg);
+}
+
+.nav-name {
+    font-size: 22px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.top-nav nav {
+    display: flex;
+    gap: 6px;
+}
+
+/* the colour rises from the line at the bottom to fill the tab of the section on screen */
+.top-nav nav a {
+    padding: 8px 10px 12px;
+    background: linear-gradient(var(--tab), var(--tab)) 0 100% / 100% 5px no-repeat;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-size 160ms ease-out;
+}
+
+.top-nav nav a:hover {
+    background-size: 100% 9px;
+}
+
+.top-nav nav a.is-current {
+    background-size: 100% 100%;
+    color: var(--on-tab);
+}
+
+/* invisible markers, app.js watches them to know where the page is */
+.page-top {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 12px;
+    pointer-events: none;
+}
+
+.page-end {
+    display: block;
+    height: 2px;
+    margin-top: -2px;
+    pointer-events: none;
+}
+
+.section {
+    scroll-margin-top: var(--nav-height);
+}
