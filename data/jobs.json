@@ -1,0 +1,49 @@
+[
+    {
+        "id": "bmw",
+        "lane": 3,
+        "place": "The BMW Store",
+        "role": "Service Coordinator",
+        "address": "1740 West 5th Ave, Vancouver, BC V6J 1P2",
+        "text": "Handled high-volume calls, scheduled service appointments around advisor availability and shop capacity, and kept advisors, technicians, and departments in sync.",
+        "spans": [
+            ["2026-08", null]
+        ]
+    },
+    {
+        "id": "staples",
+        "lane": 1,
+        "place": "Staples Canada",
+        "role": "Copy Centre Representative",
+        "address": "1055 West Georgia St, Vancouver, BC V6E 3P3",
+        "text": "Coordinated with five shipping couriers on delivery and pricing, produced custom print materials, processed passport and ID photos to international sizing standards, and balanced print production and troubleshooting.",
+        "spans": [
+            ["2023-02", "2024-08"],
+            ["2025-08", null]
+        ]
+    },
+    {
+        "id": "supervalu",
+        "lane": 1,
+        "place": "SuperValu (Freshmart)",
+        "role": "Deli & Food Prep Associate",
+        "address": "1645 E 1st Ave, Vancouver, BC V5N 1A8",
+        "text": "Prepared deli meats, cheeses, and 20+ sandwich varieties for customer orders and bulk shelf production while maintaining speed and product consistency.",
+        "spans": [
+            ["2022-08", "2023-02"]
+        ]
+    },
+    {
+        "id": "aw",
+        "lane": 2,
+        "place": "A&W Canada",
+        "role": "Crew Member",
+        "address": "2033 E Hastings St, Vancouver, BC V5L 1T9",
+        "text": "Worked efficiently under pressure while maintaining a 1:36 average order wait time and consistent cleanliness and task priority.",
+        "spans": [
+            ["2021-08", "2022-04"],
+            ["2025-05", "2025-08"],
+            ["2026-05", "2026-09"]
+        ]
+    }
+]

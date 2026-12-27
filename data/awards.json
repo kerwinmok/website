@@ -1,0 +1,27 @@
+[
+    {
+        "date": "2026-11-16",
+        "when": "Nov 2026",
+        "title": "Surge sponsor track subcategory winner",
+        "name": "FridgeMates",
+        "event": "Fall Hacks 2026, hosted by Major League Hacking",
+        "text": "Won the Surge sponsor track for FridgeMates, a food tracking app that turns groceries into characters to cut down on everyday food waste. Handled app logic and the pitch.",
+        "links": [
+            ["Devpost", "https://devpost.com/software/fridgemates"],
+            ["MLH submission", "https://www.mlh.com/events/fall-hacks-2026/submissions/01a1b8c0-6c68-f9af-ce15-bd29f6a6a409"],
+            ["View repository", "https://github.com/Rainier-Ordinario/FridgeMates"]
+        ]
+    },
+    {
+        "date": "2021-06-01",
+        "when": "2021",
+        "title": "1st place junior music video",
+        "name": "Thinking Bout the Past",
+        "event": "British Columbia Student Film Festival, Templeton Secondary School",
+        "text": "Won 1st place in the Junior Music Video category for Thinking Bout the Past with Cian Miller at the 2021 BC Student Film Festival.",
+        "links": [
+            ["2021 BC Student Film Festival", "https://youtu.be/mhDOJAt2Kyg?si=mzHODdBK1-E6U1BX&t=522"],
+            ["BCSFF website", "https://www.bcsff.com/"]
+        ]
+    }
+]
