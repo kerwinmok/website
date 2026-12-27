@@ -968,3 +968,94 @@ html.skip-gate .title-gate {
     background: var(--bg);
     pointer-events: none;
 }
+
+/* the motorcycle, with a column of specs for each part under it */
+.motorcycle {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+    gap: 52px 40px;
+    margin-top: 96px;
+    padding-block: 32px 72px;
+}
+
+.bike-intro {
+    position: relative;
+}
+
+.bike-toggle,
+.more-btn {
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 2px solid var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.bike-toggle {
+    margin-top: 24px;
+}
+
+/* nothing to take apart if the drawing doesn't load */
+.motorcycle:not(:has(.bike.is-ready)) .bike-toggle {
+    visibility: hidden;
+}
+
+.bike-dusk {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(16, 20, 28, 0), rgba(16, 20, 28, 0.17) 18% 60%, rgba(16, 20, 28, 0));
+}
+
+.specs {
+    position: relative;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 32px 28px;
+}
+
+.spec {
+    scroll-margin-bottom: 24px;
+}
+
+.spec h3 {
+    font-size: 20px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.spec button {
+    width: 100%;
+    padding-block: 8px;
+    border-top: 5px solid var(--ink);
+    font-weight: 700;
+    text-align: left;
+}
+
+.spec button:hover,
+.spec button.is-hot {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+}
+
+.spec.is-picked button {
+    border-color: var(--red);
+}
+
+.spec dl {
+    display: grid;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.spec dt {
+    color: var(--soft);
+    font-size: 15px;
+    line-height: 1.35;
+}
+
+.spec dd {
+    font-weight: 500;
+    line-height: 1.35;
+}
