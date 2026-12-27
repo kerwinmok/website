@@ -68,14 +68,10 @@
     </header>
 
     <main>
-        <section id="about" class="section about-hero">
+        <section id="about" class="section about">
             <div class="hero-copy">
-                <p class="kicker">about me</p>
                 <h1>3rd year SFU Computer Science Student.</h1>
-                <p>
-                    I am Kerwin. I enjoy creating software.
-                    Outside of coding I like photography and riding my motorcycle.
-                </p>
+                <p>I am Kerwin. I enjoy creating software. Outside of coding I like photography and riding my motorcycle.</p>
             </div>
 
             <!-- the drawing goes in here once assets/bike.svg loads -->
@@ -83,58 +79,76 @@
             <div class="bike" id="bike">
                 <div class="bike-stage" id="bike-stage">
                     <div class="bike-body" id="bike-body"></div>
+                    <div class="bike-labels">
+                        <svg viewBox="0 0 3620 2020" aria-hidden="true">
+                            <g class="is-together-line"><path d="M1990 1340L2130 1920M2930 1130L3360 820M3240 1530L3530 1930M230 1790L70 1930M1450 1670L1340 1930M2090 400L2220 100"></path><circle cx="1990" cy="1340" r="13"></circle><circle cx="2930" cy="1130" r="13"></circle><circle cx="3240" cy="1530" r="13"></circle><circle cx="230" cy="1790" r="13"></circle><circle cx="1450" cy="1670" r="13"></circle><circle cx="2090" cy="400" r="13"></circle></g>
+                            <g class="is-apart-line"><path d="M1930 1700L2320 1930M2990 1200L3400 900M3260 1560L3540 1940M220 1790L70 1930M1160 1850L840 1930M1920 310L2320 140"></path><circle cx="1930" cy="1700" r="13"></circle><circle cx="2990" cy="1200" r="13"></circle><circle cx="3260" cy="1560" r="13"></circle><circle cx="220" cy="1790" r="13"></circle><circle cx="1160" cy="1850" r="13"></circle><circle cx="1920" cy="310" r="13"></circle></g>
+                        </svg>
+                        <button type="button" class="ball" data-spec="engine" aria-pressed="false" aria-label="1, engine" style="--left: 58.84%; --top: 95.05%; --dx: 5.25cqw; --dy: 0.28cqw">1</button>
+                        <button type="button" class="ball" data-spec="suspension" aria-pressed="false" aria-label="2, suspension" style="--left: 92.82%; --top: 40.59%; --dx: 1.1cqw; --dy: 2.21cqw">2</button>
+                        <button type="button" class="ball" data-spec="brakes" aria-pressed="false" aria-label="3, brakes" style="--left: 97.51%; --top: 95.54%; --dx: 0.28cqw; --dy: 0.28cqw">3</button>
+                        <button type="button" class="ball" data-spec="tires" aria-pressed="false" aria-label="4, tires" style="--left: 1.93%; --top: 95.54%; --dx: 0cqw; --dy: 0cqw">4</button>
+                        <button type="button" class="ball" data-spec="exhaust" aria-pressed="false" aria-label="5, exhaust" style="--left: 37.02%; --top: 95.54%; --dx: -13.81cqw; --dy: 0cqw">5</button>
+                        <button type="button" class="ball" data-spec="tank" aria-pressed="false" aria-label="6, fuel tank" style="--left: 61.33%; --top: 4.95%; --dx: 2.76cqw; --dy: 1.1cqw">6</button>
+                    </div>
                 </div>
                 <p class="bike-caption">
-                    <span>triumph daytona 675r, 2016</span>
-                    <button type="button" id="bike-toggle">take it apart</button>
+                    <span>Triumph Daytona 675R, 2016</span>
+                    <button type="button" id="bike-toggle">Take it apart</button>
                 </p>
-                <div class="bike-details" id="bike-details">
-                    <div class="bike-details-inner">
-                        <div class="bike-labels" id="bike-labels">
-                            <button type="button" data-spec="engine" aria-expanded="false" aria-controls="spec-engine">engine</button>
-                            <button type="button" data-spec="suspension" aria-expanded="false" aria-controls="spec-suspension">suspension</button>
-                            <button type="button" data-spec="brakes" aria-expanded="false" aria-controls="spec-brakes">brakes</button>
-                            <button type="button" data-spec="tires" aria-expanded="false" aria-controls="spec-tires">tires</button>
-                            <button type="button" data-spec="exhaust" aria-expanded="false" aria-controls="spec-exhaust">exhaust</button>
-                            <button type="button" data-spec="tank" aria-expanded="false" aria-controls="spec-tank">fuel tank</button>
-                        </div>
-                        <div class="bike-specs" id="bike-specs">
-                            <p class="bike-hint">pick a part to see its specs</p>
-                            <dl id="spec-engine" data-spec="engine">
-                                <div><dt>layout</dt><dd>675cc inline triple, 12 valves</dd></div>
-                                <div><dt>power</dt><dd>126 hp at 12,500 rpm</dd></div>
-                                <div><dt>torque</dt><dd>74 Nm at 11,900 rpm</dd></div>
-                                <div><dt>redline</dt><dd>14,400 rpm</dd></div>
-                                <div><dt>bore and stroke</dt><dd>76.0 × 49.6 mm</dd></div>
-                                <div><dt>clutch</dt><dd>slip-assist, with quickshifter</dd></div>
-                            </dl>
-                            <dl id="spec-suspension" data-spec="suspension">
-                                <div><dt>front</dt><dd>Öhlins NIX30 43 mm upside-down fork</dd></div>
-                                <div><dt>front travel</dt><dd>120 mm</dd></div>
-                                <div><dt>rear</dt><dd>Öhlins TTX36 shock</dd></div>
-                                <div><dt>rear travel</dt><dd>133 mm</dd></div>
-                            </dl>
-                            <dl id="spec-brakes" data-spec="brakes">
-                                <div><dt>front discs</dt><dd>two, 310 mm</dd></div>
-                                <div><dt>front calipers</dt><dd>Brembo 4-piston radial monobloc</dd></div>
-                                <div><dt>rear</dt><dd>220 mm disc, Brembo single-piston caliper</dd></div>
-                                <div><dt>abs</dt><dd>can be switched off</dd></div>
-                            </dl>
-                            <dl id="spec-tires" data-spec="tires">
-                                <div><dt>type</dt><dd>Pirelli Diablo Supercorsa SP</dd></div>
-                                <div><dt>front</dt><dd>120/70 ZR17</dd></div>
-                                <div><dt>rear</dt><dd>180/55 ZR17</dd></div>
-                            </dl>
-                            <dl id="spec-exhaust" data-spec="exhaust">
-                                <div><dt>system</dt><dd>stainless steel 3-into-1</dd></div>
-                                <div><dt>silencer</dt><dd>under the engine, to keep the weight central</dd></div>
-                            </dl>
-                            <dl id="spec-tank" data-spec="tank">
-                                <div><dt>capacity</dt><dd>17.4 L (4.6 US gallons)</dd></div>
-                                <div><dt>material</dt><dd>steel</dd></div>
-                            </dl>
-                        </div>
-                    </div>
+            </div>
+
+            <div class="specs">
+                <div class="spec" data-spec="engine">
+                    <h2><button type="button" data-spec="engine" aria-pressed="false"><span class="ball">1</span>Engine</button></h2>
+                    <table>
+                        <tr><th scope="row">Layout</th><td>675cc inline triple, 12 valves</td></tr>
+                        <tr><th scope="row">Power</th><td>126 hp at 12,500 rpm</td></tr>
+                        <tr><th scope="row">Torque</th><td>74 Nm at 11,900 rpm</td></tr>
+                        <tr><th scope="row">Redline</th><td>14,400 rpm</td></tr>
+                        <tr><th scope="row">Bore and stroke</th><td>76.0 × 49.6 mm</td></tr>
+                        <tr><th scope="row">Clutch</th><td>Slip-assist, with quickshifter</td></tr>
+                    </table>
+                </div>
+                <div class="spec" data-spec="suspension">
+                    <h2><button type="button" data-spec="suspension" aria-pressed="false"><span class="ball">2</span>Suspension</button></h2>
+                    <table>
+                        <tr><th scope="row">Front</th><td>Öhlins NIX30 43 mm upside-down fork</td></tr>
+                        <tr><th scope="row">Front travel</th><td>120 mm</td></tr>
+                        <tr><th scope="row">Rear</th><td>Öhlins TTX36 shock</td></tr>
+                        <tr><th scope="row">Rear travel</th><td>133 mm</td></tr>
+                    </table>
+                </div>
+                <div class="spec" data-spec="brakes">
+                    <h2><button type="button" data-spec="brakes" aria-pressed="false"><span class="ball">3</span>Brakes</button></h2>
+                    <table>
+                        <tr><th scope="row">Front discs</th><td>Two, 310 mm</td></tr>
+                        <tr><th scope="row">Front calipers</th><td>Brembo 4-piston radial monobloc</td></tr>
+                        <tr><th scope="row">Rear</th><td>220 mm disc, Brembo single-piston caliper</td></tr>
+                        <tr><th scope="row">ABS</th><td>Can be switched off</td></tr>
+                    </table>
+                </div>
+                <div class="spec" data-spec="tires">
+                    <h2><button type="button" data-spec="tires" aria-pressed="false"><span class="ball">4</span>Tires</button></h2>
+                    <table>
+                        <tr><th scope="row">Type</th><td>Pirelli Diablo Supercorsa SP</td></tr>
+                        <tr><th scope="row">Front</th><td>120/70 ZR17</td></tr>
+                        <tr><th scope="row">Rear</th><td>180/55 ZR17</td></tr>
+                    </table>
+                </div>
+                <div class="spec" data-spec="exhaust">
+                    <h2><button type="button" data-spec="exhaust" aria-pressed="false"><span class="ball">5</span>Exhaust</button></h2>
+                    <table>
+                        <tr><th scope="row">System</th><td>Stainless steel 3-into-1</td></tr>
+                        <tr><th scope="row">Silencer</th><td>Under the engine, to keep the weight central</td></tr>
+                    </table>
+                </div>
+                <div class="spec" data-spec="tank">
+                    <h2><button type="button" data-spec="tank" aria-pressed="false"><span class="ball">6</span>Fuel tank</button></h2>
+                    <table>
+                        <tr><th scope="row">Capacity</th><td>17.4 L (4.6 US gallons)</td></tr>
+                        <tr><th scope="row">Material</th><td>Steel</td></tr>
+                    </table>
                 </div>
             </div>
         </section>
