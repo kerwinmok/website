@@ -1445,6 +1445,10 @@ function initTitleGate() {
     let isOpen = false;
     let fadeTimer = 0;
     let tookPress = false;
+    let nameRect = null;
+    let lastPressTime = 0;
+    // presses closer together than this are still one burst
+    const burstGap = 350;
 
     const ignoredKeys = new Set([
         'Shift',
@@ -1474,10 +1478,28 @@ function initTitleGate() {
         ['click', onGateClick]
     ];
 
+    // someone still clicking fast once the pieces are gone would open whatever is behind the name
+    function ignoreLeftoverClicks() {
+        function onClick(event) {
+            if (isInside(nameRect, event)) {
+                event.preventDefault();
+                event.stopPropagation();
+                clearTimeout(timer);
+                timer = setTimeout(stop, burstGap);
+            }
+        }
+        const stop = () => window.removeEventListener('click', onClick, true);
+        let timer = setTimeout(stop, burstGap);
+        window.addEventListener('click', onClick, true);
+    }
+
     function removeGate() {
         clearTimeout(fadeTimer);
         listeners.forEach(([type, listener]) => window.removeEventListener(type, listener, true));
         titleGate.remove();
+        if (cut && performance.now() - lastPressTime < burstGap) {
+            ignoreLeftoverClicks();
+        }
         // the motorcycle waits for this before it draws itself
         window.dispatchEvent(new Event('titlegone'));
     }
@@ -1530,11 +1552,14 @@ function initTitleGate() {
         }
     }
 
-    function isOnName(event) {
+    function isInside(rect, event) {
         const slack = 16;
-        const nameRect = titleGate.querySelector('.gate-wordmark').getBoundingClientRect();
-        return event.clientX >= nameRect.left - slack && event.clientX <= nameRect.right + slack
-            && event.clientY >= nameRect.top - slack && event.clientY <= nameRect.bottom + slack;
+        return event.clientX >= rect.left - slack && event.clientX <= rect.right + slack
+            && event.clientY >= rect.top - slack && event.clientY <= rect.bottom + slack;
+    }
+
+    function isOnName(event) {
+        return isInside(titleGate.querySelector('.gate-wordmark').getBoundingClientRect(), event);
     }
 
     // pressing the name slashes it, and every press after that slashes the pieces again
@@ -1549,12 +1574,14 @@ function initTitleGate() {
             }
             // cut without the flashes for anyone who asked for less motion
             const wantsLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            nameRect = titleGate.querySelector('.gate-wordmark').getBoundingClientRect();
             cut = playGateCut({ withFlashes: fullMotion || !wantsLessMotion, onOpen: openPage, onDone: removeGate });
         } else if (titleGate.classList.contains('is-open') && !isOnName(event) && event.target.closest('a, button, input')) {
             // the page is back underneath, so its links and buttons work, except behind the name
             return;
         }
         tookPress = true;
+        lastPressTime = performance.now();
         slashGate(event.clientX, event.clientY);
     }
 
