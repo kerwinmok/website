@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { transform } from 'esbuild';
+import { fillPage } from './fill-page.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = path.join(root, 'public');
@@ -17,24 +18,11 @@ const mediaBaseUrl = (process.env.MEDIA_BASE_URL || '').trim().replace(/\/*$/, '
 const readPublic = (file) => readFile(path.join(publicDir, file), 'utf8');
 const writeDist = (file, text) => writeFile(path.join(distDir, file), text);
 
-// the three cards written into index.html have to match the top of the project list
-async function checkFeaturedCards() {
-    const squash = (text) => text.replace(/<[^>]+>/g, ' ').replaceAll('&amp;', '&').replace(/\s+/g, ' ').trim();
-    const page = await readPublic('index.html');
-    const projects = JSON.parse(await readPublic('data/projects.json'));
-    const cards = page.match(/<article class="card">[\s\S]*?<\/article>/g) || [];
-
-    cards.forEach((card, index) => {
-        const project = projects[index];
-        const text = squash(card);
-        const isSame = text.includes(project.title) && text.includes(project.text)
-            && project.links.every(([, href]) => card.replaceAll('&amp;', '&').includes(`href="${href}"`));
-        if (!isSame) {
-            throw new Error(`card ${index + 1} in index.html doesn't match "${project.title}" in data/projects.json`);
-        }
-    });
-    if (!page.includes(`showing ${cards.length} of ${projects.length}`)) {
-        throw new Error(`index.html should say "showing ${cards.length} of ${projects.length}"`);
+// the history and the photos at the top are written into index.html, so make sure they aren't out of date
+async function checkPageIsFilled() {
+    const { page, filled } = await fillPage();
+    if (page !== filled) {
+        throw new Error('index.html is out of date, run "npm run fill" first');
     }
 }
 
@@ -49,7 +37,6 @@ function dropMissingMedia(media) {
         return found;
     };
     media.gallery = media.gallery.filter(exists);
-    media.hero = media.hero && exists(media.hero) ? media.hero : null;
     for (const [job, slides] of Object.entries(media.jobs)) {
         media.jobs[job] = slides.filter(exists);
     }
@@ -57,7 +44,7 @@ function dropMissingMedia(media) {
 
 async function buildMedia() {
     const media = JSON.parse(await readPublic('media.json'));
-    const photos = [media.hero, ...media.gallery, ...Object.values(media.jobs).flat()].filter((entry) => entry && !entry.video);
+    const photos = [...media.gallery, ...Object.values(media.jobs).flat()].filter((entry) => !entry.video);
     const unsized = photos.filter((photo) => !photo.widths);
     if (unsized.length > 0) {
         throw new Error(`run "npm run images" first, no sizes for ${unsized.map((photo) => photo.name).join(', ')}`);
@@ -101,7 +88,7 @@ async function checkNothingPrivate() {
     }
 }
 
-await checkFeaturedCards();
+await checkPageIsFilled();
 await rm(distDir, { recursive: true, force: true });
 await cp(publicDir, distDir, {
     recursive: true,
@@ -117,10 +104,14 @@ for (const page of pages) {
     for (const [file, url] of Object.entries(versioned)) {
         html = html.replaceAll(`"${file}"`, `"${url}"`);
     }
+    if (mediaBaseUrl && html.includes('assets/photos/')) {
+        html = html.replaceAll('assets/photos/', mediaBaseUrl);
+        // the photos at the top come from another site, so start connecting to it early
+        html = html.replace('    <link rel="preload"', `    <link rel="preconnect" href="${new URL(mediaBaseUrl).origin}" />\n    <link rel="preload"`);
+    }
     // indentation is the only thing worth stripping here
     await writeDist(page, html.replace(/^[ \t]+/gm, ''));
 }
-await writeDist('data/projects.json', JSON.stringify(JSON.parse(await readPublic('data/projects.json'))));
 await buildMedia();
 await checkNothingPrivate();
 
