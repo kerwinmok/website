@@ -2,7 +2,8 @@
 const topNav = document.querySelector('.top-nav');
 const sections = Array.from(document.querySelectorAll('.section'));
 const navLinks = Array.from(document.querySelectorAll('.top-nav a'));
-const revealItems = Array.from(document.querySelectorAll('.reveal'));
+const topPhotos = Array.from(document.querySelectorAll('.photo'));
+const gallerySection = document.getElementById('gallery');
 const photoAlbum = document.getElementById('photo-album');
 const photoLightbox = document.getElementById('photo-lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
@@ -19,9 +20,6 @@ const clipWatchLink = document.getElementById('clip-watch-link');
 const clipClose = document.getElementById('clip-close');
 const jobSlideshow = document.getElementById('job-slideshow-modal');
 const titleGate = document.getElementById('title-gate');
-const projectSection = document.getElementById('projects');
-const projectGrid = document.getElementById('project-grid');
-const projectMore = document.getElementById('project-more');
 
 // load one of my json files. a page opened straight from disk can't fetch, so open-static.ps1 puts the json in the page
 async function loadJson(path) {
@@ -84,13 +82,13 @@ const galleryCategoryOrder = ['photos', 'gaming', 'video', 'motorcycle'];
 let currentSectionId = '';
 let hashTimer = 0;
 
-// highlight whichever top-right nav tab matches the current section
+// highlight the menu link of the current section
 function setCurrentSection(sectionId) {
     if (sectionId === currentSectionId) {
         return false;
     }
     currentSectionId = sectionId;
-    markCurrentTab(sectionId === 'about' ? 'about' : 'home');
+    markCurrentTab(sectionId);
     return true;
 }
 

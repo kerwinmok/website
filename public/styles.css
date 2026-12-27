@@ -119,3 +119,92 @@ picture {
 [hidden] {
     display: none !important;
 }
+
+/* one colour for each job, the same in the legend and the graph */
+.is-bmw {
+    --color: var(--blue);
+}
+
+.is-staples {
+    --color: var(--red);
+}
+
+.is-aw {
+    --color: #ef7a00;
+}
+
+.is-supervalu {
+    --color: var(--green);
+}
+
+/* the menu lies on top of the photos until the page moves */
+.top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    gap: 34px;
+    height: var(--nav-height);
+    padding-inline: var(--side);
+}
+
+.top-nav.is-scrolled,
+.contact-page .top-nav {
+    background: var(--bg);
+}
+
+.nav-name {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.top-nav nav {
+    display: flex;
+    gap: 24px;
+}
+
+.top-nav nav a {
+    padding-block: 8px;
+    font-weight: 600;
+    text-decoration-line: none;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 7px;
+}
+
+.top-nav nav a:hover,
+.top-nav nav a.is-current {
+    text-decoration-line: underline;
+}
+
+/* invisible markers, app.js watches them to know where the page is */
+.page-top {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 12px;
+    pointer-events: none;
+}
+
+.page-end {
+    display: block;
+    height: 2px;
+    margin-top: -2px;
+    pointer-events: none;
+}
+
+.section {
+    scroll-margin-top: var(--nav-height);
+}
+
+.wrap {
+    padding-inline: var(--side);
+}
+
+.wrap h2,
+.wrap h1 {
+    font-size: 48px;
+}
