@@ -66,74 +66,35 @@
     </header>
 
     <main>
-        <section id="about" class="section about-hero">
+        <section id="about" class="section about">
             <div class="hero-copy">
-                <p class="kicker">about me</p>
                 <h1>3rd year SFU Computer Science Student.</h1>
-                <p>
-                    I am Kerwin. I enjoy creating software.
-                    Outside of coding I like photography and riding my motorcycle.
-                </p>
+                <p>I am Kerwin. I enjoy creating software. Outside of coding I like photography and riding my motorcycle.</p>
             </div>
-
-            <!-- the drawing goes in here once assets/bike.svg loads -->
-            <div class="bike-dusk" aria-hidden="true"></div>
-            <div class="bike" id="bike">
-                <div class="bike-stage" id="bike-stage">
-                    <div class="bike-body" id="bike-body"></div>
-                </div>
-                <p class="bike-caption">
-                    <span>triumph daytona 675r, 2016</span>
-                    <button type="button" id="bike-toggle">take it apart</button>
-                </p>
-                <div class="bike-details" id="bike-details">
-                    <div class="bike-details-inner">
-                        <div class="bike-labels" id="bike-labels">
-                            <button type="button" data-spec="engine" aria-expanded="false" aria-controls="spec-engine">engine</button>
-                            <button type="button" data-spec="suspension" aria-expanded="false" aria-controls="spec-suspension">suspension</button>
-                            <button type="button" data-spec="brakes" aria-expanded="false" aria-controls="spec-brakes">brakes</button>
-                            <button type="button" data-spec="tires" aria-expanded="false" aria-controls="spec-tires">tires</button>
-                            <button type="button" data-spec="exhaust" aria-expanded="false" aria-controls="spec-exhaust">exhaust</button>
-                            <button type="button" data-spec="tank" aria-expanded="false" aria-controls="spec-tank">fuel tank</button>
-                        </div>
-                        <div class="bike-specs" id="bike-specs">
-                            <p class="bike-hint">pick a part to see its specs</p>
-                            <dl id="spec-engine" data-spec="engine">
-                                <div><dt>layout</dt><dd>675cc inline triple, 12 valves</dd></div>
-                                <div><dt>power</dt><dd>126 hp at 12,500 rpm</dd></div>
-                                <div><dt>torque</dt><dd>74 Nm at 11,900 rpm</dd></div>
-                                <div><dt>redline</dt><dd>14,400 rpm</dd></div>
-                                <div><dt>bore and stroke</dt><dd>76.0 × 49.6 mm</dd></div>
-                                <div><dt>clutch</dt><dd>slip-assist, with quickshifter</dd></div>
-                            </dl>
-                            <dl id="spec-suspension" data-spec="suspension">
-                                <div><dt>front</dt><dd>Öhlins NIX30 43 mm upside-down fork</dd></div>
-                                <div><dt>front travel</dt><dd>120 mm</dd></div>
-                                <div><dt>rear</dt><dd>Öhlins TTX36 shock</dd></div>
-                                <div><dt>rear travel</dt><dd>133 mm</dd></div>
-                            </dl>
-                            <dl id="spec-brakes" data-spec="brakes">
-                                <div><dt>front discs</dt><dd>two, 310 mm</dd></div>
-                                <div><dt>front calipers</dt><dd>Brembo 4-piston radial monobloc</dd></div>
-                                <div><dt>rear</dt><dd>220 mm disc, Brembo single-piston caliper</dd></div>
-                                <div><dt>abs</dt><dd>can be switched off</dd></div>
-                            </dl>
-                            <dl id="spec-tires" data-spec="tires">
-                                <div><dt>type</dt><dd>Pirelli Diablo Supercorsa SP</dd></div>
-                                <div><dt>front</dt><dd>120/70 ZR17</dd></div>
-                                <div><dt>rear</dt><dd>180/55 ZR17</dd></div>
-                            </dl>
-                            <dl id="spec-exhaust" data-spec="exhaust">
-                                <div><dt>system</dt><dd>stainless steel 3-into-1</dd></div>
-                                <div><dt>silencer</dt><dd>under the engine, to keep the weight central</dd></div>
-                            </dl>
-                            <dl id="spec-tank" data-spec="tank">
-                                <div><dt>capacity</dt><dd>17.4 L (4.6 US gallons)</dd></div>
-                                <div><dt>material</dt><dd>steel</dd></div>
-                            </dl>
-                        </div>
-                    </div>
-                </div>
+            <div class="photos">
+            <!-- photos start, written by "npm run fill" -->
+            <button type="button" class="photo" data-photo="0">
+                <picture>
+                    <source type="image/avif" sizes="(max-width: 899px) 48vw, 31vw" srcset="assets/photos/gsx250r-road-480.avif 480w, assets/photos/gsx250r-road-768.avif 768w" />
+                    <source type="image/webp" sizes="(max-width: 899px) 48vw, 31vw" srcset="assets/photos/gsx250r-road-480.webp 480w, assets/photos/gsx250r-road-768.webp 768w" />
+                    <img src="assets/photos/gsx250r-road-768.jpg" width="768" height="1024" alt="Black GSX250R parked on a wet road at night with traffic blurring past" decoding="async" fetchpriority="high" />
+                </picture>
+            </button>
+            <button type="button" class="photo" data-photo="1">
+                <picture>
+                    <source type="image/avif" sizes="(max-width: 899px) 26vw, 15vw" srcset="assets/photos/gsx250r-cat-1-480.avif 480w, assets/photos/gsx250r-cat-1-768.avif 768w" />
+                    <source type="image/webp" sizes="(max-width: 899px) 26vw, 15vw" srcset="assets/photos/gsx250r-cat-1-480.webp 480w, assets/photos/gsx250r-cat-1-768.webp 768w" />
+                    <img src="assets/photos/gsx250r-cat-1-768.jpg" width="768" height="1024" alt="White cat sitting on the seat of a GSX250R in an empty parking lot" decoding="async" />
+                </picture>
+            </button>
+            <button type="button" class="photo" data-photo="2">
+                <picture>
+                    <source type="image/avif" sizes="(max-width: 899px) 26vw, 15vw" srcset="assets/photos/gsx250r-cat-2-480.avif 480w, assets/photos/gsx250r-cat-2-768.avif 768w" />
+                    <source type="image/webp" sizes="(max-width: 899px) 26vw, 15vw" srcset="assets/photos/gsx250r-cat-2-480.webp 480w, assets/photos/gsx250r-cat-2-768.webp 768w" />
+                    <img src="assets/photos/gsx250r-cat-2-768.jpg" width="768" height="1024" alt="White cat looking off to the side from the seat of a GSX250R" decoding="async" />
+                </picture>
+            </button>
+            <!-- photos end -->
             </div>
         </section>
 
