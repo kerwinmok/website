@@ -684,6 +684,7 @@ html.skip-gate .title-gate {
 .entry {
     grid-column: 6;
     min-width: 0;
+    scroll-margin-top: var(--nav-height);
 }
 
 .entry summary {

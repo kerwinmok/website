@@ -595,11 +595,15 @@ legendButtons.forEach((button) => {
     });
 });
 
-document.getElementById('history-reset').addEventListener('click', () => {
+function clearHistoryFilters() {
     historySearch.value = '';
     historyTag.value = '';
     historyKind = '';
     updateHistory();
+}
+
+document.getElementById('history-reset').addEventListener('click', () => {
+    clearHistoryFilters();
     historySearch.focus({ preventScroll: true });
 });
 
@@ -642,7 +646,7 @@ let glideToSection = null;
 let stopGlide = () => {};
 
 function getSectionY(sectionEl) {
-    return Math.max(sectionEl.offsetTop - (parseFloat(getComputedStyle(sectionEl).scrollMarginTop) || 0), 0);
+    return Math.max(sectionEl.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(sectionEl).scrollMarginTop) || 0), 0);
 }
 
 function scrollToSectionElement(sectionEl) {
@@ -1609,6 +1613,26 @@ window.addEventListener('popstate', (event) => {
     });
 });
 
+// the featured links at the top open their project further down
+function showEntry(entry) {
+    if (entry.closest('.event').hidden) {
+        clearHistoryFilters();
+    }
+    entry.open = true;
+    entry.querySelector('summary').focus({ preventScroll: true });
+}
+
+document.querySelectorAll('.picks a').forEach((link) => {
+    link.addEventListener('click', (event) => {
+        if (isPlainClick(event)) {
+            event.preventDefault();
+            const entry = document.getElementById(link.hash.slice(1));
+            showEntry(entry);
+            scrollToSectionElement(entry);
+        }
+    });
+});
+
 // start on whatever section the url hash points to
 let initialSectionId = window.location.hash.slice(1);
 if (['projects', 'awards', 'experience'].includes(initialSectionId)) {
@@ -1616,6 +1640,7 @@ if (['projects', 'awards', 'experience'].includes(initialSectionId)) {
     initialSectionId = 'history';
 }
 const initialSection = sections.find((section) => section.id === initialSectionId);
+const initialEntry = entryFolds.find((entry) => entry.id && entry.id === initialSectionId);
 
 lightboxClose.addEventListener('click', closeLightbox);
 
@@ -1953,6 +1978,9 @@ setCurrentSection(initialSection ? initialSection.id : 'about');
 if (initialSection && initialSection.id !== 'about') {
     topNav.classList.add('is-scrolled');
     initialSection.scrollIntoView({ behavior: 'instant', block: 'start' });
+} else if (initialEntry) {
+    showEntry(initialEntry);
+    initialEntry.scrollIntoView({ behavior: 'instant', block: 'start' });
 }
 showJobMonths();
 watchCurrentSection();
